@@ -36,6 +36,7 @@
     "@multiverse/ui": "workspace:*",
     "@types/node": "catalog:",
     "@types/react": "catalog:",
+    "@wterm/core": "catalog:",
     "@wterm/dom": "catalog:",
     "eslint": "catalog:",
     "ink": "catalog:",

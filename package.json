@@ -67,6 +67,7 @@
       "@tailwindcss/vite": "4.3.3",
       "@types/node": "26.6.6",
       "@types/react": "19.3.0",
+      "@wterm/core": "0.5.10",
       "@wterm/dom": "0.5.10",
       "agents": "0.32.0",
       "astro": "7.4.4",
