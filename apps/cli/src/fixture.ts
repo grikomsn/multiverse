@@ -1,5 +1,6 @@
 /** A card with made-up facts, for the tests and for a build with no network (`--fixture`). */
 import { CARD_VERSION, type Card } from "@multiverse/content/card"
+import { FALLBACK_TAGLINE } from "@multiverse/sanity/constants"
 
 export const FIXTURE: Card = {
   version: CARD_VERSION,
@@ -9,7 +10,7 @@ export const FIXTURE: Card = {
   headline: "Engineer at Example Works",
   location: "Lisbon, Portugal",
   timeZone: "Europe/Lisbon",
-  tagline: "I make [useful], [fast], and [friendly] things.",
+  tagline: FALLBACK_TAGLINE,
   email: "ada@example.com",
   scheduleUrl: "https://example.com/call",
   profiles: [

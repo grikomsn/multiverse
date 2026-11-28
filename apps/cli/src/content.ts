@@ -3,8 +3,13 @@
  * and the lists are here, in the words of the home page of nibras.co.
  */
 import type { Card } from "@multiverse/content/card"
-import { formatRange, hostname, isoDate } from "@multiverse/content/format"
-import { KEY_PAGES, PROJECT_STATUSES, REPOSITORY_URL } from "@multiverse/sanity/constants"
+import { formatRange, hostname, isoDate, taglineParts } from "@multiverse/content/format"
+import {
+  FALLBACK_TAGLINE,
+  KEY_PAGES,
+  PROJECT_STATUSES,
+  REPOSITORY_URL,
+} from "@multiverse/sanity/constants"
 import type { Mood } from "@multiverse/ui/gri"
 
 /**
@@ -52,16 +57,13 @@ export interface View {
   sections: Section[]
 }
 
-/** The line of the home page when the site has none. Words in [brackets] get a mark. */
-const TAGLINE = "I make [useful], [fast], and [friendly] things."
-
 /** The mood of the mascot for each marked word, as on the home page. */
 export const WORD_MOODS: Record<string, Mood> = { useful: "think", fast: "wow", friendly: "love" }
 
 export const headline = (card: Card) => `Hey there, I’m ${card.givenName}.`
 
 /** The tagline in parts: the marked words are at the odd indexes. */
-export const tagline = (card: Card) => (card.tagline || TAGLINE).split(/\[([^\]]+)\]/)
+export const tagline = (card: Card) => taglineParts(card.tagline || FALLBACK_TAGLINE)
 
 /** The intro in parts: the names at the odd indexes stand out, as the links do on the site. */
 export function intro(card: Card): string[] {
