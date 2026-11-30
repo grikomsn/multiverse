@@ -314,6 +314,8 @@ A row is `apps/web/src/components/app-row.astro`:
 - A light sits after the name: a ring for a waitlist, green while people can get the project, grey when it is archived. The status name is its label for a pointer and for a screen reader.
 - The line under the name is `project.tagline`. A project without one shows its summary.
 
+Changed on 2026-11-30: the lists on Work after the featured cards ("Libraries and tools", "Apps and things", "Built at work") use the same row. Each project has a dot icon on a grid of 12, as the featured ones do. The mark that followed the pointer over a row is gone. A Work row also shows the organization after the name, and its numbers and its year in the `end` slot. There, the icon stays by the name, because the summary can run to many lines.
+
 ### List rows and title links
 
 Decided on 2026-11-22, after a look at every list on Home, Blog and Work. It replaces the rule that Blog and Work keep the date on the left.

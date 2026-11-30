@@ -2,6 +2,7 @@
 import { formatRange, groupByOrganization, isoDate } from "@multiverse/content/format"
 import SectionHeading from "@multiverse/ui/section-heading.astro"
 
+import AppRow from "../components/app-row.astro"
 import CountUp from "../components/count-up.astro"
 import EntryRow from "../components/entry-row.astro"
 import ProjectTile from "../components/project-tile.astro"
@@ -9,9 +10,8 @@ import ProjectStats from "../components/project-stats.astro"
 import Sparkline from "../components/sparkline.astro"
 import BaseLayout from "../layouts/base.astro"
 import { roleAnchor } from "../lib/anchors"
-import { markSource } from "../lib/inline-image"
 import { formatCount, getMetrics, totals } from "../lib/metrics"
-import { GROUPS, statusTitle } from "../lib/projects"
+import { GROUPS } from "../lib/projects"
 import { WORK_QUERY } from "../lib/queries"
 import { sanity } from "../lib/sanity"
 
@@ -26,12 +26,6 @@ const groups = GROUPS.map((group) => ({
     (project) => !project.featured && group.kinds.includes(project.kind ?? "library"),
   ),
 })).filter((group) => group.items.length > 0)
-// The mark that follows the pointer over a project row.
-const peeks = new Map(
-  await Promise.all(
-    projects.map(async (project) => [project._id, await markSource(project.icon)] as const),
-  ),
-)
 // Bullets shown per role before the rest fold into "Show more".
 const SHOWN = 2
 const TILES = [
@@ -196,53 +190,20 @@ const TILES = [
       <section class="mt-10">
         <h3 class="label mb-2">{group.title}</h3>
         <ul class="flex flex-col">
-          {group.items.map((project) => {
-            const href = project.url ?? project.repoUrl
-            return (
-              <li
-                id={project._id}
-                class:list={[
-                  "entry-target relative grid gap-x-6 gap-y-2 py-3 sm:grid-cols-[1fr_auto]",
-                  // The rule between rows. A row that opens is wider than the column (`row-link`),
-                  // so the rule is drawn inside it, the width of the column.
-                  "before:absolute before:bottom-0 before:h-px before:bg-line last:before:hidden",
-                  href ? "row-link before:inset-x-3" : "before:inset-x-0",
-                ]}
-                data-peek={peeks.get(project._id)}
-              >
-                <div>
-                  <p class="flex flex-wrap items-baseline gap-x-2">
-                    {href ? (
-                      <a class="title-link font-semibold" href={href} data-row>
-                        {project.name}
-                        <span aria-hidden="true" data-row-arrow>
-                          ↗
-                        </span>
-                      </a>
-                    ) : (
-                      <span class="font-semibold">{project.name}</span>
-                    )}
-                    {statusTitle(project.status) && (
-                      <span class="font-mono text-xs text-soft">{statusTitle(project.status)}</span>
-                    )}
-                    {project.organization?.name && (
-                      <span class="text-sm text-soft">at {project.organization.name}</span>
-                    )}
-                  </p>
-                  <p class="text-[0.9375rem] text-soft">{project.summary}</p>
-                </div>
-                <div
-                  class="flex items-center gap-3 sm:flex-col sm:items-end sm:gap-1.5 sm:pt-1"
-                  data-row-end
-                >
-                  <ProjectStats metrics={metrics.get(project._id)} size="row" />
-                  {project.startDate && (
-                    <span class="font-mono text-xs text-soft">{project.startDate.slice(0, 4)}</span>
-                  )}
-                </div>
-              </li>
-            )
-          })}
+          {group.items.map((project) => (
+            <AppRow
+              project={project}
+              id={project._id}
+              detail={project.organization?.name && `at ${project.organization.name}`}
+            >
+              <Fragment slot="end">
+                <ProjectStats metrics={metrics.get(project._id)} size="row" />
+                {project.startDate && (
+                  <span class="font-mono text-xs text-soft">{project.startDate.slice(0, 4)}</span>
+                )}
+              </Fragment>
+            </AppRow>
+          ))}
         </ul>
       </section>
     ))}
@@ -297,141 +258,4 @@ const TILES = [
       </ul>
     </section>
   )}
-  {/* The mark that follows the pointer over a project row. It is outside the sections: a section
-      that settles on scroll would become the box a fixed element is placed in. */}
-  <div class="peek" data-peek-box aria-hidden="true">
-    <div class="dither-mark peek-tile">
-      <canvas></canvas>
-    </div>
-  </div>
 </BaseLayout>
-
-<style>
-  /* A project's mark that follows the pointer over its row. Pointer devices only. */
-  .peek {
-    position: fixed;
-    top: 0;
-    left: 0;
-    z-index: 30;
-    width: 13.75rem;
-    margin: -8.75rem 0 0 1.5rem;
-    pointer-events: none;
-  }
-
-  .peek-tile {
-    position: relative;
-    overflow: hidden;
-    aspect-ratio: 2 / 1;
-    border: 1px solid var(--color-line);
-    border-radius: 0.75rem;
-    background-color: var(--color-card);
-    color: var(--color-accent);
-    box-shadow: 0 18px 40px -12px rgb(0 0 0 / 0.45);
-    scale: 0.82;
-    opacity: 0;
-    transition:
-      scale 260ms var(--ease-snap),
-      opacity 180ms var(--ease-out-quart);
-  }
-
-  .peek.is-open .peek-tile {
-    scale: 1;
-    opacity: 1;
-  }
-
-  .peek canvas {
-    position: absolute;
-    top: 0;
-    left: 0;
-  }
-</style>
-
-<script>
-  import { fit, inkOf, markShape, paintShape, reducedMotion } from "@multiverse/ui/dither"
-
-  const DOT = 2
-  const FRAME = 1000 / 12
-  const box = document.querySelector<HTMLElement>("[data-peek-box]")
-  const rows = document.querySelectorAll<HTMLElement>("[data-peek]")
-
-  if (
-    box &&
-    rows.length > 0 &&
-    !reducedMotion() &&
-    matchMedia("(hover: hover) and (pointer: fine)").matches
-  ) {
-    const tile = box.querySelector<HTMLElement>(".peek-tile")!
-    const canvas = box.querySelector("canvas")!
-    const images = new Map<string, HTMLImageElement>()
-    let shape: Float32Array | undefined
-    let grid = { columns: 0, rows: 0 }
-    let current: HTMLElement | undefined
-    let open = false
-    let frame = 0
-    let last = 0
-    let x = 0
-    let y = 0
-    let targetX = 0
-    let targetY = 0
-    let tilt = 0
-    let color = inkOf(tile)
-
-    const loop = (now: number) => {
-      const dx = targetX - x
-      x += dx * 0.16
-      y += (targetY - y) * 0.16
-      // The tile leans into the move, like a card pulled by one corner.
-      tilt += (Math.max(-7, Math.min(7, dx * 0.18)) - tilt) * 0.2
-      box.style.translate = `${x}px ${y}px`
-      box.style.rotate = `${tilt}deg`
-      if (shape && now - last >= FRAME) {
-        last = now
-        paintShape(canvas, shape, grid.columns, grid.rows, {
-          px: DOT,
-          color,
-          time: now / 1000,
-        })
-      }
-      frame = open || Math.abs(dx) > 0.2 ? requestAnimationFrame(loop) : 0
-    }
-
-    document.addEventListener(
-      "pointermove",
-      (event) => {
-        targetX = event.clientX
-        targetY = event.clientY
-      },
-      { passive: true },
-    )
-
-    for (const row of rows) {
-      row.addEventListener("pointerenter", async (event) => {
-        current = row
-        const source = row.dataset.peek!
-        let image = images.get(source)
-        if (!image) {
-          image = new Image()
-          image.src = source
-          images.set(source, image)
-        }
-        await image.decode().catch(() => {})
-        if (current !== row) return
-        color = inkOf(tile)
-        grid = fit(canvas, DOT)
-        shape = markShape(image, grid.columns, grid.rows, 0.2)
-        if (!open) {
-          x = targetX = event.clientX
-          y = targetY = event.clientY
-        }
-        open = true
-        box.classList.add("is-open")
-        if (!frame) frame = requestAnimationFrame(loop)
-      })
-      row.addEventListener("pointerleave", () => {
-        if (current === row) current = undefined
-        open = false
-        box.classList.remove("is-open")
-      })
-    }
-  }
-</script>

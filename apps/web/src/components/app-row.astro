@@ -1,8 +1,9 @@
 ---
 /**
- * One project in the home page's list: its icon, its name, a light for its status, and one
- * line about it. The whole row opens the project (`row-link`). The icon is drawn in the text
- * color, and in the accent color while the pointer or the focus is on the row.
+ * One project in a list: its icon, its name, a light for its status, and one line about it. The
+ * home page and the Work page use it. The whole row opens the project (`row-link`). The icon is
+ * drawn in the text color, and in the accent color while the pointer or the focus is on the row.
+ * Content in the `end` slot goes at the right edge (under the text on a narrow screen).
  */
 import { PROJECT_STATUSES } from "@multiverse/sanity/constants"
 
@@ -18,11 +19,16 @@ interface Props {
     summary?: string | null
     icon?: { url: string | null; extension?: string | null } | null
   }
+  /** An anchor for the row, e.g. the project's `_id`. */
+  id?: string
+  /** A short fact after the name, e.g. "at Wayfindr". */
+  detail?: string | null
 }
 
-const { project } = Astro.props
+const { project, id, detail } = Astro.props
 const href = project.url ?? project.repoUrl
 const status = PROJECT_STATUSES.find(({ value }) => value === project.status)
+const end = Astro.slots.has("end")
 // The light: a ring before people can get it, grey when it is archived, green in between.
 const LIGHT: Record<string, string> = {
   waitlist: "border border-accent/80",
@@ -32,8 +38,21 @@ const LIGHT: Record<string, string> = {
 const mark = await markSource(project.icon)
 ---
 
-<li class:list={["grid grid-cols-[auto_1fr] items-center gap-x-5 py-2.5", href && "row-link"]}>
-  <span class="app-mark" style={mark && `--mark: url("${mark}")`} aria-hidden="true" />
+<li
+  id={id}
+  class:list={[
+    "grid grid-cols-[auto_1fr] items-center gap-x-5 py-2.5",
+    end && "gap-y-1.5 sm:grid-cols-[auto_1fr_auto]",
+    id && "entry-target",
+    href && "row-link",
+  ]}
+>
+  {/* With an end, the text can run to many lines: the icon stays by the name. */}
+  <span
+    class:list={["app-mark", end && "mt-0.5 self-start"]}
+    style={mark && `--mark: url("${mark}")`}
+    aria-hidden="true"
+  />
   <p class="min-w-0">
     {href ? (
       <a class="title-link font-semibold" href={href} data-row>
@@ -56,8 +75,17 @@ const mark = await markSource(project.icon)
         <span class="sr-only">{status.title}</span>
       </span>
     )}
+    {detail && <span class="ml-2 text-sm text-soft">{detail}</span>}
     <span class="block text-[0.9375rem] text-soft">{project.tagline ?? project.summary}</span>
   </p>
+  {end && (
+    <div
+      class="col-start-2 flex items-center gap-3 sm:col-start-3 sm:flex-col sm:items-end sm:gap-1.5"
+      data-row-end
+    >
+      <slot name="end" />
+    </div>
+  )}
 </li>
 
 <style>
