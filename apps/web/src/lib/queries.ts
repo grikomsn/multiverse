@@ -12,7 +12,7 @@ import {
 } from "@multiverse/content/fragments"
 import { defineQuery } from "groq"
 
-/** A project's mark: project cards draw its shape in dots (`project-mark.astro`). */
+/** A project's icon: the project rows draw it as a mask (`app-row.astro`). */
 const PROJECT_ICON = `"icon": icon.asset-> { url, extension, "width": metadata.dimensions.width, "height": metadata.dimensions.height }`
 
 export const SITE_SHELL_QUERY = defineQuery(`{

@@ -5,7 +5,6 @@ import SectionHeading from "@multiverse/ui/section-heading.astro"
 import AppRow from "../components/app-row.astro"
 import CountUp from "../components/count-up.astro"
 import EntryRow from "../components/entry-row.astro"
-import ProjectTile from "../components/project-tile.astro"
 import ProjectStats from "../components/project-stats.astro"
 import Sparkline from "../components/sparkline.astro"
 import BaseLayout from "../layouts/base.astro"
@@ -19,12 +18,10 @@ const { experience, projects, involvement, talks, education } = await sanity.fet
 const stops = groupByOrganization(experience)
 const metrics = await getMetrics(projects)
 const sum = totals(metrics.values())
-const featured = projects.filter((project) => project.featured)
+// In Studio's order, so the featured projects lead their groups.
 const groups = GROUPS.map((group) => ({
   ...group,
-  items: projects.filter(
-    (project) => !project.featured && group.kinds.includes(project.kind ?? "library"),
-  ),
+  items: projects.filter((project) => group.kinds.includes(project.kind ?? "library")),
 })).filter((group) => group.items.length > 0)
 // Bullets shown per role before the rest fold into "Show more".
 const SHOWN = 2
@@ -179,15 +176,8 @@ const TILES = [
 
   <section id="projects" class="scroll-mt-6 border-t border-line py-10" data-reveal>
     <SectionHeading title="Projects" icon="package" />
-    <ul class="grid gap-4 sm:grid-cols-2">
-      {featured.map((project) => (
-        <li id={project._id} class="entry-target rounded-xl">
-          <ProjectTile project={project} metrics={metrics.get(project._id)} />
-        </li>
-      ))}
-    </ul>
-    {groups.map((group) => (
-      <section class="mt-10">
+    {groups.map((group, index) => (
+      <section class:list={[index > 0 && "mt-10"]}>
         <h3 class="label mb-2">{group.title}</h3>
         <ul class="flex flex-col">
           {group.items.map((project) => (

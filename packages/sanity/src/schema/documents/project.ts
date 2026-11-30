@@ -143,7 +143,7 @@ export const project = defineType({
       type: "image",
       group: "media",
       description:
-        "The project's own mark, or the mark of what it is built for. Use a transparent ground where possible. Project cards on nibras.co draw its shape in dots.",
+        "A flat picture of square dots on a grid of 12, on a transparent ground. The project lists on nibras.co draw it in the text color.",
     }),
     defineField({
       name: "featured",
