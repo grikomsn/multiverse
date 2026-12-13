@@ -35,7 +35,7 @@ The workflow does nothing until the repository variable `DEPLOY` is `true`. Set 
 
 ### Fonts
 
-The build needs `assets/fonts/web/timeless-sans.woff2`, which must not enter git. A copy is in the private R2 bucket `multiverse-build` (no public access). The workflow downloads it with `./scripts/r2-fonts.sh get`. After `./scripts/subset-fonts.sh` writes new files, upload them with `./scripts/r2-fonts.sh put`.
+The build needs `assets/fonts/web/timeless-sans.woff2` and the three files of the resume PDF (`timeless-sans-400.woff2`, `-600` and `-700`), which must not enter git. A copy is in the private R2 bucket `multiverse-build` (no public access). The workflow downloads them with `./scripts/r2-fonts.sh get`. After `./scripts/subset-fonts.sh` writes new files, upload them with `./scripts/r2-fonts.sh put`.
 
 Do not put fonts in `blob1`. That bucket is public at blobs.nibras.co.
 

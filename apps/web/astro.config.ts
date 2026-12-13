@@ -2,7 +2,7 @@ import sitemap from "@astrojs/sitemap"
 import tailwindcss from "@tailwindcss/vite"
 import { createSanityClient } from "@multiverse/content/client"
 import { REPOSITORY_URL } from "@multiverse/sanity/constants"
-import { siteFont } from "@multiverse/ui/fonts"
+import { resumeFont, siteFont } from "@multiverse/ui/fonts"
 import { griFile } from "@multiverse/ui/gri"
 import { defineConfig } from "astro/config"
 
@@ -30,7 +30,7 @@ export default defineConfig({
         !UNLISTED.some((path) => page.endsWith(path)) && !page.includes("/resume/cover-letters/"),
     }),
   ],
-  fonts: [siteFont()],
+  fonts: [siteFont(), resumeFont()],
   // The CSS goes inside each page. A page is about 9 KB larger (Brotli), and the first paint does
   // not wait for a style sheet: 0.78 s where it was 0.96 to 1.11 s (mobile Lighthouse, slow 4G).
   build: { inlineStylesheets: "always" },

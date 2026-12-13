@@ -10,7 +10,8 @@ import { getResume } from "../../lib/resume/content"
 
 /**
  * What `/resume.pdf` renders: the resume alone, light, without the site header, footer, avatar
- * or actions. Printing `/resume` gives the same pages through print.css.
+ * or actions. Printing `/resume` gives the same pages through print.css. This page loads the
+ * font as one file for each weight (`resumeFont()`), so the PDF holds fonts and not shapes.
  */
 const resume = await getResume()
 const { profile, site, skills } = resume
@@ -29,9 +30,9 @@ const { profile, site, skills } = resume
     <meta name="robots" content="noindex, follow" />
     <meta name="color-scheme" content="light" />
     <link rel="canonical" href={site.url} />
-    <Font cssVariable="--font-timeless-sans" preload />
+    <Font cssVariable="--font-resume" preload />
   </head>
-  <body class="bg-bg text-fg">
+  <body class="bg-bg text-fg" style="font-family: var(--font-resume)">
     <main class="resume-shell mx-auto max-w-3xl px-5">
       <Document resume={resume} />
     </main>

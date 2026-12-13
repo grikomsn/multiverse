@@ -9,7 +9,7 @@ cd "$(dirname "$0")/.."
 
 BUCKET=multiverse-build
 # The files that packages/ui/src/fonts.ts loads. Keep the two lists in sync.
-FILES="timeless-sans.woff2"
+FILES="timeless-sans.woff2 timeless-sans-400.woff2 timeless-sans-600.woff2 timeless-sans-700.woff2"
 export CLOUDFLARE_ACCOUNT_ID="${CLOUDFLARE_ACCOUNT_ID:-e02a25d4d8f0bacceba5cb29bcaa74de}"
 
 mkdir -p assets/fonts/web

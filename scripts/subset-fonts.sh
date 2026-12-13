@@ -1,6 +1,7 @@
 #!/bin/sh
 # Subsets the licensed fonts in assets/fonts to Latin and writes WOFF2 files to
-# assets/fonts/web/ (gitignored, like everything in assets/). Variable axes are kept. Of the
+# assets/fonts/web/ (gitignored, like everything in assets/). Variable axes are kept in the site's
+# file; the resume PDF gets three files with a fixed weight each. Of the
 # OpenType layout features, the common ones stay: contextual forms, fractions and the number
 # styles. pyftsubset drops the number styles unless asked, and the counters need tabular numbers
 # to keep their width. The 14 stylistic sets, case forms, ordinals and rare ligatures go, because
@@ -34,3 +35,40 @@ subset() {
 
 # The weight range must match `timelessSans()` in packages/ui/src/fonts.ts.
 subset timeless/TimelessSansVF.woff2 timeless-sans.woff2 wght=400:700 ital=0 STYL=0
+
+# Three fixed weights for the resume PDF (`resumeFont()` in packages/ui/src/fonts.ts). Chromium
+# does not put a variable font in a PDF: it draws each letter as a shape (a Type 3 font), which
+# has no name and no weight. A fixed weight goes in as a font. Each file gets the name of its
+# weight, because some tools that read a PDF find bold text by the font's name.
+#   fixed <weight> <style name>
+fixed() {
+  out="timeless-sans-$1.woff2"
+  tmp="web/.$out.ttf"
+  $FONTTOOLS fonttools varLib.instancer timeless/TimelessSansVF.woff2 \
+    "wght=$1" ital=0 STYL=0 -q -o "$tmp"
+  $FONTTOOLS python - "$tmp" "$2" << 'PY'
+import sys
+from fontTools.ttLib import TTFont
+
+path, style = sys.argv[1], sys.argv[2]
+font = TTFont(path)
+names = {
+    1: f"Timeless Sans Grotesk {style}",
+    2: "Regular",
+    4: f"Timeless Sans Grotesk {style}",
+    6: f"TimelessSans-Grotesk{style}",
+}
+for record in font["name"].names:
+    if record.nameID in names:
+        record.string = names[record.nameID]
+font.save(path)
+PY
+  $FONTTOOLS pyftsubset "$tmp" \
+    --layout-features+=tnum,pnum --unicodes="$LATIN" --flavor=woff2 --output-file="web/$out"
+  rm "$tmp"
+  echo "web/$out $(wc -c < "web/$out" | tr -d ' ') bytes"
+}
+
+fixed 400 Regular
+fixed 600 Semibold
+fixed 700 Bold

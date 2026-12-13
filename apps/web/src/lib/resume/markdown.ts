@@ -19,7 +19,7 @@ export { RESUME_SECTIONS, type ResumeSection }
  * Markdown views of the resume: `/resume.md` (the whole resume, same text and order as the page
  * and PDF) and one document per section and entry for llms-full.txt and the MCP server.
  *
- * Entry layout, parsed by tools/generate-ats-backup.py:
+ * Entry layout:
  *   ### Title
  *   (blank) meta line, parts joined by " · "
  *   (blank) paragraphs, "- " bullets, "Technologies: …", "Links: …"

@@ -2,6 +2,12 @@
  * A4, black on white, one column, two pages at most. Browser print of `/resume` and `/resume.pdf`
  * (which renders `/resume/ats`) give the same pages. Links keep their URL as visible text, so they
  * work on paper. Talk summaries stay on the web page and in Markdown only.
+ *
+ * Job sites read the text of the PDF, not the page. These rules keep that text in order:
+ * - Nothing is set at the right edge. A date follows its title on the same line.
+ * - Bullets and separators are characters, so the text keeps them.
+ * - No letter spacing and no tabular numbers: both can change the text that a reader gets.
+ * - No text is 8 pt or smaller.
  */
 @media print {
   @page {
@@ -45,7 +51,7 @@
     border: 0;
     background: none;
     box-shadow: none;
-    line-height: 1.28;
+    line-height: 1.25;
     orphans: 2;
     widows: 2;
   }
@@ -57,6 +63,7 @@
 
   .resume-header__name {
     font-size: 17pt;
+    letter-spacing: normal;
   }
 
   .resume-header__headline {
@@ -65,18 +72,28 @@
     font-size: 10.5pt;
   }
 
+  /* One line of text, with a dot between the parts. */
   .resume-header__contact {
-    gap: 0 10pt;
+    display: block;
     margin-top: 3pt;
-    font-size: 8.5pt;
+    font-size: 9pt;
   }
 
   .resume-header__contact li {
+    display: inline;
     min-height: 0;
   }
 
+  .resume-header__contact li + li::before {
+    content: " · ";
+  }
+
+  .resume-header__contact a {
+    padding-block: 0;
+  }
+
   .resume-section {
-    margin-top: 8pt;
+    margin-top: 7pt;
   }
 
   .resume-section__heading {
@@ -84,7 +101,6 @@
     padding-bottom: 1.5pt;
     border-bottom: 0.75pt solid #888;
     font-size: 10pt;
-    letter-spacing: 0.06em;
     text-transform: uppercase;
     break-after: avoid;
   }
@@ -105,6 +121,30 @@
     break-after: avoid;
   }
 
+  /* A head with nothing below it holds nothing. If it did, a section of such entries could not break. */
+  .entry__head:last-child,
+  .entry--talk .entry__head {
+    break-after: auto;
+  }
+
+  /* The title, then its date, place or address, as one line of text. */
+  .entry__head {
+    display: block;
+  }
+
+  .entry__title,
+  .entry__period {
+    display: inline;
+  }
+
+  .entry__period::before {
+    content: " · ";
+  }
+
+  .entry__text {
+    margin-top: 1pt;
+  }
+
   .entry__text--talk {
     display: none;
   }
@@ -123,12 +163,17 @@
 
   .entry__period,
   .entry__sub {
-    font-size: 8.5pt;
+    font-size: inherit;
+  }
+
+  .entry__period {
+    font-variant-numeric: normal;
   }
 
   .entry__bullets {
     margin-top: 1pt;
     padding-left: 11pt;
+    list-style: "•  ";
   }
 
   .entry__bullets li + li {
@@ -140,8 +185,8 @@
   }
 
   .entry__meta {
-    margin-top: 2pt;
-    font-size: 8.5pt;
+    margin-top: 1pt;
+    font-size: 9pt;
   }
 
   .entry__title a,
@@ -156,9 +201,9 @@
 
   .resume-note {
     display: block;
-    margin-top: 8pt;
+    margin-top: 6pt;
     color: #222;
-    font-size: 8pt;
+    font-size: 8.5pt;
   }
 }
 
