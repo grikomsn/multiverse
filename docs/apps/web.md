@@ -17,6 +17,7 @@ The resume and the gallery were separate sites (resume.nibras.co, media.nibras.c
 | `/resume/og`                                       | asset          | Source of `public/resume.png` (the Open Graph card). Screenshot command in the file                                                              |
 | `/og/<page>.png`                                   | asset          | The social card of each page, drawn in the build: `.jpg` with a cover. See [social-cards.md](../social-cards.md)                                 |
 | `/resume.pdf`                                      | Worker         | Browser Run renders `/resume/ats` once per Worker version, kept in R2 (`blob1`) and cache                                                        |
+| `/resume.docx`                                     | asset          | The resume as a Word file, made in the build (`lib/resume/docx.ts`). The same text as the PDF                                                    |
 | `/media`                                           | asset          | Portrait gallery with a lightbox and download links. Pictures develop from dots (`src/scripts/develop.ts`)                                       |
 | `/gri`                                             | asset          | The mascot's page: moods, layers, a face mixer and the drawing in dots. `/mascot` goes to it. See [redesign.md](../redesign.md#the-mascots-page) |
 | `/nia`, `/ash`                                     | asset          | The same page for the two faces next to Gri. `/nia` also changes the color of the cloth. See [redesign.md](../redesign.md#the-family)            |
@@ -46,10 +47,14 @@ A job site does not look at the PDF. It reads the text out of the file, and then
 - One column. Nothing is set at the right edge: a date follows its title on the same line. Some tools put text from the right edge after the bullets, or next to a different job.
 - Bullets and the dots between parts are characters, so the text keeps them.
 - No letter spacing and no tabular numbers. Spaced letters can come out as one word for each letter, and tabular numbers can lose their digits with a variable font.
-- No text is 8 pt or smaller. The body is 9.5 pt.
+- The body is 10 pt, and no text is smaller than 9 pt.
 - `/resume/ats` loads the font as one file for each weight (`resumeFont()` in `@multiverse/ui/fonts`). Chromium does not put a variable font in a PDF. It draws each letter as a shape, and the file has no font name and no weight. With fixed weights the PDF holds three fonts with the names Regular, Semibold and Bold, and is half the size.
 
-The resume fills two pages, with little room to spare. When a new entry makes a third page, set `onResume` to off for an old entry in Studio, or make a summary shorter.
+The resume fills two pages, with room for about two more lines. When a new entry makes a third page, set `onResume` to off for an old entry in Studio, or make a summary shorter.
+
+`/resume.docx` is for a job site that asks for a Word file. `src/lib/resume/docx.ts` writes it from the same entries, in the same order: one column of paragraphs, with no tables, text boxes, headers or footers. An address is text and not a link field, because some tools drop the text of a link field. The font is Calibri, because the licensed site font cannot go into the file.
+
+The "Community" section of Work has the heading "Volunteering" on the resume, which job sites know. The MCP section name stays `community`.
 
 To test a change, print `/resume/ats` to a PDF and read its text with two tools, for example pdfminer and pypdf. The lines must come out in the order of the page, and each date on the line of its title.
 

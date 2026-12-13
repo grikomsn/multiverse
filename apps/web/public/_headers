@@ -9,6 +9,11 @@
 /*.md
   Content-Type: text/markdown; charset=utf-8
 
+# A Word file is a download, as the PDF is.
+/resume.docx
+  Content-Type: application/vnd.openxmlformats-officedocument.wordprocessingml.document
+  Content-Disposition: attachment; filename="resume.docx"
+
 /_astro/*
   Cache-Control: public, max-age=31536000, immutable
 

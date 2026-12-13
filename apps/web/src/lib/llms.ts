@@ -364,6 +364,7 @@ export async function llmsText(): Promise<string> {
       byId("resume") &&
         link(byId("resume")!, "the full resume. Same text as the web page and the PDF."),
       `[Resume PDF](${site.origin}/resume.pdf): A4, for print and applicant tracking systems.`,
+      `[Resume in Word](${site.origin}/resume.docx): the same text, for job sites that ask for a Word file.`,
       byId("work") && link(byId("work")!),
       ...main.map((doc) => link(doc)),
       byId("media") && link(byId("media")!),

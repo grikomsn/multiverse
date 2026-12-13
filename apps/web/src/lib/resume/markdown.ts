@@ -33,7 +33,7 @@ export const SECTION_TITLES: Record<ResumeSection, string> = {
   education: "Education",
   skills: "Skills",
   projects: "Projects",
-  community: "Community",
+  community: "Volunteering",
   talks: "Talks",
 }
 
@@ -177,6 +177,7 @@ export function resumeMarkdown(resume: Resume): string {
       bullets([
         `Web: ${site.url}`,
         `PDF: ${site.origin}/resume.pdf`,
+        `Word: ${site.origin}/resume.docx`,
         `Markdown: ${site.origin}/resume.md`,
       ]),
     ),

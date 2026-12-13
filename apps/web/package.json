@@ -22,6 +22,7 @@
     "agents": "catalog:",
     "astro": "catalog:",
     "astro-portabletext": "catalog:",
+    "docx": "catalog:",
     "groq": "catalog:",
     "pdf-lib": "catalog:",
     "zod": "catalog:"
