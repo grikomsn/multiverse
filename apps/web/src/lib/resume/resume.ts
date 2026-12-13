@@ -175,11 +175,16 @@ export function displayUrl(url: string): string {
 const clean = (items: readonly (string | null | undefined)[] | null | undefined) =>
   (items ?? []).map((item) => item?.trim() ?? "").filter(Boolean)
 
-const STATUS_ORDER = ["active", "maintained", "archived", "discontinued"]
-const statusRank = (status: string) => {
-  const index = STATUS_ORDER.indexOf(status)
-  return index < 0 ? STATUS_ORDER.length : index
+/** Waitlist and beta are current work, as active is. A status that is not here goes last. */
+const STATUS_RANK: Record<string, number> = {
+  waitlist: 0,
+  beta: 0,
+  active: 0,
+  maintained: 1,
+  archived: 2,
+  discontinued: 3,
 }
+const statusRank = (status: string) => STATUS_RANK[status] ?? 4
 
 function countryName(code: string | null | undefined) {
   if (!code) return undefined
@@ -263,7 +268,7 @@ export function mapResume(raw: RESUME_QUERY_RESULT): Resume {
     skills: entry.skills,
   }))
 
-  // Current work first: active, then maintained, then archived; Studio order within each.
+  // Current work first, then maintained, then archived; Studio order within each.
   const projects = raw.projects.map((entry): ProjectEntry => ({
     id: entry._id,
     name: entry.name,
