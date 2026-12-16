@@ -28,7 +28,7 @@ export const BODY_ABSOLUTE = `body[] { ..., ${BODY_NODES}, ${MARK_DEFS_ABSOLUTE}
 export const WORK_LOCATION = `"location": select(workMode == "remote" => "Remote", workMode == "hybrid" => "Hybrid", workMode == "onsite" => "On-site")`
 
 /** The organization a career entry points at. */
-export const ORGANIZATION = `"organization": organization-> { name, url }`
+export const ORGANIZATION = `"organization": organization-> { _id, name, url }`
 
 /** The name that titles show: the given and family names, else the full name. */
 export const SHORT_NAME = `"shortName": coalesce(givenName + " " + familyName, name)`

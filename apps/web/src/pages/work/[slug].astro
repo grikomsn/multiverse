@@ -19,13 +19,15 @@ import { PROJECT_STATUSES } from "@multiverse/sanity/constants"
 export const getStaticPaths = (async () => {
   const projects = await sanity.fetch(PROJECT_PAGES_QUERY)
   const metrics = await getMetrics(projects)
+  // The links to the project before and the next skip unlisted projects.
+  const listed = (project: (typeof projects)[number]) => project.visibility !== "unlisted"
   return projects.map((project, index) => ({
     params: { slug: project.slug! },
     props: {
       project,
       metrics: metrics.get(project._id),
-      previous: projects[index - 1],
-      next: projects[index + 1],
+      previous: projects.slice(0, index).findLast(listed),
+      next: projects.slice(index + 1).find(listed),
     },
   }))
 }) satisfies GetStaticPaths

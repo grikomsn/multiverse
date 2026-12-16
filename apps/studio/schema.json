@@ -1507,6 +1507,23 @@
           "type": "boolean"
         },
         "optional": true
+      },
+      "visibility": {
+        "type": "objectAttribute",
+        "value": {
+          "type": "union",
+          "of": [
+            {
+              "type": "string",
+              "value": "listed"
+            },
+            {
+              "type": "string",
+              "value": "unlisted"
+            }
+          ]
+        },
+        "optional": true
       }
     }
   },

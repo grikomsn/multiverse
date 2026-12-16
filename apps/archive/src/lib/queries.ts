@@ -63,7 +63,7 @@ export const LIVE_SITE_QUERY = defineQuery(`{
     "cover": cover ${IMAGE},
     ${BODY_ABSOLUTE}
   },
-  "projects": *[_type == "project" && status != "discontinued"] | order(orderRank) {
+  "projects": *[_type == "project" && status != "discontinued" && visibility != "unlisted"] | order(orderRank) {
     ${PROJECT}, "cover": cover ${IMAGE}
   },
   "talks": *[_type == "talk"] | order(date desc) { ${TALK}, "cover": cover ${IMAGE} },

@@ -70,7 +70,7 @@ export const CARD_QUERY = defineQuery(`{
   "experience": *[_type == "experience"] | order(orderRank) {
     role, startDate, endDate, ${ORGANIZATION}
   },
-  "projects": *[_type == "project" && featured == true && status != "discontinued"] | order(orderRank) {
+  "projects": *[_type == "project" && featured == true && status != "discontinued" && visibility != "unlisted"] | order(orderRank) {
     ${PROJECT}
   },
   "posts": *[_type == "post" && visibility == "listed"] | order(publishedAt desc) [0...5] {

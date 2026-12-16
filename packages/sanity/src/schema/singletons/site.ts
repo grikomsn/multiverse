@@ -22,7 +22,7 @@ export const site = defineType({
       name: "tagline",
       type: "string",
       description:
-        'One line under the greeting on the front page. Put up to three highlighted words in square brackets: "I make [useful], [fast], and [friendly] things." Empty uses that example.',
+        'One line under the greeting on the social card of the home page and on the terminal card. Put up to three highlighted words in square brackets: "I make [useful], [fast], and [friendly] things." Empty uses that example.',
       validation: (rule) =>
         rule.max(120).custom((value) => {
           const marks = value?.match(/\[[^[\]]+\]/g) ?? []

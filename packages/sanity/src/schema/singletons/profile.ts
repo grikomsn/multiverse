@@ -56,7 +56,7 @@ export const profile = defineType({
       type: "string",
       group: "identity",
       description:
-        "The IANA name of the time zone at the location, e.g. Asia/Jakarta. The home page shows the local time from it.",
+        "The IANA name of the time zone at the location, e.g. Asia/Jakarta. The terminal card shows the local time from it.",
       validation: (rule) =>
         rule.regex(/^[A-Za-z_]+(\/[A-Za-z0-9_+-]+)+$/, { name: "IANA time zone" }),
     }),

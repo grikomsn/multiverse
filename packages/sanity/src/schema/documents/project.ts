@@ -10,6 +10,7 @@ import {
   organizationField,
   slugField,
   technologiesField,
+  visibilityField,
 } from "../shared/fields"
 
 /** Things built or maintained. A role in a community is an `involvement`. */
@@ -143,7 +144,7 @@ export const project = defineType({
       type: "image",
       group: "media",
       description:
-        "A flat picture of square dots on a grid of 12, on a transparent ground. The project lists on nibras.co draw it in the text color.",
+        "A flat picture of square dots on a grid of 12, on a transparent ground. No page draws it since 2026-12-16: the icons of nibras.co are files in the repository.",
     }),
     defineField({
       name: "featured",
@@ -152,6 +153,13 @@ export const project = defineType({
       initialValue: false,
     }),
     { ...onResumeField, group: "details" },
+    {
+      ...visibilityField,
+      group: "details",
+      description:
+        "An unlisted project keeps its page, but the Work page, the home page, llms.txt and the command bar leave it out. Without a value it is listed.",
+      validation: undefined,
+    },
   ],
   preview: {
     select: { title: "name", role: "role", status: "status", media: "cover" },

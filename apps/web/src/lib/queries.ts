@@ -79,12 +79,12 @@ export const REDIRECTS_QUERY = defineQuery(`{
  */
 export const PROJECT_PAGES_QUERY =
   defineQuery(`*[_type == "project" && status != "discontinued" && defined(slug.current)] | order(orderRank) {
-  ${PROJECT}, ${PROJECT_COVER}, ${ORGANIZATION}
+  ${PROJECT}, ${PROJECT_COVER}, ${ORGANIZATION}, visibility
 }`)
 
 export const WORK_QUERY = defineQuery(`{
   "experience": *[_type == "experience"] | order(orderRank) { ${EXPERIENCE} },
-  "projects": *[_type == "project" && status != "discontinued"] | order(orderRank) {
+  "projects": *[_type == "project" && status != "discontinued" && visibility != "unlisted"] | order(orderRank) {
     ${PROJECT}, ${ORGANIZATION}
   },
   "involvement": *[_type == "involvement"] | order(orderRank) { ${INVOLVEMENT} },
@@ -144,6 +144,7 @@ export const RESUME_QUERY = defineQuery(`{
   "projects": *[_type == "project" && onResume != false] | order(orderRank) {
     _id,
     name,
+    "slug": slug.current,
     role,
     status,
     url,
