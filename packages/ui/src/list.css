@@ -1,7 +1,7 @@
 /*
  * The List look: small type in one narrow column, plain lists, and no cards or rules.
- * The amber shows only as the line under a link. `layouts/base.astro` loads this file after
- * `global.css`, so these rules are stronger than the shared components of `@multiverse/ui`.
+ * The amber shows only as the line under a link. A page loads this file after
+ * `styles.css`, so these rules are stronger than the shared components of `@multiverse/ui`.
  *
  * Class names start with `l-`. A page builds from four parts: a head (`l-head`), sections
  * (`l-section`) with a quiet heading (`l-label`), rows (`l-rows`) and prose.

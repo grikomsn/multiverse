@@ -1,7 +1,9 @@
 ---
 import "../styles/archive.css"
+import "@multiverse/ui/list.css"
 
-import { FALLBACK_NAME, MASCOT_ID } from "@multiverse/sanity/constants"
+import { FALLBACK_NAME, MASCOT_ID, platformLabel } from "@multiverse/sanity/constants"
+import CommandBar from "@multiverse/ui/command-bar.astro"
 import SiteFooter from "@multiverse/ui/site-footer.astro"
 import SiteHeader from "@multiverse/ui/site-header.astro"
 import ThemeHead from "@multiverse/ui/theme-head.astro"
@@ -21,6 +23,7 @@ const [editions, { profile, avatar }] = await Promise.all([
 ])
 
 const name = profile?.shortName ?? FALLBACK_NAME
+const mascot = avatar?._id === MASCOT_ID
 const social = await indexSocial(Astro.site!.origin)
 
 // Newest first: the reader came from the current site and walks back in time.
@@ -39,92 +42,65 @@ const timeline = [...editions].reverse()
     <link rel="preconnect" href="https://cdn.sanity.io" />
     <ThemeHead />
   </head>
-  <body class="flex min-h-dvh flex-col bg-bg text-fg">
-    <SiteHeader
-      origin={WEB_ORIGIN}
-      name={name}
-      avatar={avatar?.url}
-      mascot={avatar?._id === MASCOT_ID}
-    />
-    <main class="mx-auto w-full max-w-2xl flex-1 px-5">
-      <header class="pt-10 pb-8 sm:pt-16">
-        <h1 class="text-4xl font-bold tracking-tight sm:text-5xl">Older versions</h1>
-        <p class="mt-3 text-lg text-soft">
+  <body class="list flex min-h-dvh flex-col bg-bg text-fg">
+    <SiteHeader origin={WEB_ORIGIN} name={name} mascot={mascot} />
+    <main id="main" class="mx-auto w-full max-w-[36rem] flex-1 px-6">
+      <header class="l-head">
+        <h1>Older versions</h1>
+        <p>
           This page shows every version of my personal site since {COLOPHON.since}. I rebuilt each
           version from its source code or from the Internet Archive. Each version keeps its original
           design.
         </p>
-        <p class="mt-3 text-soft">
+        <p>
           Each version shows today's posts, projects and profile in its old design. The Internet
           Archive link shows the version as it was.
         </p>
       </header>
 
-      <ol class="flex flex-col">
+      <ol class="editions l-section">
         {timeline.map((edition, index) => {
           const href = `/${edition.key}/`
           const shot = edition.screenshot
           return (
-            <li class="grid gap-4 border-t border-line py-7 sm:grid-cols-[1fr_11rem] sm:gap-6">
-              <div class="flex flex-col gap-2">
-                <p class="flex flex-wrap items-baseline gap-x-3 gap-y-1 text-sm text-soft">
-                  <span class="font-mono font-semibold text-fg">{edition.key}</span>
-                  <span>{period(edition.startDate, edition.endDate)}</span>
-                  <span>{edition.domain}</span>
-                  {edition.status === "reconstruction" && (
-                    <span class="rounded-full border border-line px-2 text-xs">Reconstruction</span>
-                  )}
-                </p>
-                <h2 class="text-xl font-bold tracking-tight">
-                  <a class="link" href={href}>
+            <li>
+              <div>
+                <h2>
+                  <a class="l-link" href={href}>
                     {edition.title}
                   </a>
                 </h2>
-                {edition.summary && <p class="text-[0.9375rem] text-soft">{edition.summary}</p>}
-                {edition.stack && (
-                  <ul class="flex flex-wrap gap-1.5" aria-label="Technologies">
-                    {edition.stack.map((item) => (
-                      <li class="rounded-md bg-sunk px-2 py-0.5 font-mono text-xs text-soft">
-                        {item}
-                      </li>
-                    ))}
-                  </ul>
-                )}
-                <p class="flex flex-wrap gap-x-4 text-sm">
-                  {edition.waybackUrl && (
-                    <a class="inline-block py-1 text-soft hover:text-fg" href={edition.waybackUrl}>
-                      Original (Internet Archive)
-                    </a>
-                  )}
-                  {edition.sourceUrl && (
-                    <a class="inline-block py-1 text-soft hover:text-fg" href={edition.sourceUrl}>
-                      Source code
-                    </a>
-                  )}
+                <p class="l-meta">
+                  {[
+                    edition.key !== edition.title && edition.key,
+                    period(edition.startDate, edition.endDate),
+                    edition.domain,
+                    edition.status === "reconstruction" && "Reconstruction",
+                  ]
+                    .filter(Boolean)
+                    .join(" · ")}
+                </p>
+                {edition.summary && <p>{edition.summary}</p>}
+                {edition.stack && <p class="l-tech">{edition.stack.join(" · ")}</p>}
+                <p class="l-links">
+                  {edition.waybackUrl && <a href={edition.waybackUrl}>Internet Archive</a>}
+                  {edition.sourceUrl && <a href={edition.sourceUrl}>Source code</a>}
                 </p>
               </div>
-              <a
-                href={href}
-                tabindex="-1"
-                aria-hidden="true"
-                class="card card-link block aspect-[16/10] overflow-hidden sm:self-start"
-              >
+              <a href={href} tabindex="-1" aria-hidden="true" class="edition-shot">
                 {shot?.url ? (
                   <img
-                    class="size-full object-cover object-top"
                     src={imageUrl(shot.url, 440)}
                     srcset={`${imageUrl(shot.url, 440)} 440w, ${imageUrl(shot.url, 880)} 880w`}
                     sizes="(min-width: 40rem) 11rem, 100vw"
                     width="440"
                     height="275"
                     alt=""
-                    loading={index < 2 ? "eager" : "lazy"}
+                    loading={index < 4 ? "eager" : "lazy"}
                     decoding="async"
                   />
                 ) : (
-                  <span class="grid size-full place-items-center text-sm text-soft">
-                    No screenshot yet
-                  </span>
+                  <span>No screenshot yet</span>
                 )}
               </a>
             </li>
@@ -134,16 +110,65 @@ const timeline = [...editions].reverse()
     </main>
     <SiteFooter
       origin={WEB_ORIGIN}
-      name={profile?.name}
-      email={profile?.email}
-      scheduleUrl={profile?.scheduleUrl}
+      name={name}
       profiles={(profile?.socialLinks ?? [])
         .filter((link) => link.featured && link.url)
-        .map((link) => ({
-          label: link.label ?? link.platform ?? "Profile",
-          url: link.url!,
-          platform: link.platform,
-        }))}
+        .map((link) => ({ label: platformLabel(link.platform, link.label), url: link.url! }))}
     />
+    <CommandBar origin={WEB_ORIGIN} mascot={mascot} />
   </body>
 </html>
+
+<style>
+  .editions {
+    display: grid;
+    gap: 2.5rem;
+  }
+
+  .editions > li {
+    display: grid;
+    gap: 1rem 1.5rem;
+  }
+
+  @media (min-width: 40rem) {
+    .editions > li {
+      grid-template-columns: minmax(0, 1fr) 11rem;
+    }
+  }
+
+  .editions h2 {
+    font-weight: 500;
+  }
+
+  .editions p {
+    color: var(--color-soft);
+  }
+
+  .editions p + p {
+    margin-top: 0.4rem;
+  }
+
+  /* 24 px to tap. */
+  .editions .l-links a {
+    padding-block: 0.1rem;
+  }
+
+  .edition-shot {
+    display: grid;
+    place-items: center;
+    align-self: start;
+    overflow: hidden;
+    aspect-ratio: 16 / 10;
+    border: 1px solid var(--color-line);
+    border-radius: 0.5rem;
+    background: var(--color-sunk);
+    color: var(--color-soft);
+  }
+
+  .edition-shot img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top;
+  }
+</style>

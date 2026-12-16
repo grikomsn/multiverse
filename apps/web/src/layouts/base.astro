@@ -1,12 +1,11 @@
 ---
 import "../styles/global.css"
-import "../styles/list.css"
+import "@multiverse/ui/list.css"
 
 import CommandBar from "@multiverse/ui/command-bar.astro"
+import SiteFooter from "@multiverse/ui/site-footer.astro"
+import SiteHeader from "@multiverse/ui/site-header.astro"
 import ThemeHead from "@multiverse/ui/theme-head.astro"
-
-import ListFooter from "../components/list/footer.astro"
-import ListHeader from "../components/list/header.astro"
 
 import { SITE_SHELL_QUERY } from "../lib/queries"
 import { sanity } from "../lib/sanity"
@@ -138,14 +137,14 @@ const profiles = (shell.profile?.socialLinks ?? [])
     >
       Skip to content
     </a>
-    <ListHeader name={siteTitle} mascot={shell.avatar?._id === MASCOT_ID} />
+    <SiteHeader name={siteTitle} mascot={shell.avatar?._id === MASCOT_ID} />
     {/* A grid of pictures can be wider than the column. This box clips it, so the page never scrolls sideways. */}
     <div class="flex-1 overflow-x-clip">
       <main id="main" class="mx-auto w-full max-w-[36rem] px-6">
         <slot />
       </main>
     </div>
-    <ListFooter
+    <SiteFooter
       name={siteTitle}
       profiles={profiles}
       versions={shell.versions}

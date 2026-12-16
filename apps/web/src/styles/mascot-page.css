@@ -2,7 +2,7 @@
  * The page of a mascot: `/gri`, `/nia` and `/ash` (`components/mascot-page.astro`). Imported
  * by that page only. The script is `scripts/mascot-page.ts`.
  *
- * The page has the List look (`list.css`): the faces stand on the page, with no card or frame, and
+ * The page has the List look (`@multiverse/ui/list.css`): the faces stand on the page, with no card or frame, and
  * a name with an amber line is the one that is on.
  *
  * The page keeps the motion rules of docs/redesign.md: transform only for text, nothing that

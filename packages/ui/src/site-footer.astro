@@ -1,177 +1,50 @@
 ---
-import { FALLBACK_NAME } from "@multiverse/sanity/constants"
-
-import ActionCard, { type Action } from "./action-card.astro"
-import BrandIcon from "./brand-icon.astro"
-import DitherBand from "./dither-band.astro"
-import Icon from "./icon.astro"
-import ProgressiveBlur from "./progressive-blur.astro"
+/**
+ * The footer of nibras.co and the archive index: two short lists (the profiles and the feed, then the pages that
+ * the header leaves out), and a last line with the name, the search and the theme.
+ *
+ * The heading of a list is its `data-group`, which the styles draw (`list.css`).
+ */
+import ThemeToggle from "./theme-toggle.astro"
 
 interface Props {
-  /** `wide` lines up with full-width pages such as the media gallery. */
-  wide?: boolean
+  /** "" on nibras.co; "https://nibras.co" on another site, so the links go to the main site. */
   origin?: string
   name?: string | null
-  /**
-   * With an email, the footer starts with one sentence on how to get in touch. Leave it empty
-   * on pages that already show the email, such as the home page.
-   */
-  email?: string | null
-  scheduleUrl?: string | null
-  /**
-   * Show a card in place of that sentence, with one row each for the resume, a call and the
-   * email. For the pages where a reader may want to get in touch, such as About.
-   */
-  card?: boolean
-  profiles?: { label: string; url: string; platform?: string | null }[]
-  /** How many older versions archive.nibras.co has. Zero hides the link. */
-  versions?: number
-  /** Where "Older versions" goes. Web sets `http://localhost:4322` in dev. */
+  profiles: { label: string; url: string }[]
+  versions?: number | null
+  /** Where "Older versions" goes. The archive index leaves it out: it is that page. */
   archiveUrl?: string
 }
 
-const {
-  origin = "",
-  name,
-  email,
-  scheduleUrl,
-  card = false,
-  profiles = [],
-  versions = 0,
-  wide,
-  archiveUrl = "https://archive.nibras.co",
-} = Astro.props
-// The ways to reach the owner, one row for each. A page that is the resume does not link to it.
-const onResume = Astro.url.pathname.startsWith("/resume")
-const contact: Action[] =
-  card && email
-    ? [
-        ...(onResume
-          ? []
-          : [
-              {
-                title: "Resume",
-                note: "Work, projects and skills on one page",
-                label: "Open",
-                href: `${origin}/resume`,
-              },
-            ]),
-        ...(scheduleUrl
-          ? [
-              {
-                title: "Book a call",
-                note: "A video call, at a time that you choose",
-                label: "Book",
-                href: scheduleUrl,
-                kind: "external" as const,
-              },
-            ]
-          : []),
-        { title: "Email", note: email, noteHref: `mailto:${email}`, label: "Copy", copy: email },
-      ]
-    : []
-
-// Icon-only links: the label is the tooltip and the accessible name.
-type FooterLink = {
-  label: string
-  href: string
-  rel?: string
-  platform?: string | null
-  icon?: "rss" | "file-text" | "image" | "bot"
-}
-const links: FooterLink[] = [
-  ...profiles.map((profile) => ({
-    label: profile.label,
-    href: profile.url,
-    rel: "me",
-    platform: profile.platform,
-  })),
-  { label: "Resume", href: `${origin}/resume`, icon: "file-text" },
-  { label: "Photos and avatars", href: `${origin}/media`, icon: "image" },
-  { label: "RSS feed", href: `${origin}/feed.xml`, icon: "rss" },
-  { label: "For AI tools", href: `${origin}/ai`, icon: "bot" },
-]
+const { origin = "", name, profiles, versions, archiveUrl } = Astro.props
 ---
 
-<footer class="mt-20" data-print="hide">
-  <div
-    class:list={[
-      "mx-auto flex w-full flex-col gap-5 px-5 pb-16 text-[0.9375rem] text-soft",
-      wide ? "max-w-6xl" : "max-w-2xl",
-    ]}
-  >
-    {/* The card stands for the rule: it has an edge of its own. 4rem are under it, with the gap. */}
-    {contact.length > 0 ? (
-      <div class="mb-11 text-fg">
-        <ActionCard actions={contact} label="Get in touch" />
-      </div>
-    ) : (
-      <div class="border-t border-line" />
-    )}
-    {email && !card && (
-      <p>
-        Send an email to{" "}
-        <a class="quiet-link text-fg" href={`mailto:${email}`}>
-          {email}
-        </a>
-        {scheduleUrl ? (
-          <>
-            , or{" "}
-            <a class="quiet-link text-fg" href={scheduleUrl}>
-              book a call
-            </a>
-            .
-          </>
-        ) : (
-          "."
-        )}
-      </p>
-    )}
-    <div class="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
-      <ul class="-mx-2 flex flex-wrap" aria-label="Links">
-        {links.map((link) => (
-          <li>
-            <a
-              class="flex size-9 items-center justify-center rounded-md transition-colors hover:text-fg"
-              href={link.href}
-              rel={link.rel}
-              aria-label={link.label}
-              data-tooltip={link.label}
-            >
-              {link.platform && <BrandIcon platform={link.platform} class="size-[1.125rem]" />}
-              {link.icon && <Icon name={link.icon} class="size-[1.125rem]" />}
-            </a>
-          </li>
-        ))}
-      </ul>
-      {versions > 0 && (
-        <a class="link inline-block py-1 text-fg" href={archiveUrl}>
-          Older versions ({versions})
-        </a>
-      )}
-    </div>
-    <p class="mt-2 flex flex-col gap-1 text-sm">
-      <span>
-        © {new Date().getFullYear()} {name ?? FALLBACK_NAME}
-      </span>
-      <span class="[&_a]:quiet-link [&_a]:hover:text-fg">
-        Made with <a href="https://astro.build">Astro</a> and{" "}
-        <a href="https://www.sanity.io">Sanity</a>. Hosted on{" "}
-        <a href="https://www.cloudflare.com">Cloudflare</a>.
-      </span>
+<footer class="l-footer" data-print="hide">
+  <nav class="lf-links" aria-label="More">
+    <p data-group="Elsewhere">
+      {profiles.map((profile) => (
+        <a href={profile.url}>{profile.label}</a>
+      ))}
+      <a href={`${origin}/feed.xml`}>RSS</a>
     </p>
-  </div>
-  <DitherBand />
+    <p data-group="More pages">
+      <a href={`${origin}/resume`}>Resume</a>
+      <a href={`${origin}/media`}>Media</a>
+      <a href={`${origin}/uses`}>Uses</a>
+      <a href={`${origin}/ai`}>Ask an AI</a>
+      {archiveUrl && <a href={archiveUrl}>Older versions{versions && ` (${versions})`}</a>}
+    </p>
+  </nav>
+  <p class="lf-end">
+    <span class="lf-name">
+      © {new Date().getFullYear()} {name}
+    </span>
+    <span class="lf-tools">
+      <button type="button" data-command-open>
+        Search
+      </button>
+      <ThemeToggle />
+    </span>
+  </p>
 </footer>
-<ProgressiveBlur edge="bottom" class="page-end-blur" />
-
-<script>
-  // The blur at the window's lower edge is off while the footer's band is in view.
-  const blur = document.querySelector(".page-end-blur")
-  const band = document.querySelector("[data-dither-band]")
-  if (blur && band) {
-    new IntersectionObserver(([entry]) => {
-      blur.classList.toggle("is-off", entry!.isIntersecting)
-    }).observe(band)
-  }
-</script>

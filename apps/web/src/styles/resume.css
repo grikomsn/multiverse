@@ -214,7 +214,7 @@
 }
 
 /*
- * On the screen the document has the type of the List look (`list.css`): no frame, quiet
+ * On the screen the document has the type of the List look (`@multiverse/ui/list.css`): no frame, quiet
  * headings, thin lines under links. On paper it keeps the styles above, with print.css.
  */
 @media screen {
