@@ -6,20 +6,20 @@ Plan dated 2026-11-16. It replaces the "bus seat" design (paper and ink palette,
 
 The source for this list is the 14 rebuilt editions in `apps/archive` and the live sites (nibras.co on Bear Blog, resume.nibras.co, media.nibras.co).
 
-| Trait                     | Where it shows                                                                                   | Keep it as                                                                 |
-| ------------------------- | ------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------- |
-| Greeting headline         | "Hey there" (v3, v4b, v5), "Hi, I'm Griko Nibras." (v6), "Hey! I'm Griko Nibras." (v7)           | `Hey there, I'm Griko.` as the home `h1`                                   |
-| Illustrated avatar        | Cartoon (v3), memoji (v4b, v5, v7), line art (v6, 2024), photo (v8, 2023b)                       | Gri, the cartoon face on amber, in a circle (see "Mascot and icons")       |
-| Yellow or amber accent    | Yellow background (v2, v3), yellow links (v6, v7, v9), amber (2023c), underlined links (2024)    | Amber underlines on links; the only accent color                           |
-| Highlighted stack words   | Red, green and blue marks on "Laravel, Node, and React" (v4, v4b, v5)                            | Soft marks on today's stack: "I make TypeScript, React, and Tauri things." |
-| Grotesque sans type       | Inter (v4, v4b, v5, v7, 2023b), Figtree (2023c), system fonts (2024)                             | Timeless Sans for all text; a system monospace font for dates and labels   |
-| Bio with inline org links | Every version since v4                                                                           | One short paragraph with links to the current and past organizations       |
-| Email call to action      | "Drop a mail at…" (v4b, v5), "Reach me via email…" (v7), "email me at…" (2023b–2024)             | "Send an email to griko@nibras.co, or book a call."                        |
-| Light and dark            | Light (v2–v4, 2023b, 2024); dark (v4b–v9, 2022b, 2023a); toggle (v8, v9, 2023b, 2023c)           | Follow the system setting, with a toggle                                   |
-| Narrow single column      | About 40–45 rem from v4 to 2024                                                                  | `max-w-2xl` reading column; wider only for project grids                   |
-| Plain post list           | Title, date and description (v8, v9, 2023c, 2024)                                                | The title, then the date in monospace on the right; no cards               |
-| Colophon footer           | "Made with Next.js, Tailwind CSS… Hosted on…", "Contents licensed under CC BY-NC-SA 4.0" (v4–v7) | Colophon line, plus links to every older version                           |
-| Top text navigation       | Top right (v2–v7), floating dock (v9, 2023b, 2023c), sidebar list (2024)                         | Top-right text links: Blog, Work, About, Now                               |
+| Trait                     | Where it shows                                                                                   | Keep it as                                                                      |
+| ------------------------- | ------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------- |
+| Greeting headline         | "Hey there" (v3, v4b, v5), "Hi, I'm Griko Nibras." (v6), "Hey! I'm Griko Nibras." (v7)           | `Hey there, I'm Griko.` as the home `h1`                                        |
+| Illustrated avatar        | Cartoon (v3), memoji (v4b, v5, v7), line art (v6, 2024), photo (v8, 2023b)                       | Gri, the cartoon face on amber, in a circle (see "Mascot and icons")            |
+| Yellow or amber accent    | Yellow background (v2, v3), yellow links (v6, v7, v9), amber (2023c), underlined links (2024)    | Amber underlines on links; the only accent color                                |
+| Highlighted stack words   | Red, green and blue marks on "Laravel, Node, and React" (v4, v4b, v5)                            | Soft marks on today's stack: "I make TypeScript, React, and Tauri things."      |
+| Grotesque sans type       | Inter (v4, v4b, v5, v7, 2023b), Figtree (2023c), system fonts (2024)                             | Timeless Sans for all text; a system monospace font for dates and labels        |
+| Bio with inline org links | Every version since v4                                                                           | One short paragraph with links to the current and past organizations            |
+| Email call to action      | "Drop a mail at…" (v4b, v5), "Reach me via email…" (v7), "email me at…" (2023b–2024)             | "Send an email to griko@nibras.co, or book a call."                             |
+| Light and dark            | Light (v2–v4, 2023b, 2024); dark (v4b–v9, 2022b, 2023a); toggle (v8, v9, 2023b, 2023c)           | Follow the system setting, with a toggle                                        |
+| Narrow single column      | About 40–45 rem from v4 to 2024                                                                  | `max-w-2xl` reading column; wider only for project grids                        |
+| Plain post list           | Title, date and description (v8, v9, 2023c, 2024)                                                | The title, then the date in monospace on the right; no cards                    |
+| Colophon footer           | "Made with Next.js, Tailwind CSS… Hosted on…", "Contents licensed under CC BY-NC-SA 4.0" (v4–v7) | Colophon line, plus links to every older version                                |
+| Top text navigation       | Top right (v2–v7), floating dock (v9, 2023b, 2023c), sidebar list (2024)                         | Top-right text links: About, Blog, Work (Now moved to the footer on 2026-12-17) |
 
 What to remove: the paper, ink and terracotta palette, stickers, speech bubbles, tilted cards, hard drop shadows, Timeless Serif headings, the "station" rail, and the spring entrance animations. Motion stays only for theme changes, hover states, and view transitions between pages. (Superseded on 2026-11-22: see "Motion and dither".)
 
@@ -181,42 +181,38 @@ Decided on 2026-11-22, after a look at Framer portfolio sites and [Paper Shaders
 - Dither is the one visual motif: dots in a 4×4 Bayer pattern, in the accent color or the text color. Use it for decoration, never for text.
 - The page keeps the browser's own scrolling. No smooth-scroll library, custom cursor, loading screen, ticker or horizontal scroll.
 - Motion that follows the scroll position uses CSS scroll timelines. It needs no script, and nothing plays by itself.
-- Motion that plays by itself runs once (the hero entrance, a chart that draws) or stays in a decorative canvas (the wave).
-- Text moves with `transform` only and is never transparent. Canvases, a stroke that draws and a number that counts up are allowed.
-- `prefers-reduced-motion` stops all of it: waves become still pictures, and pictures load as usual.
-- Every effect is optional. Without JavaScript, WebGL or scroll timelines the page shows the same content.
+- Motion that plays by itself runs once (the fade of a page, a chart that draws) or stays in a decorative canvas (the 404 number). The dots behind a page move only after the pointer.
+- Text is transparent only while a block fades in, once, for 600 ms (owner's choice, 2026-12-17; before that, text never was). A script hides only what the reader cannot see yet, so a page whose script does not run shows everything.
+- `prefers-reduced-motion` stops all of it, and pictures load as usual.
+- Every effect is optional. Without JavaScript or scroll timelines the page shows the same content.
 
 ### Parts
 
-| Part                | Where                                | How                                                                                                                                                                                                                                                                                                                                                 |
-| ------------------- | ------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Hero wave           | Home                                 | `@multiverse/ui/dither-wave.astro`: the "wave" shape of the Paper dithering shader (`@paper-design/shaders`, WebGL 2). Dots of 3 px, 60% strength. It sits in the top right corner and fades out in every direction; its band runs the full width of the window, so it has no edge. It loads when the browser is idle, and leans toward the pointer |
-| Hero entrance       | Home                                 | CSS in `apps/web/src/styles/global.css`: words rise from a clip line, then the marks swipe in. Once in a browser session                                                                                                                                                                                                                            |
-| Developing pictures | `/media`, figures in posts and pages | `src/scripts/develop.ts`: coarse dots, finer dots, then the picture                                                                                                                                                                                                                                                                                 |
-| 404 number          | `/404`                               | The fours as a shape, filled with the wave. The zero is the mascot, dizzy: its wobble plays once when the page opens, and again under the pointer                                                                                                                                                                                                   |
-| Theme change        | The toggle                           | The new theme opens as a circle from the button (view transition). The mascot puts on sunglasses for the dark theme, and squints at the light one                                                                                                                                                                                                   |
-| Mascot moods        | Home, every header, `/404`           | `face.astro` and `face.css`: a mood has a resting pose and one short move, which plays once when the mood starts. See "Mascot and icons"                                                                                                                                                                                                            |
-| The mascot's page   | `/gri`                               | A face to pull, the moods, the layers, a face mixer, the drawing in dots, and small copies of the places below. See "The mascot's page"                                                                                                                                                                                                             |
-| Marked words        | Home                                 | CSS in `global.css`, with `:hover` and no script. Small pictures made of dots (`dot-icon.astro`) pop up over a marked word: tools for "useful", hearts for "friendly". "fast" leans forward with dotted lines behind it. `REACTIONS` in the home page names the effect and the mood of each word                                                    |
-| City time           | Home                                 | The city in the intro is a button. Under the pointer or the focus, a label shows the time there, with a sun from 06:00 to 18:00 and a moon at night. The time zone is the profile's `timeZone`; without it the city is plain text                                                                                                                   |
+| Part                | Where                                  | How                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| ------------------- | -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Pointer dots        | Every List page, and the archive index | `@multiverse/ui/dither-trail.astro`: dots of 3 px behind the page, very faint (`--color-trail`). A trail follows a mouse or a pen. A click or a tap sends a wave over most of the page, with a random shape, speed and gaps each time. Every dot has its own random wait and time, so nothing starts or ends in a line. Both drop a few living dots, which follow the Game of Life (`life.ts`) for some seconds and die out. It draws only while a dot is awake. None with reduced motion or on paper. Added on 2026-12-17 in place of the earlier hero wave |
+| Small reactions     | Every List page, and the archive index | `@multiverse/ui/interactions.css`: an amber line draws over the line of a link, and the line of the current page moves to the next one in the header. The picture before a name tilts, the chart of a project draws again, arrows point a little further, a button goes in by 1 px with a press, opened text fades in, and "Copied" comes up from below (`pop.ts`). Under 0.7 s each, and no reaction moves the text around it. With reduced motion only the colors change                                                                                   |
+| Fade in             | Every List page, and the archive index | Each block goes from clear to solid and moves up 8 px, 70 ms after the one before. The first screen: CSS in `@multiverse/ui/list.css`, when the page opens. Below it: `@multiverse/ui/reveal`, once, when a block comes into view; a tall block gives its children instead. Back, forward, and the way from a post to its list show at once (`reveal-head.astro`), and the title of a post does not fade, because it moves from its row                                                                                                                      |
+| Developing pictures | `/media`, figures in posts and pages   | `src/scripts/develop.ts`: coarse dots, finer dots, then the picture                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| 404 number          | `/404`                                 | The fours as a shape, filled with the wave. The zero is the mascot, dizzy: its wobble plays once when the page opens, and again under the pointer                                                                                                                                                                                                                                                                                                                                                                                                            |
+| Theme change        | The toggle                             | The new theme opens as a circle from the button (view transition). The mascot puts on sunglasses for the dark theme, and squints at the light one                                                                                                                                                                                                                                                                                                                                                                                                            |
+| Mascot moods        | Home, every header, `/404`             | `face.astro` and `face.css`: a mood has a resting pose and one short move, which plays once when the mood starts. See "Mascot and icons"                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| The mascot's page   | `/gri`                                 | A face to pull, the moods, the layers, a face mixer, the drawing in dots, and small copies of the places below. See "The mascot's page"                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| Reading line        | Work                                   | CSS in `@multiverse/ui/list.css`: the roles at one company hang from a thin grey line under its icon. While the page scrolls, an amber line fills it down to the middle of the window (`animation-timeline: view()`). Without scroll timelines, or with reduced motion, only the grey line shows                                                                                                                                                                                                                                                             |
 
 ### Costs
 
-- The shader is one lazy chunk of about 8 KB (gzip), loaded only on the home page. `@paper-design/shaders` is version 0.0.x and its README warns of breaking changes, so the catalog pins it.
-- All other dither is one module, `@multiverse/ui/dither`. A canvas holds one pixel for each dot, so a frame is a few thousand pixels.
-- Browsers limit WebGL contexts. Use the shader for one large surface on a page, and the 2D canvas for everything else.
+- All dither is one module, `@multiverse/ui/dither`. A canvas holds one pixel for each dot, so a frame is a few thousand pixels.
+- The dots behind a page (`dither-trail.ts`) read only the part of the window that has dots awake, and stop when none is. At 2560 × 1440 a frame takes about 2 ms, and a click 8 to 15 ms.
+- There is no WebGL. The earlier hero wave was a shader (`@paper-design/shaders`) until 2026-12-17.
 
 ### Pictures for a canvas
 
-A canvas must read pixels, and a browser cannot read them from `cdn.sanity.io` (see AGENTS.md). The build inlines a small copy as a data URI (`apps/web/src/lib/inline-image.ts`): a project icon as it is (SVG) or 192 px high, and a 96 to 128 px JPEG for a picture that develops.
+A canvas must read pixels, and a browser cannot read them from `cdn.sanity.io` (see AGENTS.md). The build inlines a small copy as a data URI (`apps/web/src/lib/inline-image.ts`): a 96 px JPEG for a picture that develops.
 
 ### Project icons
 
-Changed on 2026-12-16: nibras.co shows app icons from files, not `project.icon`. See [The List look](#the-list-look). The text below is the history.
-
-`project.icon` is the project's own mark, or the mark of what it is built for. A one-off script set the first ones on 2026-11-22: brand marks from Simple Icons, Lucide icons for projects with no brand, and the project's own image where it has one. Replace any of them in Studio. A flat shape on a transparent ground works best; a picture with two tones is split by lightness, and the smaller part becomes the mark.
-
-Since 2026-11-28 the six featured projects have icons made for the site: pictures of square dots on a grid of 12, in the style of `dot-icon.astro`. Since 2026-11-30 every project on Work has one. They are SVG files in Sanity, and no icon is in the code. The project lists draw an icon as a mask, so an icon must be a flat shape on a transparent ground: a picture with a filled ground shows as a block.
+nibras.co shows app icons and line icons from files (see [The List look](#the-list-look)). `project.icon` in Sanity still holds the earlier pictures of square dots, and no page draws them.
 
 ### Mascot and icons
 
@@ -234,22 +230,17 @@ Decided on 2026-11-22. The mascot is Gri: a cartoon face of Griko with a tuft of
 Decided on 2026-11-22, from a board of 13 places. The owner chose six. On 2026-11-23 the owner chose five more from a board of 14: a reaction for each marked word, the look, the dizzy face, the sleep at night and the city time.
 
 - While the profile's `icon` is the mascot document (`MASCOT_ID`), `apps/web` draws the mascot in the page with `@multiverse/ui/gri.astro`, and does not load the picture. A different icon shows as a picture, with no moods.
-- A drawing holds only the moods its place needs: all 16 in the home hero, three in the header, one on `/404`.
-- A mood has a resting pose (a turn of the head from -14 to 9 degrees) and one short move. The move plays once, when the mood starts. Nothing moves when a page opens, and nothing loops. The one exception is the look on the home page: it follows the pointer, as the wave does. `prefers-reduced-motion` keeps the change of mood and stops the moves.
+- A drawing holds only the moods its place needs: all 16 on `/gri`, four in the header, one on `/404`.
+- A mood has a resting pose (a turn of the head from -14 to 9 degrees) and one short move. The move plays once, when the mood starts. Nothing moves when a page opens, and nothing loops. The one exception is the look of the faces on About and on their own pages: they follow the pointer. `prefers-reduced-motion` keeps the change of mood and stops the moves.
 - `showMood()` from `@multiverse/ui/gri-moods` changes the mood. A mood hides its parts, not its groups: Chromium does not start an animation again for a part inside a hidden group.
 
-Changed on 2026-12-16: the home page has no large face, so the rows for the home face, links, look and night are history. The face in the header winks under the pointer. See [The List look](#the-list-look).
-
-| Place           | What the mascot does                                                                                                                                                                                                                          |
-| --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Home face       | It winks under the pointer. A click shows the next mood, in the order of `MOODS`, and that mood stays. Five quick clicks (less than 0.6 seconds apart) make it dizzy, then grumpy, and it ignores clicks for 4 seconds                        |
-| Home links      | A link marked `data-gri` names a mood for the time the pointer or the focus is on it: think, wow and love for the marked words "useful", "fast" and "friendly" (stars for any other marked word), cool for Resume, laugh for Book a call      |
-| Home look       | While the pointer is over the hero, the head and the eyes lean toward it (`--gri-look-x` and `--gri-look-y` in `face.css`). This is for a mouse, like the lean of the wave. Reduced motion stops it, and a sleepy or dizzy face does not look |
-| Home at night   | From midnight to 05:00 in the profile's `timeZone`, the face sleeps and the note beside it says "asleep now". A script in the page sets this before the first paint, so no move plays. A click wakes the face                                 |
-| Theme change    | Every drawing that holds the two moods: cool for 2 seconds in the dark theme, cheeky (a squint) for 1.2 seconds in the light theme                                                                                                            |
-| Tab icon        | While the tab is in the background, the icon is `favicon-asleep`: the sleepy face on a grey ground. An icon is a file, so it has no move                                                                                                      |
-| `/404`          | The dizzy face is the zero between the dotted fours                                                                                                                                                                                           |
-| Browser console | A wink and the address of the repository (`REPOSITORY_URL`)                                                                                                                                                                                   |
+| Place           | What the mascot does                                                                                                                     |
+| --------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| Header          | It winks under the pointer                                                                                                               |
+| Theme change    | Every drawing that holds the two moods: cool for 2 seconds in the dark theme, cheeky (a squint) for 1.2 seconds in the light theme       |
+| Tab icon        | While the tab is in the background, the icon is `favicon-asleep`: the sleepy face on a grey ground. An icon is a file, so it has no move |
+| `/404`          | The dizzy face is the zero between the dotted fours                                                                                      |
+| Browser console | A wink and the address of the repository (`REPOSITORY_URL`)                                                                              |
 
 #### The mascot's page
 
@@ -298,49 +289,26 @@ Decided on 2026-11-26, from five boards of sketches. Gri has two more faces next
 - The picture is calm, because the owner asked for smoother motion than the first sketch had. A face takes its mood only after the pointer stayed on it for a moment, and keeps it for a moment after. The change is soft: `showMood()` with `soft` sets `data-soft`, and `face.css` then fades the parts in and plays no move. The three lean toward the pointer at half the speed of the home face (`look()` in `gri-moods.ts`, which the home page and the mascot pages use too).
 - The sketches, the boards and the generator that led here are local working files in `tmp/branding` (`family/`, `src/family.ts`).
 
-### Home page order
-
-Changed on 2026-12-16: Projects, then Blog. See [The List look](#the-list-look). The text below is the history.
-
-Decided on 2026-11-22: Experience, Projects, Talks, then Latest posts.
-
-Changed on 2026-11-28: Apps and things, Experience, Talks, then Latest posts. "Apps and things" replaced the grid of project cards. It is one list of every featured project, in the order that Studio gives them, and the intro's "small apps" link opens the page at it.
-
-A row is `apps/web/src/components/app-row.astro`:
-
-- The icon is `project.icon`, 20 px wide, with no plate. The page draws it as a mask, so it has the text color, and the accent color while the pointer or the focus is on the row.
-- A light sits after the name: a ring for a waitlist, green while people can get the project, grey when it is archived. The status name is its label for a pointer and for a screen reader.
-- The line under the name is `project.tagline`. A project without one shows its summary.
-
-Changed on 2026-11-30: the Projects section of Work uses the same row, in three lists: "Libraries and tools", "Apps" and "Built at work". The featured projects lead their lists, in Studio's order. The grid of project cards and the mark that followed the pointer over a row are gone, so the dots of a project's icon no longer fill with the wave. "Apps and things" is the name of the home list only. A Work row also shows the organization after the name, and its numbers and its year in the `end` slot. There, the icon stays by the name, because the summary can run to many lines.
-
-### List rows and title links
-
-Changed on 2026-12-16: `entry-row.astro` is gone, and the rows are `l-rows` in `list.css`. See [The List look](#the-list-look). The text below is the history.
-
-Decided on 2026-11-22, after a look at every list on Home, Blog and Work. It replaces the rule that Blog and Work keep the date on the left.
-
-- A dated row is `apps/web/src/components/entry-row.astro`: posts, talks, home experience, community roles and schools. The title and the summary are on the left. The date is on the right, in monospace. On narrow screens the date goes under the title.
-- A row starts with the name that its link opens. Experience, community roles and schools start with the organization; the role or the degree comes second.
-- A link in a sentence (the `quiet-link` utility, and every link in `.prose`) has a thin grey underline that turns amber and thicker on hover. The line always shows, because it is the only sign of a link. On 2026-11-23 the About page had 14 amber links in four paragraphs, which was too loud.
-- A link that stands alone, such as "All posts" or "Older versions", keeps the amber underline all the time (the `link` utility).
-- The title of a row or a card shows the underline on hover (the `title-link` utility): a post, a talk, a project, an organization or a school in a list, and the organization headings in Experience on Work. A Work heading also shows ↗ on hover. An underline on each title, and on the small links of each project card, was tried on 2026-11-22 and was too much.
-- A row with a link opens it from any point in the row (the `row-link` utility): every dated row, and the project lists on Work. Under the pointer the row gets an amber tint and an arrow: → for a page on the site, ↗ for another site. Where the date is a column on the right, it moves left to make room for the arrow, so at rest it lines up with the column. On narrow screens the date is under the title and does not move; the row keeps room for the arrow. Without hover (phones), the arrow always shows. Decided on 2026-11-23; before that, only post rows did this.
-- Buttons, cards that are one link, icons and the header navigation have their own shapes and take no underline.
-- A range that starts and ends in the same year shows one year: `2019`, not `2019 – 2019`.
-- The resume keeps its own styles, because it is also the printed document.
-
 ## The List look
 
-Decided on 2026-12-10, after trials of several looks on real pages: the owner chose the most minimal one. It is on nibras.co since 2026-12-16. It replaces the hero, the cards and the rows with dot icons there. The archive index has it since 2026-12-17.
+Decided on 2026-12-10, after trials of several looks on real pages: the owner chose the most minimal one. It is on nibras.co since 2026-12-16. It replaced the hero, the cards and the rows with dot icons there. The archive index has it since 2026-12-17.
 
 - A page is one column of 36rem with small type. `packages/ui/src/list.css` holds the look, and its classes start with `l-`. A page builds from a head (`l-head`), sections (`l-section`) with a quiet heading (`l-label`), rows (`l-rows`) and prose.
 - The header (`packages/ui/src/site-header.astro`) has the mascot, the name and the main pages. It does not stay at the top of the window.
-- The footer (`packages/ui/src/site-footer.astro`) has two lists with a heading each: "Elsewhere" (the featured profiles and the feed) and "More pages". The last line has the name, the search button and the theme button. The owner chose this on 2026-12-16 from three amounts. A footer with only the two buttons was too little.
+- The footer (`packages/ui/src/site-footer.astro`) has two lists with a heading each: "Elsewhere" (the featured profiles and the feed) and "More pages", which lists the key pages that the header leaves out (`KEY_PAGES` with `nav: false`: Now and Uses). Both lists go from A to Z, as the profiles on `/links` do. The last line has the name, the search button and the theme button. The owner chose this on 2026-12-16 from three amounts. A footer with only the two buttons was too little.
 - The home page has the headline, the intro, Projects and Blog. Experience and Talks are on Work.
 - Projects on the home page is one row of app icons, as wide as the column (`list/project-row.astro`). It shows every project that has a slug, in Studio's order. One line under the row names the chosen project, with its tagline and its numbers.
 - The pointer or the focus chooses an icon. On a touch screen the first tap chooses, and the second opens the page. The row scrolls sideways where the icons do not fit, and the arrows in the heading move it. It never moves by itself. The owner asked for this row, so the rule against horizontal scroll does not cover it.
-- An app icon is a file in `apps/web/public/icons/projects/`, by slug (`appIconOf()` in `apps/web/src/lib/projects.ts`). A project with its own icon has a copy of it there. `scripts/make-app-icons.ts` draws the others: a Lucide glyph on a ground of colors. The page cuts the round corners. The owner did not want the dot icons in this look. `project.icon` in Sanity still holds them, and nibras.co does not draw them.
+- The intro of the home page ends with the next steps in one sentence, worded as on About: "View my resume, book a call, or email me at …" (`profile.scheduleUrl` and `profile.email`, each when it exists). It replaces the two buttons of the earlier home page.
+- The Blog rows on the home page give a post's age in words ("3 years ago"), in whole units, so a post never reads older than it is (`components/list/ago.astro`). The pointer or the focus on a row shows the date. The page is built once, so the browser writes the words; without JavaScript the date shows.
+- The home page shows each project as an app icon: a file in `apps/web/public/icons/projects/`, by slug (`appIconOf()` in `apps/web/src/lib/projects.ts`). A project with its own icon has a copy of it there. `scripts/make-app-icons.ts` draws the others: the project's line icon on a ground of colors. The page cuts the round corners. The icons in the row are grey and a little faded, and the chosen project (the pointer or the focus chooses it too) shows its colors. The line about the chosen project sits in one cell with the lines of the others, so the cell is as tall as the longest one and the page below does not move. The owner chose the grey icons on 2026-12-17 over line icons on grey squares, line icons alone, and an amber square for the chosen one. The owner did not want the dot icons in this look. `project.icon` in Sanity still holds them, and nibras.co does not draw them.
+- On Work, the roles at one company sit under its name, on a thin line down from its icon. An amber line fills it while the page scrolls (see [Motion and dither](#motion-and-dither)).
+- Every entry on Work has a 16 px picture before its name (`components/list/entry-mark.astro`). The pictures line up with the headings at the left edge of the column, and the text starts after a 12 px gap (`--mark` and `--mark-gap` in `list.css`).
+- A project's use sits at the right of its name, small and grey (`components/list/project-usage.astro`): a chart of its npm downloads each week of the last year with the count for the last month, then its VS Code installs and its GitHub stars, each with an icon. The chart is a quiet amber. It replaces the earlier project stats and sparkline.
+  - A project shows only its line icon, in grey, with no ground: `PROJECT_GLYPHS` in `apps/web/src/lib/glyphs.ts`, the same icons that the home page's app icons draw. A new project needs a line there.
+  - A company, a community or a school shows its own site icon, cut like an app icon. The icon is a 64 px copy in `apps/web/public/icons/organizations/`, by the organization's `_id` without `organization-` (`organizationIconOf()`). The copy fills the square with the icon's own ground, so a round icon shows on light and dark. Skip Protocol's site now opens cosmos.network, and hyper.space has no icon: their files, and those of the GitHub communities, are GitHub avatars. dilo.id now opens another site, so DILo x Cilsy has no file.
+  - An organization with no file shows a line icon: a building, people or a graduation cap.
+  - A talk shows the line icon of its kind (`TALK_GLYPHS`), because a talk names its event only as text.
 - A project with a slug has a page at `/work/<slug>`: its cover, its facts, its numbers and its links. Work lists every project as a row with a small app icon, in the same three lists as before.
 - Since 2026-12-17 every page has this look: Media, AI tools, Links, the resume, the cover letters and the three mascot pages took it last.
 - An action is text with a thin line under it, as a link is (`l-button`). There are no pill buttons. The two arrows over the large picture on `/media` are the exception, because text does not read on a photo.
@@ -348,8 +316,8 @@ Decided on 2026-12-10, after trials of several looks on real pages: the owner ch
 - A picture can be wider than the column (`l-bleed`, up to 46rem): a project's cover, the moods and the dots on a mascot's page. Text never is.
 - `/media` is in the column too, with three pictures in a row and two on a phone. The size of a picture is the link that downloads it.
 - The archive index has a row for each version: its name, one line of facts, a summary, and a small screenshot at the right. The header and the footer take the address of nibras.co (`origin`), so their links go there.
+- A range that starts and ends in the same year shows one year: `2019`, not `2019 – 2019`.
 - The resume has no frame on the screen, and its headings are quiet. These rules are in `@media screen` (`styles/resume.css`), so paper and `/resume.pdf` do not change.
-- Of the parts in "Motion and dither", the List pages keep the developing pictures, the 404 number, the theme change and the mascot moods. `/gri`, `/nia` and `/ash` keep their small copies of the other parts.
 
 ## Command bar
 

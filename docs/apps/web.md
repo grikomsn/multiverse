@@ -37,6 +37,10 @@ The resume and the gallery were separate sites (resume.nibras.co, media.nibras.c
 
 The MCP server (`src/worker/mcp.ts`) reads `/llms.json` from the deployed assets, so its answers match the pages. Tools: `search`, `get_document`, `list_documents`, `get_resume`. Prompt: `assess_fit`. Resources: `nibras://llms.txt`, `nibras://resume.md`. Search lives in `packages/content/src/site-index.ts`, which has no Astro or Sanity imports. The Worker uses it, and so does the command bar in the browser (see [redesign.md](../redesign.md#command-bar)), so both give the same results.
 
+## Redirects in dev
+
+Live, Cloudflare follows the rules in `_redirects`, which `pages/[file].ts` writes. `astro dev` does not know that file, so `src/lib/dev-redirects.ts` follows the plain rules there: `/contact` opens `/links` in both. Rules with `*` or `:name` work only live.
+
 ## Resume data
 
 `RESUME_QUERY` reads everything with `onResume != false`, in `orderRank` order. `src/lib/resume/resume.ts` maps it to flat entries that the page, the PDF, Markdown and MCP share. Experience uses `highlights`, or the `body` text when there are none. Projects with VS Code extensions get a usage line from the Marketplace (`src/lib/resume/usage.ts`).
@@ -54,6 +58,8 @@ A job site does not look at the PDF. It reads the text out of the file, and then
 The resume fills two pages, with room for about two more lines. When a new entry makes a third page, set `onResume` to off for an old entry in Studio, or make a summary shorter.
 
 `/resume.docx` is for a job site that asks for a Word file. `src/lib/resume/docx.ts` writes it from the same entries, in the same order: one column of paragraphs, with no tables, text boxes, headers or footers. An address is text and not a link field, because some tools drop the text of a link field. The font is Calibri, because the licensed site font cannot go into the file.
+
+The web page `/resume` shows an icon before each entry, as Work does (`icons` on `document.astro`). On screen an entry reads as on Work: the title, then its dates or address on a line of their own, bullets with the same spacing, and the technologies in small mono type (the `@media screen` part of `resume.css`). Its contact line gives the place, the email and an icon for each profile, without the address of this site; printing the page gives every address as text, as the PDF does. `/resume/ats`, the PDF, printing and the Word file have no icons: their markup and text do not change.
 
 The "Community" section of Work has the heading "Volunteering" on the resume, which job sites know. The MCP section name stays `community`.
 
