@@ -34,11 +34,5 @@ async function load(url: string) {
   }
 }
 
-/** A project's icon for the dither canvas: an SVG as it is, a raster image small. */
-export const markSource = (icon?: { url: string | null; extension?: string | null } | null) =>
-  icon?.url
-    ? inlineImage(icon.url, icon.extension === "svg" ? "" : "?h=96&fm=webp&q=75")
-    : Promise.resolve(undefined)
-
 /** The tiny picture a figure develops from: opaque, so transparent art has a ground. */
 export const DEVELOP_PARAMS = "?w=96&fm=jpg&bg=ffffff&q=50"

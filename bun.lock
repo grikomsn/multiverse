@@ -280,7 +280,6 @@
       "dependencies": {
         "@multiverse/content": "workspace:*",
         "@multiverse/sanity": "workspace:*",
-        "@paper-design/shaders": "catalog:",
         "lucide-static": "catalog:",
         "sharp": "catalog:",
         "simple-icons": "catalog:",
@@ -320,7 +319,6 @@
     "@fortawesome/free-brands-svg-icons": "5.5.0",
     "@fortawesome/free-solid-svg-icons": "5.5.0",
     "@modelcontextprotocol/server": "2.4.0",
-    "@paper-design/shaders": "0.0.82",
     "@sanity/client": "8.14.1",
     "@sanity/icons": "5.2.3",
     "@sanity/image-url": "2.1.1",
@@ -1221,7 +1219,6 @@
 
     "@oxc-project/types": ["@oxc-project/types@0.156.0", "", {}, "sha512-1Duyg48TdJNdyhEB8Xn1L36bT9Pv6GUtlKjHxOys8xkaF/rQq3XJE+bAurSK/AgIz5mGFsb77cn9Pb20+WCScw=="],
 
-    "@paper-design/shaders": ["@paper-design/shaders@0.0.82", "", {}, "sha512-eCxYQrrCxRVc4KG8sLSQecsq8Ymstbaq/FqZjq/fhOa6UiR1ZZfdMO5IJpHmwL0GYmfzvZVQ4l8ZOLux0uLVdg=="],
 
     "@pdf-lib/standard-fonts": ["@pdf-lib/standard-fonts@1.0.0", "", { "dependencies": { "pako": "^1.0.6" } }, "sha512-hU30BK9IUN/su0Mn9VdlVKsWBS6GyhVfqjwl1FjZN4TxP6cCw0jP2w7V3Hf5uX7M0AZJ16vey9yE0ny7Sa59ZA=="],
 

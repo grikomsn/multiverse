@@ -116,8 +116,7 @@
     break-inside: avoid;
   }
 
-  .entry__head,
-  .entry__sub {
+  .entry__head {
     break-after: avoid;
   }
 
@@ -154,15 +153,13 @@
   }
 
   .entry__period,
-  .entry__sub,
   .entry__status,
   .entry__role,
   .entry__meta {
     color: #222;
   }
 
-  .entry__period,
-  .entry__sub {
+  .entry__period {
     font-size: inherit;
   }
 

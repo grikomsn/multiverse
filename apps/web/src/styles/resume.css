@@ -121,11 +121,6 @@
   overflow-wrap: anywhere;
 }
 
-.entry__sub {
-  color: var(--color-soft);
-  font-size: 0.875rem;
-}
-
 .entry__text {
   margin-top: 0.25rem;
 }

@@ -1,8 +1,7 @@
 /**
- * Ordered dithering on a 2D canvas: the site's one visual motif outside the hero shader.
+ * Ordered dithering on a 2D canvas: the site's one visual motif.
  *
- * Every function draws dots of `px` CSS pixels in one color with a 4×4 Bayer matrix, the same
- * pattern as the hero wave (`dither-wave.ts`). The canvas holds one pixel for each dot and CSS
+ * Every function draws dots of `px` CSS pixels in one color with a 4×4 Bayer matrix. The canvas holds one pixel for each dot and CSS
  * scales it up (`image-rendering: pixelated`), so a full frame costs a few thousand pixels.
  */
 
@@ -153,59 +152,6 @@ export function coverage(
   return result
 }
 
-/**
- * A mark for a grid: the picture's shape, trimmed to what it covers and centered, with `inset`
- * free on each side. Marks then have the same visual size, whatever space their files leave.
- */
-export function markShape(
-  image: CanvasImageSource & { naturalWidth?: number; naturalHeight?: number },
-  columns: number,
-  rows: number,
-  inset = 0,
-) {
-  // Marks show at 60 dots or fewer, so a 96 dot source is enough.
-  const SIZE = 96
-  const source = coverage(image, SIZE, SIZE, { fit: "contain", crisp: true })
-  let left = SIZE
-  let top = SIZE
-  let right = -1
-  let bottom = -1
-  for (let y = 0; y < SIZE; y++) {
-    for (let x = 0; x < SIZE; x++) {
-      if (source[y * SIZE + x]! < 0.5) continue
-      if (x < left) left = x
-      if (x > right) right = x
-      if (y < top) top = y
-      if (y > bottom) bottom = y
-    }
-  }
-  const result = new Float32Array(columns * rows)
-  if (right < left) return result
-  const width = right - left + 1
-  const height = bottom - top + 1
-  const scale = Math.min((columns * (1 - inset * 2)) / width, (rows * (1 - inset * 2)) / height)
-  const offsetX = (columns - width * scale) / 2
-  const offsetY = (rows - height * scale) / 2
-  for (let y = 0; y < rows; y++) {
-    for (let x = 0; x < columns; x++) {
-      // The middle of this dot, in the source grid.
-      const sx = left + (x + 0.5 - offsetX) / scale - 0.5
-      const sy = top + (y + 0.5 - offsetY) / scale - 0.5
-      if (sx < left - 0.5 || sx > right + 0.5 || sy < top - 0.5 || sy > bottom + 0.5) continue
-      const x0 = Math.max(0, Math.min(SIZE - 1, Math.floor(sx)))
-      const y0 = Math.max(0, Math.min(SIZE - 1, Math.floor(sy)))
-      const x1 = Math.min(SIZE - 1, x0 + 1)
-      const y1 = Math.min(SIZE - 1, y0 + 1)
-      const fx = Math.max(0, Math.min(1, sx - x0))
-      const fy = Math.max(0, Math.min(1, sy - y0))
-      const above = source[y0 * SIZE + x0]! * (1 - fx) + source[y0 * SIZE + x1]! * fx
-      const below = source[y1 * SIZE + x0]! * (1 - fx) + source[y1 * SIZE + x1]! * fx
-      result[y * columns + x] = above * (1 - fy) + below * fy
-    }
-  }
-  return result
-}
-
 /** Draw `values` (0 to 1 for each dot) as dots in `color`. */
 export function paint(
   canvas: HTMLCanvasElement,
@@ -231,7 +177,7 @@ export function paint(
 }
 
 /**
- * The hero wave, as a field: 0 above the wave line, rising to 1 below it. The formula is the
+ * The wave, as a field, for the 404 number, the social cards and the terminal card: 0 above the wave line, rising to 1 below it. The formula is the
  * "wave" shape of the Paper dithering shader, so the footer band and the hero match.
  * `x` is in CSS pixels, `y` runs from 0 (top) to 1 (bottom), `time` is in seconds.
  */
@@ -240,21 +186,6 @@ export function wave(x: number, y: number, time: number) {
   const line =
     Math.cos(0.5 * u - 2 * time) * Math.sin(1.5 * u + time) * (0.75 + 0.25 * Math.cos(3 * time))
   return smoothstep(-1, 1, (y - 0.5) * 3.2 - line)
-}
-
-/** A band of the wave that rises from the bottom edge. `cap` keeps it from turning solid. */
-export function paintWave(
-  canvas: HTMLCanvasElement,
-  { px, color, time, cap = 0.66 }: { px: number; color: Rgba; time: number; cap?: number },
-) {
-  const { columns, rows } = fit(canvas, px)
-  const values = new Float32Array(columns * rows)
-  for (let y = 0; y < rows; y++) {
-    for (let x = 0; x < columns; x++) {
-      values[y * columns + x] = Math.min(cap, wave(x * px, y / rows, time))
-    }
-  }
-  paint(canvas, values, columns, rows, color)
 }
 
 /**

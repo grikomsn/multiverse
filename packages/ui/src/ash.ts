@@ -7,9 +7,6 @@
  */
 import {
   BLUSH,
-  faceFile,
-  faceMix,
-  faceSvg,
   GROUND,
   HEART,
   INK,
@@ -21,7 +18,6 @@ import {
   TONGUE,
   WATER,
   type Face,
-  type FaceOptions,
   type Mood,
   type Parts,
 } from "./face"
@@ -173,15 +169,3 @@ export const ASH: Face = {
   blush: blushOf,
   parts: PARTS,
 }
-
-/** The parts of a mixed face (`faceMix` in `face.ts`). */
-export const ASH_MIX = faceMix(ASH)
-
-/** The drawing, as SVG markup, with every mood in `moods` (`faceSvg` in `face.ts`). */
-export const ashSvg = (options: FaceOptions) => faceSvg(ASH, options)
-
-/** One mood as an SVG file. */
-export const ashFile = (
-  mood: Mood = "smile",
-  options: Omit<FaceOptions, "moods" | "attrs" | "rules" | "mix"> = {},
-) => faceFile(ASH, mood, options)

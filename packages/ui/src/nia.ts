@@ -6,9 +6,6 @@
  */
 import {
   BLUSH,
-  faceFile,
-  faceMix,
-  faceSvg,
   GROUND,
   HEART,
   INK,
@@ -21,7 +18,6 @@ import {
   TONGUE,
   WATER,
   type Face,
-  type FaceOptions,
   type Mood,
   type Parts,
   type Pose,
@@ -169,15 +165,3 @@ export const NIA: Face = {
   blush: blushOf,
   parts: PARTS,
 }
-
-/** The parts of a mixed face (`faceMix` in `face.ts`). */
-export const NIA_MIX = faceMix(NIA)
-
-/** The drawing, as SVG markup, with every mood in `moods` (`faceSvg` in `face.ts`). */
-export const niaSvg = (options: FaceOptions) => faceSvg(NIA, options)
-
-/** One mood as an SVG file. */
-export const niaFile = (
-  mood: Mood = "smile",
-  options: Omit<FaceOptions, "moods" | "attrs" | "rules" | "mix"> = {},
-) => faceFile(NIA, mood, options)

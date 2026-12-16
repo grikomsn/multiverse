@@ -57,7 +57,6 @@
       "@fortawesome/free-brands-svg-icons": "5.5.0",
       "@fortawesome/free-solid-svg-icons": "5.5.0",
       "@modelcontextprotocol/server": "2.4.0",
-      "@paper-design/shaders": "0.0.82",
       "@sanity/client": "8.14.1",
       "@sanity/icons": "5.2.3",
       "@sanity/image-url": "2.1.1",
