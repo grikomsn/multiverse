@@ -4,6 +4,7 @@ import "@multiverse/ui/list.css"
 
 import { FALLBACK_NAME, MASCOT_ID, platformLabel } from "@multiverse/sanity/constants"
 import CommandBar from "@multiverse/ui/command-bar.astro"
+import DitherTrail from "@multiverse/ui/dither-trail.astro"
 import RevealHead from "@multiverse/ui/reveal-head.astro"
 import SiteFooter from "@multiverse/ui/site-footer.astro"
 import SiteHeader from "@multiverse/ui/site-header.astro"
@@ -44,7 +45,7 @@ const timeline = [...editions].reverse()
     <ThemeHead />
     <RevealHead />
   </head>
-  <body class="list flex min-h-dvh flex-col bg-bg text-fg">
+  <body class="list isolate flex min-h-dvh flex-col bg-bg text-fg">
     <SiteHeader origin={WEB_ORIGIN} name={name} mascot={mascot} />
     <main id="main" class="mx-auto w-full max-w-[36rem] flex-1 px-6">
       <header class="l-head">
@@ -117,6 +118,7 @@ const timeline = [...editions].reverse()
         .filter((link) => link.featured && link.url)
         .map((link) => ({ label: platformLabel(link.platform, link.label), url: link.url! }))}
     />
+    <DitherTrail />
     <CommandBar origin={WEB_ORIGIN} mascot={mascot} />
     <script>
       import { startReveal } from "@multiverse/ui/reveal"

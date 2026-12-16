@@ -1,0 +1,16 @@
+---
+/**
+ * Faint dither dots behind a page that answer the pointer: a trail, a wave on a click, and a
+ * little life (`dither-trail.ts`). Put it once in the <body>, with `isolation: isolate` on the
+ * body, so it shows over the ground of the page and under its content.
+ */
+---
+
+<canvas class="dither-trail" data-dither-trail data-print="hide" aria-hidden="true"></canvas>
+
+<script>
+  import { startDitherTrail } from "./dither-trail"
+
+  const canvas = document.querySelector<HTMLCanvasElement>("[data-dither-trail]")
+  if (canvas) startDitherTrail(canvas)
+</script>

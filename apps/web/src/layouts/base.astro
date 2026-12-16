@@ -3,6 +3,7 @@ import "../styles/global.css"
 import "@multiverse/ui/list.css"
 
 import CommandBar from "@multiverse/ui/command-bar.astro"
+import DitherTrail from "@multiverse/ui/dither-trail.astro"
 import RevealHead from "@multiverse/ui/reveal-head.astro"
 import SiteFooter from "@multiverse/ui/site-footer.astro"
 import SiteHeader from "@multiverse/ui/site-header.astro"
@@ -132,7 +133,7 @@ const profiles = (shell.profile?.socialLinks ?? [])
     </script>
     <slot name="head" />
   </head>
-  <body class="list flex min-h-dvh flex-col bg-bg text-fg">
+  <body class="list isolate flex min-h-dvh flex-col bg-bg text-fg">
     <a
       href="#main"
       class="sr-only z-50 rounded-md bg-fg px-3 py-2 text-bg focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
@@ -152,6 +153,7 @@ const profiles = (shell.profile?.socialLinks ?? [])
       versions={shell.versions}
       archiveUrl={ARCHIVE_ORIGIN}
     />
+    <DitherTrail />
     <CommandBar mascot={shell.avatar?._id === MASCOT_ID} />
     <script>
       import { startReveal } from "@multiverse/ui/reveal"

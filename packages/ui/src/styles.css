@@ -21,6 +21,8 @@
   --color-mark-green-ink: light-dark(#16a34a, #4ade80);
   /* Dots on the pages of the mascots: the accent, thinner on the dark ground. */
   --color-dither: light-dark(rgb(234 179 8 / 0.55), rgb(250 204 21 / 0.38));
+  /* Dots that answer the pointer: just above the ground, so text on them stays clear. */
+  --color-trail: light-dark(rgb(234 179 8 / 0.22), rgb(250 204 21 / 0.11));
   /* A picture while it develops: light dots on a dark plate, in both themes. */
   --color-plate: light-dark(#18181b, #0f1013);
   --color-plate-dot: light-dark(#fbfaf7, #ececf1);
@@ -106,6 +108,17 @@
  * Dither: the site's one visual motif, on 2D canvases (dither.ts). A canvas holds one pixel for
  * each dot, so it must scale without smoothing.
  */
+
+/* The dots that answer the pointer (dither-trail.ts), behind the whole page. */
+.dither-trail {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: -1;
+  pointer-events: none;
+  color: var(--color-trail);
+  image-rendering: pixelated;
+}
 
 :is(.dither-mark, .develop) canvas,
 canvas.develop {
