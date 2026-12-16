@@ -3,6 +3,7 @@ import "../styles/global.css"
 import "@multiverse/ui/list.css"
 
 import CommandBar from "@multiverse/ui/command-bar.astro"
+import RevealHead from "@multiverse/ui/reveal-head.astro"
 import SiteFooter from "@multiverse/ui/site-footer.astro"
 import SiteHeader from "@multiverse/ui/site-header.astro"
 import ThemeHead from "@multiverse/ui/theme-head.astro"
@@ -119,6 +120,7 @@ const profiles = (shell.profile?.socialLinks ?? [])
     )}
     <meta name="generator" content={Astro.generator} />
     <ThemeHead />
+    <RevealHead />
     <script is:inline>
       // Motion that needs a script (the faces on /gri) starts hidden only with
       // this class. Set before the first paint, so nothing jumps.
@@ -152,8 +154,11 @@ const profiles = (shell.profile?.socialLinks ?? [])
     />
     <CommandBar mascot={shell.avatar?._id === MASCOT_ID} />
     <script>
+      import { startReveal } from "@multiverse/ui/reveal"
+
       import { startDevelop } from "../scripts/develop"
 
+      startReveal()
       startDevelop()
 
       // A greeting for people who open the browser console: the mascot's wink, then the

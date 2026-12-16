@@ -99,6 +99,56 @@
   margin: 0;
 }
 
+/*
+ * Pages fade in: each block goes from clear to solid while it moves up 8 px, one shortly after
+ * the other. The first screen does it when the page opens, with these styles alone. Blocks
+ * below it do it once, when they come into view (`reveal.ts`).
+ *
+ * The fill is `backwards`, so a block that is done has no animation left on it. Nothing fades
+ * with reduced motion, on paper, or on a page that must show at once (`reveal-head.astro`).
+ * The title of a post does not fade: it moves from its row in the list (a view transition).
+ */
+@media screen and (prefers-reduced-motion: no-preference) {
+  :where(:root:not([data-still])) {
+    & :where(.l-head > :not([style*="view-transition-name"])),
+    & :where(#main > :not(.l-head, :has(> .l-head), dialog), .l-head ~ :not(dialog)) {
+      animation: l-fade 600ms var(--ease-out-quart) var(--fade-delay, 0ms) backwards;
+    }
+
+    & :where(.l-head > :nth-child(2)) {
+      --fade-delay: 70ms;
+    }
+
+    & :where(.l-head > :nth-child(3)) {
+      --fade-delay: 140ms;
+    }
+
+    & :where(.l-head > :nth-child(n + 4), .l-head ~ *) {
+      --fade-delay: 210ms;
+    }
+
+    & :where(.l-head ~ * ~ *, :has(> .l-head) ~ *) {
+      --fade-delay: 280ms;
+    }
+
+    & :where([data-reveal="wait"]) {
+      animation: none;
+      opacity: 0;
+    }
+
+    & :where([data-reveal="in"]) {
+      animation: l-fade 600ms var(--ease-out-quart) calc(var(--reveal-order, 0) * 70ms) backwards;
+    }
+  }
+}
+
+@keyframes l-fade {
+  from {
+    opacity: 0;
+    translate: 0 0.5rem;
+  }
+}
+
 .l-section {
   margin-top: 3.25rem;
   scroll-margin-top: 1.5rem;

@@ -1,0 +1,22 @@
+---
+/**
+ * Goes in the <head> of a page that fades in (`list.css`, `reveal.ts`). It marks the pages that
+ * must show at once, before the first paint: `data-still` on <html>.
+ *
+ * - Back and forward: the reader saw the page already, and the browser restores the scroll.
+ * - From a post to a list of posts: the title of the post moves to its row (a view transition).
+ *   A row that fades would hide the title when it lands.
+ */
+---
+
+<script is:inline>
+  if (performance.getEntriesByType("navigation")[0]?.type === "back_forward")
+    document.documentElement.dataset.still = ""
+  addEventListener("pagereveal", (event) => {
+    const from = event.viewTransition && window.navigation?.activation?.from?.url
+    if (!from) return
+    const name = `post-${new URL(from).pathname.replace(/^\/|\/$/g, "")}`
+    for (const link of document.querySelectorAll("li [style*='view-transition-name']"))
+      if (link.style.viewTransitionName === name) document.documentElement.dataset.still = ""
+  })
+</script>
