@@ -5,7 +5,6 @@
  */
 import { PALETTE } from "@multiverse/ui/gri"
 import Gri from "@multiverse/ui/gri.astro"
-import SectionHeading from "@multiverse/ui/section-heading.astro"
 import { FALLBACK_GIVEN_NAME, REPOSITORY_URL } from "@multiverse/sanity/constants"
 
 import MascotPage from "../components/mascot-page.astro"
@@ -43,7 +42,6 @@ const COLORS = [
   who="gri"
   title="Gri, the mascot"
   description={`Gri is the mascot of ${name}’s site: a cartoon face with 16 moods. Play with it here.`}
-  label="Mascot"
   layers={LAYERS}
   colors={COLORS}
 >
@@ -52,41 +50,33 @@ const COLORS = [
     blush.
   </Fragment>
 
-  <section slot="more" class="border-t border-line py-10" aria-labelledby="places" data-reveal>
-    <SectionHeading id="places" title="Where Gri lives" icon="map-pin" />
+  <section slot="more" class="l-section" aria-labelledby="places">
+    <h2 class="l-label" id="places">
+      Where Gri lives
+    </h2>
     <ul class="gri-places">
-      <li class="card card-spot gri-place">
+      <li class="gri-place">
         <div class="gri-place-demo" data-look-area>
           <span class="gri-place-face" data-look data-replay="wink">
             <Gri moods={["smile", "wink"]} marks={false} />
           </span>
         </div>
-        <div class="gri-place-body">
-          <h3>Home page</h3>
-          <p>
-            Gri looks at the pointer and winks under it. A press shows the next mood. From midnight
-            to 05:00, Gri sleeps.
-          </p>
-          <a class="link" href="/">
-            Go to the home page
-          </a>
-        </div>
+        <h3>Header</h3>
+        <p>Gri is next to the name at the top of every page, and winks under the pointer.</p>
       </li>
-      <li class="card card-spot gri-place">
+      <li class="gri-place">
         <div class="gri-place-demo">
           <span class="gri-place-face">
             <Gri moods={["smile", "cool", "cheeky"]} marks={false} />
           </span>
         </div>
-        <div class="gri-place-body">
-          <h3>Theme change</h3>
-          <p>Gri puts on sunglasses for the dark theme, and squints at the light theme.</p>
-          <button type="button" class="link" data-theme-flip>
-            Change the theme
-          </button>
-        </div>
+        <h3>Theme change</h3>
+        <p>Gri puts on sunglasses for the dark theme, and squints at the light theme.</p>
+        <button type="button" class="l-button" data-theme-flip>
+          Change the theme
+        </button>
       </li>
-      <li class="card card-spot gri-place">
+      <li class="gri-place">
         <div class="gri-place-demo">
           <div class="gri-tabs" style={`--asleep: ${PALETTE.asleep}`} data-tabs data-awake>
             <button type="button" aria-pressed="true" data-tab="gri">
@@ -101,13 +91,13 @@ const COLORS = [
             </button>
           </div>
         </div>
-        <div class="gri-place-body">
-          <h3>Tab icon</h3>
-          <p>The icon sleeps on a grey ground while the tab is in the background.</p>
-          <p class="text-soft">Press “Other tab” to see it.</p>
-        </div>
+        <h3>Tab icon</h3>
+        <p>
+          The icon sleeps on a grey ground while the tab is in the background. Press “Other tab” to
+          see it.
+        </p>
       </li>
-      <li class="card card-spot gri-place">
+      <li class="gri-place">
         <div class="gri-place-demo">
           <p class="gri-lost" aria-hidden="true">
             4
@@ -117,15 +107,14 @@ const COLORS = [
             4
           </p>
         </div>
-        <div class="gri-place-body">
-          <h3>Page not found</h3>
-          <p>The zero of the 404 page is Gri, dizzy.</p>
-          <a class="link" href="/404">
-            Open the 404 page
+        <h3>
+          <a class="l-link" href="/404">
+            Page not found
           </a>
-        </div>
+        </h3>
+        <p>The zero of the 404 page is Gri, dizzy.</p>
       </li>
-      <li class="card card-spot gri-place">
+      <li class="gri-place">
         <div class="gri-place-demo">
           <div class="gri-console" aria-hidden="true">
             <span class="gri-place-face" data-replay="wink">
@@ -137,15 +126,16 @@ const COLORS = [
             </p>
           </div>
         </div>
-        <div class="gri-place-body">
-          <h3>Browser console</h3>
-          <p>Open the console on any page. Gri says hello with a wink.</p>
-          <a class="link" href={REPOSITORY_URL}>
-            See the code
+        <h3>Browser console</h3>
+        <p>
+          Open the console on any page. Gri says hello with a wink, and names the address of{" "}
+          <a class="l-link" href={REPOSITORY_URL}>
+            the code
           </a>
-        </div>
+          .
+        </p>
       </li>
-      <li class="card card-spot gri-place">
+      <li class="gri-place">
         <div class="gri-place-demo gri-terminal" data-terminal aria-hidden="true">
           <p>
             <span class="text-accent">$</span> <span data-terminal-text>npx grikomsn</span>
@@ -153,13 +143,10 @@ const COLORS = [
           </p>
           <canvas width="28" height="28" data-terminal-face></canvas>
         </div>
-        <div class="gri-place-body">
-          <h3>Terminal</h3>
-          <p>
-            <code class="font-mono text-[0.875rem]">npx grikomsn</code> shows the home page as a
-            card, with Gri in pixels.
-          </p>
-        </div>
+        <h3>Terminal</h3>
+        <p>
+          <code>npx grikomsn</code> shows the home page as a card, with Gri in pixels.
+        </p>
       </li>
     </ul>
   </section>
@@ -172,7 +159,7 @@ const COLORS = [
     <p>
       The drawing is <a href={`${REPOSITORY_URL}/blob/main/packages/ui/src/gri.ts`}>one file</a>.
       The icons, the terminal pixels and every face on this page come from it. See the earlier
-      avatars in <a href="/media">Photos and avatars</a>.
+      avatars on the <a href="/media">Media</a> page.
     </p>
   </Fragment>
 </MascotPage>

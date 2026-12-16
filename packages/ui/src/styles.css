@@ -212,39 +212,6 @@
 }
 
 /*
- * Settle on scroll: sections marked `data-reveal` move the last few pixels into place while
- * they enter the view, and move back when they leave it. Tied to the scroll position, so
- * nothing plays by itself and no script runs. Transform only: text never fades out of reach.
- * Without scroll timelines, or with reduced motion, nothing moves.
- */
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    [data-reveal] {
-      animation: settle linear both;
-      animation-timeline: view();
-      animation-range: entry 0px entry 14rem;
-    }
-  }
-}
-
-@keyframes settle {
-  from {
-    translate: 0 1.5rem;
-  }
-
-  to {
-    translate: 0 0;
-  }
-}
-
-@media print {
-  [data-reveal] {
-    animation: none !important;
-    translate: none !important;
-  }
-}
-
-/*
  * Theme change: the new theme opens as a circle from the toggle (theme-toggle.astro). The
  * class is on <html> only while that one transition runs, so page navigation keeps its fade.
  */
@@ -639,53 +606,6 @@ canvas.develop {
     @media (hover: hover) and (prefers-reduced-motion: no-preference) {
       &:hover {
         translate: 0 -2px;
-      }
-    }
-  }
-
-  /*
-   * A light on the border and the ground that follows the pointer. The layout script sets
-   * --spot-x and --spot-y on the card under the pointer.
-   */
-  .card-spot {
-    position: relative;
-
-    &::before,
-    &::after {
-      content: "";
-      position: absolute;
-      border-radius: inherit;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 250ms var(--ease-out-quart);
-    }
-
-    &::before {
-      inset: -1px;
-      padding: 1px;
-      background: radial-gradient(
-        12rem circle at var(--spot-x, -20rem) var(--spot-y, -20rem),
-        var(--color-accent),
-        transparent 72%
-      );
-      mask:
-        linear-gradient(#000 0 0) content-box exclude,
-        linear-gradient(#000 0 0);
-    }
-
-    &::after {
-      inset: 0;
-      background: radial-gradient(
-        16rem circle at var(--spot-x, -20rem) var(--spot-y, -20rem),
-        color-mix(in oklab, var(--color-accent) 9%, transparent),
-        transparent 70%
-      );
-    }
-
-    @media (hover: hover) {
-      &:hover::before,
-      &:hover::after {
-        opacity: 1;
       }
     }
   }

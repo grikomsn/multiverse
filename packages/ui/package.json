@@ -10,7 +10,6 @@
     "./theme-toggle.astro": "./src/theme-toggle.astro",
     "./site-header.astro": "./src/site-header.astro",
     "./site-footer.astro": "./src/site-footer.astro",
-    "./section-heading.astro": "./src/section-heading.astro",
     "./icon.astro": "./src/icon.astro",
     "./action-card.astro": "./src/action-card.astro",
     "./brand-icon.astro": "./src/brand-icon.astro",

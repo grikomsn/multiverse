@@ -46,11 +46,9 @@ const data = portraits.map(
 <dialog id="lightbox" class="lightbox" aria-labelledby="lightbox-title">
   <div class="lightbox-panel">
     <div class="flex items-center justify-between gap-3">
-      <p class="font-mono text-sm text-soft" data-counter></p>
-      <button type="button" class="icon-button" data-close aria-label="Close" title="Close (Esc)">
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path d="m6 6 12 12M18 6 6 18"></path>
-        </svg>
+      <p class="l-meta text-soft" data-counter></p>
+      <button type="button" class="l-button" data-close title="Close (Esc)">
+        Close
       </button>
     </div>
 
@@ -78,28 +76,20 @@ const data = portraits.map(
       </button>
     </div>
 
-    <div class="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
-      <div class="min-w-0 space-y-1">
-        <h2 id="lightbox-title" class="text-xl leading-tight font-bold" data-title></h2>
-        <p class="font-mono text-xs text-soft" data-meta></p>
-        <p class="max-w-prose text-sm" data-caption hidden></p>
-        <p class="text-sm [&_a]:quiet-link" data-credit hidden></p>
-      </div>
-      <div class="flex flex-wrap gap-2">
-        <a class="button button-primary" href={portraits[0]?.download} data-download download>
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19.5h14"></path>
-          </svg>
-          Download original
-        </a>
-        <button type="button" class="button" data-copy hidden>
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"></path>
-          </svg>
-          <span data-copy-label>Copy image URL</span>
-        </button>
-      </div>
+    <div>
+      <h2 id="lightbox-title" class="font-semibold" data-title></h2>
+      <p class="l-meta text-soft" data-meta></p>
+      <p class="mt-1 max-w-prose" data-caption hidden></p>
+      <p class="mt-1 text-soft [&_a]:quiet-link" data-credit hidden></p>
     </div>
+    <p class="l-links">
+      <a class="l-button" href={portraits[0]?.download} data-download download>
+        Download original
+      </a>
+      <button type="button" class="l-button" data-copy hidden>
+        <span data-copy-label>Copy image URL</span>
+      </button>
+    </p>
 
     <p class="sr-only" aria-live="polite" data-status></p>
   </div>
@@ -237,7 +227,7 @@ const data = portraits.map(
     copy.addEventListener("click", async () => {
       try {
         await navigator.clipboard.writeText(items[current]!.original)
-        copyLabel.textContent = "Copied!"
+        copyLabel.textContent = "Copied"
         status.textContent = "Image URL copied"
       } catch {
         status.textContent = "Couldn't copy the link"

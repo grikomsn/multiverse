@@ -1,5 +1,5 @@
 /*
- * The List look: small type in one narrow column, plain lists, and no cards, icons or rules.
+ * The List look: small type in one narrow column, plain lists, and no cards or rules.
  * The amber shows only as the line under a link. `layouts/base.astro` loads this file after
  * `global.css`, so these rules are stronger than the shared components of `@multiverse/ui`.
  *
@@ -12,8 +12,12 @@
   line-height: 1.6;
 }
 
-/* A link shows by one thin line, which turns amber under the pointer. */
+/*
+ * A link shows by one thin line, which turns amber under the pointer. A button looks the same
+ * (`l-button`): the page has no boxes to press.
+ */
 .l-link,
+.l-button,
 .l-head p a,
 .l-rows a,
 .l-label a,
@@ -26,7 +30,7 @@
   transition: text-decoration-color 150ms var(--ease-out-quart);
 }
 
-:is(.l-link, .l-head p a, .l-rows a, .l-label a, .l-links a, .l-intro a, .lf-links a):is(
+:is(.l-link, .l-button, .l-head p a, .l-rows a, .l-label a, .l-links a, .l-intro a, .lf-links a):is(
   :hover,
   :focus-visible
 ) {
@@ -34,7 +38,21 @@
   text-decoration-thickness: 2px;
 }
 
+/* The line is 24 px tall, so a finger can press it. */
+.l-button {
+  flex: none;
+  min-height: 1.5rem;
+  color: var(--color-fg);
+  cursor: pointer;
+}
+
+.l-button:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
 #main a:focus-visible,
+#main button:focus-visible,
 .l-header a:focus-visible,
 .l-footer :is(a, button):focus-visible {
   outline: 2px solid var(--color-accent-ink);
@@ -112,6 +130,27 @@
   font-family: var(--font-mono);
   font-size: 0.75rem;
   color: var(--color-soft);
+}
+
+/* One or two sentences under the heading of a section. */
+.l-note {
+  margin-bottom: 1.25rem;
+  color: var(--color-soft);
+  text-wrap: pretty;
+}
+
+.l-note code,
+.l-rows code {
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+}
+
+.l-note code {
+  color: var(--color-fg);
+}
+
+.l-section > .l-intro {
+  margin-top: 0;
 }
 
 /* Rows: a name on the left, with a few grey words after it, and a date on the right. */
@@ -266,7 +305,8 @@
   color: var(--color-line);
 }
 
-.l-job summary {
+/* Text that a press opens: the line goes away, and the text takes its place. */
+.l-fold summary {
   display: inline-block;
   margin-top: 0.45rem;
   color: var(--color-soft);
@@ -277,12 +317,32 @@
   text-underline-offset: 0.25em;
 }
 
-.l-job summary::-webkit-details-marker {
+.l-fold summary::-webkit-details-marker {
   display: none;
 }
 
-.l-job details[open] summary {
+.l-fold[open] summary {
   display: none;
+}
+
+.l-code {
+  overflow-x: auto;
+  margin-top: 0.75rem;
+  padding: 0.9rem 1rem;
+  border-radius: 0.5rem;
+  background: var(--color-sunk);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  line-height: 1.6;
+}
+
+/* A picture that is wider than the text where the window has room. */
+.l-bleed {
+  --bleed: min(46rem, 100vw - 3rem);
+
+  width: var(--bleed);
+  max-width: none;
+  margin-inline: calc((100% - var(--bleed)) / 2);
 }
 
 .l-tech {
@@ -319,6 +379,19 @@ body.list .prose :is(pre, figure img) {
   border-radius: 0.5rem;
 }
 
+/* Rows inside long text, such as the profiles on /links. */
+body.list .prose .l-rows {
+  padding: 0;
+  list-style: none;
+  font-size: 0.9375rem;
+  line-height: 1.6;
+}
+
+body.list .prose .l-rows li {
+  align-items: center;
+  margin: 0;
+}
+
 /* The header: the face and the name, and the main pages. It does not stay at the top. */
 .l-header,
 .l-footer {
@@ -336,10 +409,6 @@ body.list .prose :is(pre, figure img) {
   justify-content: space-between;
   gap: 0.25rem 1.25rem;
   padding-top: 1.5rem;
-}
-
-.l-wide {
-  max-width: 72rem;
 }
 
 .l-brand {

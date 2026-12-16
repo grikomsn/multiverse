@@ -4,7 +4,6 @@
  * `components/mascot-page.astro`. Only Nia has cloth to change, so that part is here.
  */
 import { NIA_CLOTHS } from "@multiverse/ui/nia"
-import SectionHeading from "@multiverse/ui/section-heading.astro"
 import { FALLBACK_GIVEN_NAME, REPOSITORY_URL } from "@multiverse/sanity/constants"
 
 import MascotPage from "../components/mascot-page.astro"
@@ -55,7 +54,6 @@ const cloths = Object.entries(NIA_CLOTHS) as [keyof typeof NIA_CLOTHS, readonly 
   who="nia"
   title="Nia, next to Gri"
   description={`Nia is a face next to Gri, the mascot of ${name}’s site: a cartoon with 16 moods. Play with it here.`}
-  label="Family"
   layers={LAYERS}
   colors={COLORS}
 >
@@ -64,12 +62,14 @@ const cloths = Object.entries(NIA_CLOTHS) as [keyof typeof NIA_CLOTHS, readonly 
     blush.
   </Fragment>
 
-  <section slot="more" class="border-t border-line py-10" aria-labelledby="cloth" data-reveal>
-    <SectionHeading id="cloth" title="Cloth" icon="swatch" />
-    <p class="text-pretty">
+  <section slot="more" class="l-section" aria-labelledby="cloth">
+    <h2 class="l-label" id="cloth">
+      Cloth
+    </h2>
+    <p class="l-note">
       The drawing is in ink. Press a color, and every hijab on this page takes it.
     </p>
-    <ul class="gri-colors mt-6" data-cloths data-inview>
+    <ul data-cloths data-inview>
       {cloths.map(([key, [cloth, hem]], index) => (
         <li>
           <button
@@ -81,10 +81,8 @@ const cloths = Object.entries(NIA_CLOTHS) as [keyof typeof NIA_CLOTHS, readonly 
             data-hem={hem}
           >
             <span class="gri-color-dot" aria-hidden="true"></span>
-            <span class="gri-color-text">
-              <b>{CLOTH_NAMES[key]}</b>
-              <code>{cloth}</code>
-            </span>
+            <b class="gri-name">{CLOTH_NAMES[key]}</b>
+            <code>{cloth}</code>
           </button>
         </li>
       ))}

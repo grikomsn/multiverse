@@ -2,52 +2,30 @@
  * The page of a mascot: `/gri`, `/nia` and `/ash` (`components/mascot-page.astro`). Imported
  * by that page only. The script is `scripts/mascot-page.ts`.
  *
+ * The page has the List look (`list.css`): the faces stand on the page, with no card or frame, and
+ * a name with an amber line is the one that is on.
+ *
  * The page keeps the motion rules of docs/redesign.md: transform only for text, nothing that
  * needs a script to show content, and no motion under `prefers-reduced-motion`. See "The
  * mascot's page" there for the two rules it bends.
  */
 
-/* The headline: each word rises from a clip line, as on the home page. */
-.gri-word {
-  display: inline-block;
-  overflow: clip;
-  /* Room for descenders. */
-  margin-bottom: -0.14em;
-  padding-bottom: 0.14em;
-  vertical-align: bottom;
+/* The name of a face, a layer or a color. The line shows which one the pointer or a press chose. */
+.gri-name {
+  font-weight: 500;
+  color: var(--color-fg);
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.25em;
+  transition: text-decoration-color 150ms var(--ease-out-quart);
 
-  & > span {
-    display: inline-block;
-  }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .gri-word > span {
-    animation: hero-rise 820ms var(--ease-snap) calc(120ms + var(--i) * 75ms) both;
+  button:is(:hover, :focus-visible) > & {
+    text-decoration-color: var(--color-line);
   }
 
-  .gri-hero :is(.gri-lede, .gri-stage, .gri-actions, .gri-stats) {
-    animation: hero-slide 800ms var(--ease-snap) both;
-  }
-
-  .gri-lede {
-    animation-delay: 300ms;
-  }
-
-  .gri-stage {
-    animation-delay: 380ms;
-  }
-
-  .gri-actions {
-    animation-delay: 460ms;
-  }
-
-  .gri-stats {
-    animation-delay: 540ms;
-  }
-
-  .gri-stage-face {
-    animation: hero-pop 700ms var(--ease-snap) 450ms both;
+  button[aria-pressed="true"] > & {
+    text-decoration-color: var(--color-accent);
   }
 }
 
@@ -59,6 +37,8 @@
 
   & > b {
     display: inline-block;
+    font-weight: 500;
+    color: var(--color-fg);
   }
 }
 
@@ -69,23 +49,22 @@
 .gri-stage {
   position: relative;
   isolation: isolate;
-  overflow: hidden;
   aspect-ratio: 1 / 1;
-  border: 1px solid var(--color-line);
-  border-radius: 1.25rem;
-  background-color: var(--color-sunk);
+  margin-top: 1rem;
 
   @media (min-width: 40rem) {
     aspect-ratio: 16 / 10;
   }
 }
 
+/* The rings have no edge: they are gone before the stage ends. */
 .gri-stage-rings {
   position: absolute;
   inset: 0;
   z-index: -1;
   overflow: hidden;
   color: var(--color-dither);
+  mask-image: radial-gradient(50% 50%, #000 45%, transparent 98%);
 
   & canvas {
     position: absolute;
@@ -103,12 +82,10 @@
 }
 
 .gri-stage-face {
-  width: clamp(9rem, 44%, 14rem);
+  width: clamp(9rem, 40%, 13rem);
   aspect-ratio: 1;
   overflow: hidden;
-  border: 1px solid var(--color-line);
   border-radius: 50%;
-  box-shadow: 0 1.25rem 2.5rem -1.25rem rgb(0 0 0 / 0.45);
   cursor: grab;
   pointer-events: auto;
   /* A finger that moves up or down scrolls the page; one that moves sideways pulls the face. */
@@ -122,101 +99,59 @@
   }
 }
 
-.gri-stage-readout,
-.gri-stage-hint {
+.gri-stage-readout {
   position: absolute;
-  margin: 0;
-  font-family: var(--font-mono);
-  font-size: 0.8125rem;
-  line-height: 1.5rem;
+  inset: auto 0 0;
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 0.75rem;
   color: var(--color-soft);
 }
 
-.gri-stage-readout {
-  bottom: 0.75rem;
-  left: 1rem;
-  display: flex;
-  align-items: baseline;
-  gap: 0.6rem;
+.gri-center {
+  justify-content: center;
+  margin-top: 0.5rem;
+}
 
-  & b {
-    font-size: 1rem;
-    color: var(--color-fg);
+@media (prefers-reduced-motion: no-preference) {
+  .gri-stage-face {
+    animation: gri-pop-in 700ms var(--ease-snap) both;
   }
 }
 
-.gri-stage-hint {
-  top: 0.75rem;
-  right: 1rem;
-}
-
-/* The moods: one tile for each. The script plays a tile's move under the pointer. */
+/* The moods: one face for each. The script plays a face's move under the pointer. */
 .gri-moods {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.5rem;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1.25rem 0.75rem;
 
-  @media (min-width: 30rem) {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+  @media (min-width: 48rem) {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
   }
 }
 
 .gri-mood {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 0.1rem 0.4rem;
+  display: grid;
+  justify-items: center;
+  gap: 0.5rem;
   width: 100%;
-  padding: 0.55rem 0.6rem 0.5rem;
-  border: 1px solid var(--color-line);
-  border-radius: 0.9rem;
-  background-color: var(--color-card);
-  text-align: left;
+  font-size: 0.8125rem;
   cursor: pointer;
-  transition:
-    border-color 150ms var(--ease-out-quart),
-    translate 200ms var(--ease-snap);
-
-  &:hover {
-    border-color: color-mix(in oklab, var(--color-fg) 30%, var(--color-line));
-  }
-
-  &[aria-pressed="true"] {
-    border-color: var(--color-accent);
-    box-shadow: 0 0 0 1px var(--color-accent);
-  }
 }
 
 .gri-mood-face {
   display: block;
-  flex: none;
   width: 100%;
   aspect-ratio: 1;
-  margin-bottom: 0.4rem;
   overflow: hidden;
   border-radius: 50%;
   transition: scale 300ms cubic-bezier(0.3, 1.45, 0.5, 1);
 }
 
-.gri-mood-name {
-  font-size: 0.875rem;
-  font-weight: 600;
-}
-
-.gri-mood-turn {
-  font-family: var(--font-mono);
-  font-size: 0.6875rem;
-  color: var(--color-soft);
-}
-
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .gri-mood:hover {
-    translate: 0 -2px;
-  }
-
   .gri-mood:hover .gri-mood-face {
-    scale: 1.05;
+    scale: 1.06;
   }
 
   .gri-mood:active .gri-mood-face {
@@ -268,7 +203,7 @@
 
 .gri-layers-view {
   --size: clamp(8.5rem, 38vw, 11.5rem);
-  --gap: calc(var(--size) * 0.25);
+  --gap: calc(var(--size) * 0.2);
   display: grid;
   place-items: center;
   height: calc(var(--size) * 1.55);
@@ -339,63 +274,35 @@
   translate: 0 -0.5rem;
 }
 
-.gri-layers-list {
-  display: flex;
-  flex-direction: column;
+.gri-layers-list button {
+  width: 100%;
+  padding-block: 0.3rem;
+  text-align: left;
+  cursor: pointer;
 
-  & button {
-    display: flex;
-    align-items: baseline;
-    gap: 0.75rem;
-    width: 100%;
-    padding: 0.45rem 0.6rem;
-    border-radius: 0.6rem;
-    text-align: left;
-    cursor: pointer;
-    transition: background-color 150ms var(--ease-out-quart);
+  & > span {
+    display: block;
+    color: var(--color-soft);
   }
-
-  & button:is(:hover, :focus-visible, [aria-pressed="true"]) {
-    background-color: color-mix(in oklab, var(--color-accent) 16%, transparent);
-  }
-
-  & b {
-    font-weight: 600;
-  }
-}
-
-.gri-layers-number {
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
-  color: var(--color-soft);
-}
-
-.gri-layers-text {
-  display: block;
-  font-size: 0.9375rem;
-  color: var(--color-soft);
 }
 
 /* The mixer: a face from three moods, and one reel for each part. */
 .gri-mixer {
   display: grid;
-  gap: 1.25rem;
-  padding: 1.25rem;
+  gap: 1.5rem;
 
   @media (min-width: 40rem) {
-    grid-template-columns: 13rem minmax(0, 1fr);
+    grid-template-columns: 12rem minmax(0, 1fr);
     align-items: center;
-    gap: 1.75rem;
-    padding: 1.5rem;
+    gap: 2.5rem;
   }
 }
 
 .gri-mixer-face {
-  width: min(100%, 13rem);
+  width: min(100%, 12rem);
   aspect-ratio: 1;
   margin-inline: auto;
   overflow: hidden;
-  border: 1px solid var(--color-line);
   border-radius: 50%;
 }
 
@@ -403,37 +310,22 @@
   display: grid;
   grid-template-columns: 4.25rem minmax(0, 1fr) auto auto;
   align-items: center;
-  gap: 0.4rem;
-  padding-block: 0.5rem;
-  border-bottom: 1px solid var(--color-line);
+  gap: 0.25rem;
 }
 
 .gri-reel-window {
   height: 1.75rem;
-  font-family: var(--font-mono);
-  font-size: 1.0625rem;
   line-height: 1.75rem;
 }
 
 .gri-step {
-  display: grid;
-  place-items: center;
-  width: 2.25rem;
-  height: 2.25rem;
-  border: 1px solid var(--color-line);
-  border-radius: 999px;
-  background-color: var(--color-card);
+  width: 2rem;
+  height: 2rem;
+  color: var(--color-soft);
   cursor: pointer;
-  transition:
-    border-color 150ms var(--ease-out-quart),
-    scale 150ms var(--ease-snap);
 
   &:hover {
-    border-color: color-mix(in oklab, var(--color-fg) 35%, var(--color-line));
-  }
-
-  &:active {
-    scale: 0.9;
+    color: var(--color-fg);
   }
 }
 
@@ -447,7 +339,7 @@
   position: relative;
   overflow: hidden;
   aspect-ratio: 1 / 1;
-  border-radius: 1.25rem;
+  border-radius: 0.5rem;
   background-color: var(--color-plate);
   /* The script reads this as the color of the dots around the head. */
   accent-color: var(--color-accent);
@@ -471,7 +363,8 @@
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem 1rem;
-  margin-top: 1rem;
+  margin-top: 0.9rem;
+  color: var(--color-soft);
 
   & label {
     display: flex;
@@ -490,34 +383,69 @@
 /* Where Gri lives: a small live copy of each place, and what Gri does there. */
 .gri-places {
   display: grid;
-  gap: 0.75rem;
+  gap: 2rem 1.25rem;
 
   @media (min-width: 40rem) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
-/* The family: three faces in one row. */
+/* The family: three faces in one row, and on a narrow screen the text is next to the face. */
 .gri-family {
+  display: grid;
+  gap: 1.5rem 1.25rem;
+
   @media (min-width: 40rem) {
     grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  & .gri-place-face {
+    margin-bottom: 0.75rem;
+  }
+
+  @media (max-width: 39.99rem) {
+    & .gri-place {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      column-gap: 1rem;
+    }
+
+    & .gri-place-face {
+      grid-row: 1 / 3;
+      margin: 0;
+    }
   }
 }
 
 .gri-place {
-  display: flex;
-  flex-direction: column;
+  & h3 {
+    font-weight: 500;
+  }
+
+  & > p {
+    color: var(--color-soft);
+    text-wrap: pretty;
+  }
+
+  & > p a {
+    color: var(--color-fg);
+  }
+
+  & > p code {
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+  }
 }
 
 .gri-place-demo {
   position: relative;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   place-items: center;
   height: 8.5rem;
+  margin-bottom: 0.75rem;
   overflow: hidden;
-  border-bottom: 1px solid var(--color-line);
-  /* The card's corners, less its border. */
-  border-radius: calc(0.75rem - 1px) calc(0.75rem - 1px) 0 0;
+  border-radius: 0.5rem;
   background-color: var(--color-sunk);
 }
 
@@ -527,33 +455,7 @@
   width: 4.75rem;
   aspect-ratio: 1;
   overflow: hidden;
-  border: 1px solid var(--color-line);
   border-radius: 50%;
-}
-
-.gri-place-body {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0.35rem;
-  padding: 0.9rem 1.1rem 1.1rem;
-  font-size: 0.9375rem;
-
-  & h3 {
-    font-size: 1.0625rem;
-    font-weight: 600;
-  }
-
-  & :is(a, button) {
-    /* Over the card's pointer light, which covers the card. */
-    position: relative;
-    z-index: 1;
-    margin-top: auto;
-    padding-block: 0.3rem 0.1rem;
-    font-weight: 600;
-    cursor: pointer;
-  }
 }
 
 /* Two tabs of a browser. The first holds Gri as its icon. */
@@ -716,75 +618,29 @@
   }
 }
 
-/* The colors of the drawing. A press copies the value. */
-.gri-colors {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.5rem;
-
-  @media (min-width: 40rem) {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-}
-
+/* The colors of the drawing, as rows. A press copies the value, or gives Nia that cloth. */
 .gri-color {
   display: flex;
   align-items: center;
-  gap: 0.65rem;
+  gap: 0.75rem;
   width: 100%;
-  height: 100%;
-  padding: 0.6rem;
-  border: 1px solid var(--color-line);
-  border-radius: 0.9rem;
-  background-color: var(--color-card);
+  padding-block: 0.3rem;
   text-align: left;
+  color: var(--color-soft);
   cursor: pointer;
-  transition: border-color 150ms var(--ease-out-quart);
 
-  &:hover {
-    border-color: color-mix(in oklab, var(--color-fg) 30%, var(--color-line));
-  }
-
-  /* The cloth that Nia wears now (`/nia`). */
-  &[aria-pressed="true"] {
-    border-color: var(--color-accent);
+  & code {
+    margin-left: auto;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
   }
 }
 
 .gri-color-dot {
   flex: none;
-  width: 2.25rem;
+  width: 1.25rem;
   aspect-ratio: 1;
   border: 1px solid color-mix(in oklab, var(--color-fg) 20%, transparent);
   border-radius: 50%;
   background-color: var(--swatch);
-  transition: scale 300ms cubic-bezier(0.3, 1.45, 0.5, 1);
-}
-
-.gri-color-text {
-  display: grid;
-  min-width: 0;
-  font-size: 0.75rem;
-  line-height: 1.35;
-  color: var(--color-soft);
-
-  & b {
-    font-size: 0.9375rem;
-    font-weight: 600;
-    color: var(--color-fg);
-  }
-
-  & code {
-    font-family: var(--font-mono);
-  }
-}
-
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .gri-color:hover .gri-color-dot {
-    scale: 1.15;
-  }
-
-  .gri-color:active .gri-color-dot {
-    scale: 0.9;
-  }
 }

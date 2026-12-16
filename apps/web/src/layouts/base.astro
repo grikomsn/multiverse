@@ -22,8 +22,6 @@ interface Props {
   noIndex?: boolean
   canonical?: string | null
   type?: "website" | "article" | "profile"
-  /** Full-width column, for the media gallery. */
-  wide?: boolean
   /**
    * Absolute URL of the page's own picture for its social card: the resume's.
    * Without it, the page shows the card that the build draws for it (`lib/og.ts`).
@@ -37,10 +35,6 @@ interface Props {
   structuredData?: object
   /** A Markdown copy of this page, for LLMs and other tools. */
   markdown?: string
-  /** Show the reading progress under the header. For posts. */
-  progress?: boolean
-  /** Start the footer with the contact card, not the one sentence. For About and Work. */
-  contactCard?: boolean
 }
 
 const {
@@ -50,7 +44,6 @@ const {
   noIndex,
   canonical,
   type = "website",
-  wide,
   image,
   imageAlt,
   published,
@@ -128,7 +121,7 @@ const profiles = (shell.profile?.socialLinks ?? [])
     <meta name="generator" content={Astro.generator} />
     <ThemeHead />
     <script is:inline>
-      // Motion that needs a script (charts, counters, the signature) starts hidden only with
+      // Motion that needs a script (the faces on /gri) starts hidden only with
       // this class. Set before the first paint, so nothing jumps.
       if (
         "IntersectionObserver" in window &&
@@ -145,10 +138,10 @@ const profiles = (shell.profile?.socialLinks ?? [])
     >
       Skip to content
     </a>
-    <ListHeader name={siteTitle} mascot={shell.avatar?._id === MASCOT_ID} wide={wide} />
+    <ListHeader name={siteTitle} mascot={shell.avatar?._id === MASCOT_ID} />
     {/* A grid of pictures can be wider than the column. This box clips it, so the page never scrolls sideways. */}
     <div class="flex-1 overflow-x-clip">
-      <main id="main" class:list={["mx-auto w-full px-6", wide ? "max-w-6xl" : "max-w-[36rem]"]}>
+      <main id="main" class="mx-auto w-full max-w-[36rem] px-6">
         <slot />
       </main>
     </div>
@@ -157,7 +150,6 @@ const profiles = (shell.profile?.socialLinks ?? [])
       profiles={profiles}
       versions={shell.versions}
       archiveUrl={ARCHIVE_ORIGIN}
-      wide={wide}
     />
     <CommandBar mascot={shell.avatar?._id === MASCOT_ID} />
     <script>
@@ -175,55 +167,19 @@ const profiles = (shell.profile?.socialLinks ?? [])
       )
       console.log(hello.text)
 
-      // Cards with a pointer light: tell the card under the pointer where the pointer is.
-      document.addEventListener(
-        "pointermove",
-        (event) => {
-          const card = (event.target as Element).closest?.<HTMLElement>(".card-spot")
-          if (!card) return
-          const box = card.getBoundingClientRect()
-          card.style.setProperty("--spot-x", `${event.clientX - box.left}px`)
-          card.style.setProperty("--spot-y", `${event.clientY - box.top}px`)
-        },
-        { passive: true },
-      )
-
-      // Count a number up from zero (components/count-up.astro). The text is e.g. "116.7k":
-      // digits, then a unit.
-      function countUp(element: HTMLElement) {
-        const value = element.querySelector<HTMLElement>("[data-count-value]")
-        const match = value?.textContent?.trim().match(/^(\d+(?:\.(\d+))?)(.*)$/)
-        if (!value || !match) return
-        const end = Number(match[1])
-        const digits = match[2]?.length ?? 0
-        const show = (progress: number) => {
-          value.textContent = (end * (1 - (1 - progress) ** 4)).toFixed(digits) + match[3]
-        }
-        show(0)
-        const started = performance.now()
-        const step = (now: number) => {
-          const progress = Math.min(1, (now - started) / 1100)
-          show(progress)
-          if (progress < 1) requestAnimationFrame(step)
-        }
-        requestAnimationFrame(step)
-      }
-
-      // Things that play once when they enter the view: `data-inview` gets `.is-inview`, and
-      // `data-count` counts up.
+      // Things that play once when they enter the view: `data-inview` gets `.is-inview`.
       if (document.documentElement.classList.contains("js-reveal")) {
         const observer = new IntersectionObserver(
           (entries) => {
             for (const entry of entries) {
               if (!entry.isIntersecting) continue
               observer.unobserve(entry.target)
-              if (entry.target.hasAttribute("data-count")) countUp(entry.target as HTMLElement)
               entry.target.classList.add("is-inview")
             }
           },
           { rootMargin: "0px 0px -10% 0px" },
         )
-        for (const element of document.querySelectorAll("[data-inview], [data-count]")) {
+        for (const element of document.querySelectorAll("[data-inview]")) {
           observer.observe(element)
         }
       }

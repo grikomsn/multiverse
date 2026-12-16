@@ -12,13 +12,12 @@ interface Props {
   profiles: { label: string; url: string }[]
   versions?: number | null
   archiveUrl: string
-  wide?: boolean
 }
 
-const { name, profiles, versions, archiveUrl, wide } = Astro.props
+const { name, profiles, versions, archiveUrl } = Astro.props
 ---
 
-<footer class:list={["l-footer", wide && "l-wide"]} data-print="hide">
+<footer class="l-footer" data-print="hide">
   <nav class="lf-links" aria-label="More">
     <p data-group="Elsewhere">
       {profiles.map((profile) => (

@@ -5,7 +5,6 @@ import "../../../styles/print.css"
 import type { GetStaticPaths } from "astro"
 
 import CoverLetterHeader from "../../../components/resume/cover-letter-header.astro"
-import PrintIcon from "../../../components/resume/icons/print-icon.astro"
 import RichText from "../../../components/rich-text.astro"
 import BaseLayout from "../../../layouts/base.astro"
 import { getCoverLetters, getResume } from "../../../lib/resume/content"
@@ -31,13 +30,12 @@ const { profile, site } = await getResume()
   noIndex
 >
   <div class="resume-shell">
-    <nav class="actions" aria-label="Cover letter actions">
-      <button class="action action--primary" type="button" data-action="print">
-        <PrintIcon aria-hidden="true" />
+    <nav class="actions l-links" aria-label="Cover letter actions">
+      <button class="l-button" type="button" data-action="print">
         Print or save as PDF
       </button>
-      <a class="action" href="/resume">
-        View resume
+      <a class="l-button" href="/resume">
+        Resume
       </a>
     </nav>
 

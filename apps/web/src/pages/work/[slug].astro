@@ -65,7 +65,7 @@ const facts = [
 
     {cover && (
       <img
-        class="project-cover"
+        class="project-cover l-bleed"
         src={imageUrl(cover, 960)}
         srcset={srcset(cover, [640, 960, 1440])}
         sizes="(min-width: 49rem) 46rem, calc(100vw - 3rem)"
@@ -115,15 +115,10 @@ const facts = [
 </BaseLayout>
 
 <style>
-  /* The cover is wider than the text where the window has room. */
   .project-cover {
-    --wide: min(46rem, 100vw - 3rem);
-
-    width: var(--wide);
-    max-width: none;
     height: auto;
     aspect-ratio: 40 / 21;
-    margin: 2.25rem calc((100% - var(--wide)) / 2);
+    margin-block: 2.25rem;
     border: 1px solid var(--color-line);
     border-radius: 0.5rem;
     background: var(--color-sunk);

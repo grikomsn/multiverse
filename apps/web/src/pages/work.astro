@@ -100,7 +100,7 @@ const SECTIONS = [
                 </ul>
               )}
               {(job.highlights?.length ?? 0) > SHOWN && (
-                <details>
+                <details class="l-fold">
                   <summary>Show {(job.highlights?.length ?? 0) - SHOWN} more</summary>
                   <ul>
                     {job.highlights?.slice(SHOWN).map((item) => (

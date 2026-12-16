@@ -9,13 +9,12 @@ const builder = createImageUrlBuilder({
   dataset: import.meta.env.SANITY_DATASET ?? SANITY_DATASET,
 })
 
-/** Square grid tiles; the grid tops out around 300px a tile, so 2× that covers retina. */
+/** Square tiles: 11rem wide in three columns, and half a phone in two. 2× that covers retina. */
 const THUMB_WIDTHS = [240, 360, 480, 640]
 /** Lightbox views, capped at the original's width. */
 const FULL_WIDTHS = [640, 960, 1280, 1600, 2048]
 
-export const THUMB_SIZES =
-  "(min-width: 80rem) 14rem, (min-width: 64rem) 22vw, (min-width: 48rem) 30vw, 46vw"
+export const THUMB_SIZES = "(min-width: 30rem) 11rem, 46vw"
 export const FULL_SIZES = "min(92vw, calc(100vh - 18rem), 56rem)"
 
 export interface GalleryPortrait {

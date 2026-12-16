@@ -4,8 +4,7 @@ import "../../styles/print.css"
 
 import Actions from "../../components/resume/actions.astro"
 import Document from "../../components/resume/document.astro"
-import SectionHeading from "@multiverse/ui/section-heading.astro"
-import ActionCard from "@multiverse/ui/action-card.astro"
+import ActionRows from "../../components/list/action-rows.astro"
 import BaseLayout from "../../layouts/base.astro"
 import { getResume } from "../../lib/resume/content"
 import { resumeJsonLd } from "../../lib/resume/json-ld"
@@ -40,14 +39,16 @@ const prompt = encodeURIComponent(
   {profile.handle && <meta slot="head" property="profile:username" content={profile.handle} />}
 
   <div class="resume-shell">
-    <Actions name={profile.name} origin={site.origin} />
+    <Actions />
     <Document resume={resume} showAvatar />
   </div>
 
-  <section class="resume-tools pt-12 pb-4" aria-labelledby="get-resume" data-reveal>
-    <SectionHeading id="get-resume" title="Get this resume" icon="download" />
+  <section class="resume-tools l-section" aria-labelledby="get-resume">
+    <h2 class="l-label" id="get-resume">
+      Get this resume
+    </h2>
     <div>
-      <ActionCard
+      <ActionRows
         label="Resume formats"
         actions={[
           {

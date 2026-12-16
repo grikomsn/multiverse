@@ -37,21 +37,16 @@ const tiny = await inlineImage(portrait.tiny)
       style={portrait.lqip ? `background-image: url(${portrait.lqip})` : undefined}
     />
   </a>
-  <div class="mt-3 flex items-center justify-between gap-2">
-    <div class="min-w-0">
-      <h3 class="truncate font-semibold">{portrait.title}</h3>
-      <p class="font-mono text-xs text-soft">{portrait.meta}</p>
-    </div>
+  <h3>{portrait.title}</h3>
+  <p class="l-meta">
     <a
+      class="l-link"
       href={portrait.download}
       download
-      class="icon-button shrink-0"
       aria-label={`Download ${portrait.title}, original ${portrait.meta}`}
-      title="Download original"
+      title="Download the original file"
     >
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        <path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19.5h14"></path>
-      </svg>
+      {portrait.meta}
     </a>
-  </div>
+  </p>
 </li>

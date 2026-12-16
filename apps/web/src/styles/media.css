@@ -2,8 +2,7 @@
  * /media: the portrait gallery and its lightbox. Imported by that page only.
  */
 @layer base {
-  /* Inline icons in the gallery's buttons; Lucide and brand icons size themselves. */
-  :is(.icon-button, .button) > svg:not([class]) {
+  .icon-button > svg {
     width: 1.125rem;
     height: 1.125rem;
     flex-shrink: 0;
@@ -20,6 +19,29 @@
 }
 
 @layer components {
+  .portraits {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.75rem 1rem;
+
+    @media (min-width: 30rem) {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    & h3 {
+      margin-top: 0.6rem;
+      font-weight: 500;
+    }
+
+    /* 24 px to tap. */
+    & p a {
+      display: inline-block;
+      padding-block: 0.2rem;
+      color: var(--color-soft);
+    }
+  }
+
+  /* The two arrows over the large picture. */
   .icon-button {
     display: inline-grid;
     place-items: center;
@@ -42,7 +64,7 @@
     display: block;
     overflow: hidden;
     border: 1px solid var(--color-line);
-    border-radius: 0.75rem;
+    border-radius: 0.5rem;
     background-color: var(--color-sunk);
 
     & img {
@@ -96,11 +118,12 @@
     /* The header, details and padding take about 18rem of height; the picture gets the rest. */
     --stage-height: clamp(16rem, 100dvh - 18rem, 56rem);
     display: grid;
-    gap: 1rem;
+    gap: 0.75rem;
     width: min(100%, 64rem, max(24rem, calc(var(--stage-height) * var(--ratio) + 2.5rem)));
-    border: 1px solid var(--color-line);
-    border-radius: 1rem;
+    border-radius: 0.75rem;
     background-color: var(--color-bg);
+    font-size: 0.9375rem;
+    line-height: 1.6;
     padding: 1rem;
     box-shadow: 0 24px 64px -24px rgb(0 0 0 / 0.45);
 
@@ -116,7 +139,7 @@
   .lightbox-stage {
     position: relative;
     aspect-ratio: var(--ratio);
-    border-radius: 0.625rem;
+    border-radius: 0.5rem;
     background: var(--color-sunk) center / cover no-repeat;
     overflow: hidden;
     touch-action: pan-y;

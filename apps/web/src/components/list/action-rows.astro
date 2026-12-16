@@ -1,0 +1,78 @@
+---
+/**
+ * Rows with one action each: a title, a short note, and a link or a button at the end. A button
+ * copies text (`copy`), and a link opens a page or saves a file (`href`).
+ */
+export interface Action {
+  title: string
+  note: string
+  label: string
+  href?: string
+  /** Text to put on the clipboard instead of opening a link. */
+  copy?: string
+  /** `download` saves the file; `external` opens a new tab. */
+  kind?: "download" | "external"
+}
+
+interface Props {
+  actions: Action[]
+  label: string
+}
+
+const { actions, label } = Astro.props
+---
+
+<div role="group" aria-label={label} data-action-rows>
+  <ul class="l-rows">
+    {actions.map((action) => (
+      <li>
+        <div>
+          <b>{action.title}</b>
+          <p>{action.note}</p>
+        </div>
+        {action.copy ? (
+          <button
+            type="button"
+            class="l-button"
+            aria-label={`${action.label}: ${action.title}`}
+            data-copy={action.copy}
+          >
+            {action.label}
+          </button>
+        ) : (
+          <a
+            class="l-button"
+            href={action.href}
+            aria-label={`${action.label}: ${action.title}${action.kind === "external" ? " (opens in a new tab)" : ""}`}
+            {...(action.kind === "download" ? { download: "" } : {})}
+            {...(action.kind === "external" ? { target: "_blank", rel: "noopener" } : {})}
+          >
+            {action.label}
+            {action.kind === "external" && " ↗"}
+          </a>
+        )}
+      </li>
+    ))}
+  </ul>
+  <p class="sr-only" role="status" data-copy-status></p>
+</div>
+
+<script>
+  for (const rows of document.querySelectorAll<HTMLElement>("[data-action-rows]")) {
+    const status = rows.querySelector<HTMLElement>("[data-copy-status]")
+    for (const button of rows.querySelectorAll<HTMLButtonElement>("[data-copy]")) {
+      const original = button.textContent
+      button.addEventListener("click", async () => {
+        let text = "Copied"
+        try {
+          await navigator.clipboard.writeText(button.dataset.copy ?? "")
+        } catch {
+          text = "Copy failed"
+        }
+        button.textContent = text
+        if (status) status.textContent = text
+        setTimeout(() => (button.textContent = original), 2000)
+      })
+    }
+  }
+</script>

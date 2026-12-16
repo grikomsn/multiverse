@@ -10,10 +10,9 @@ interface Props {
   name: string
   /** Show the mascot. Without it, the header shows only the name. */
   mascot?: boolean
-  wide?: boolean
 }
 
-const { name, mascot, wide } = Astro.props
+const { name, mascot } = Astro.props
 const NAV = [
   { href: "/work", label: "Work" },
   { href: "/blog", label: "Blog" },
@@ -26,7 +25,7 @@ const path = Astro.url.pathname.replace(/\/$/, "") || "/"
 const current = (href: string) => path === href || path.startsWith(`${href}/`)
 ---
 
-<header class:list={["l-header", wide && "l-wide"]} data-print="hide">
+<header class="l-header" data-print="hide">
   <a class="l-brand" href="/" data-brand>
     {mascot && (
       <span>
