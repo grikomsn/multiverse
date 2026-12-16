@@ -1,0 +1,29 @@
+---
+/**
+ * The small picture before an entry on Work: the site icon of an organization, cut like an
+ * app icon, or else a line icon. Decorative: the name next to it says what it is.
+ */
+import { lineIcon } from "@multiverse/ui/line-icon"
+
+interface Props {
+  /** A site icon from `public/icons/organizations/`. */
+  src?: string
+  /** A Lucide icon (a string from `lucide-static`), for an entry with no site icon. */
+  glyph?: string
+  class?: string
+}
+
+const { src, glyph, class: className } = Astro.props
+---
+
+{src ? (
+  <span class:list={["app-icon l-mark", className]} aria-hidden="true">
+    <img src={src} alt="" width="16" height="16" loading="lazy" />
+  </span>
+) : (
+  <span
+    class:list={["l-mark l-glyph", className]}
+    aria-hidden="true"
+    set:html={glyph ? lineIcon(glyph, "") : ""}
+  />
+)}

@@ -11,6 +11,7 @@
     "./site-header.astro": "./src/site-header.astro",
     "./site-footer.astro": "./src/site-footer.astro",
     "./icon.astro": "./src/icon.astro",
+    "./line-icon": "./src/line-icon.ts",
     "./brand-icon.astro": "./src/brand-icon.astro",
     "./brand-marks": "./src/brand-marks.ts",
     "./theme": "./src/theme.ts",

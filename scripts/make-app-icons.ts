@@ -8,15 +8,15 @@
  * of rex-gnome, Heldback, Mascotify, r8ro, Graz, Bundle and ibc.fun are copies from their
  * sites, and this script does not write them.
  */
-import { mkdir, readFile, writeFile } from "node:fs/promises"
+import { mkdir, writeFile } from "node:fs/promises"
 import { join } from "node:path"
 
-const OUT = "apps/web/public/icons/projects"
-const LUCIDE = "node_modules/lucide-static/icons"
+import { PROJECT_GLYPHS } from "../apps/web/src/lib/glyphs"
 
+const OUT = "apps/web/public/icons/projects"
+
+/** The colors of an app icon. The picture in the middle is the project's line icon. */
 interface Icon {
-  /** The Lucide icon in the middle. */
-  glyph: string
   /** The ground, from left to right. */
   base: [string, string, string]
   /** Three soft lights: top right, the top right corner, and the bottom left corner. */
@@ -30,7 +30,6 @@ interface Icon {
 
 const ICONS: Record<string, Icon> = {
   "copilot-chat-bridges": {
-    glyph: "messages-square",
     base: ["#5b6cff", "#7a5cf5", "#b05cf0"],
     warm: "#ff6ac1",
     light: "#ffc2ea",
@@ -39,7 +38,6 @@ const ICONS: Record<string, Icon> = {
     tint: "#dfe4ff",
   },
   "use-tailwind-breakpoint": {
-    glyph: "monitor-smartphone",
     base: ["#06b6d4", "#22b8e8", "#3b82f6"],
     warm: "#34e3b0",
     light: "#d6fff2",
@@ -48,7 +46,6 @@ const ICONS: Record<string, Icon> = {
     tint: "#d9f6ff",
   },
   "coding-agent-providers": {
-    glyph: "plug",
     base: ["#10b981", "#22c1a0", "#14b8a6"],
     warm: "#a3e635",
     light: "#fef08a",
@@ -57,7 +54,6 @@ const ICONS: Record<string, Icon> = {
     tint: "#dcfce7",
   },
   "ai-sdk-provider-chatgpt-oauth": {
-    glyph: "key-round",
     base: ["#1f2937", "#134e4a", "#0f766e"],
     warm: "#10a37f",
     light: "#6ee7b7",
@@ -66,7 +62,6 @@ const ICONS: Record<string, Icon> = {
     tint: "#d1fae5",
   },
   oc3: {
-    glyph: "waypoints",
     base: ["#f97316", "#f9632b", "#ef4444"],
     warm: "#fbbf24",
     light: "#fde68a",
@@ -75,7 +70,6 @@ const ICONS: Record<string, Icon> = {
     tint: "#ffedd5",
   },
   universe: {
-    glyph: "orbit",
     base: ["#312e81", "#4c1d95", "#6d28d9"],
     warm: "#db2777",
     light: "#f0abfc",
@@ -84,7 +78,6 @@ const ICONS: Record<string, Icon> = {
     tint: "#e9d5ff",
   },
   "chakra-icons": {
-    glyph: "shapes",
     base: ["#2c9c94", "#38b2ac", "#4fd1c5"],
     warm: "#9ae6b4",
     light: "#f0fff4",
@@ -93,7 +86,6 @@ const ICONS: Record<string, Icon> = {
     tint: "#e6fffa",
   },
   "airtable-deno": {
-    glyph: "table-2",
     base: ["#18bfff", "#3b9dff", "#6d6bff"],
     warm: "#fcb400",
     light: "#ffe08a",
@@ -102,7 +94,6 @@ const ICONS: Record<string, Icon> = {
     tint: "#e0f2fe",
   },
   "vite-plugin-ngmi-polyfill": {
-    glyph: "puzzle",
     base: ["#646cff", "#8b5cf6", "#bd34fe"],
     warm: "#ffc61e",
     light: "#ffe98a",
@@ -111,7 +102,6 @@ const ICONS: Record<string, Icon> = {
     tint: "#f3e8ff",
   },
   "nostromo-theme": {
-    glyph: "square-terminal",
     base: ["#052e16", "#064e3b", "#14532d"],
     warm: "#16a34a",
     light: "#86efac",
@@ -120,7 +110,6 @@ const ICONS: Record<string, Icon> = {
     tint: "#bbf7d0",
   },
   "copy-as-markdown": {
-    glyph: "clipboard-copy",
     base: ["#3f3f46", "#52525b", "#27272a"],
     warm: "#a1a1aa",
     light: "#e4e4e7",
@@ -129,7 +118,6 @@ const ICONS: Record<string, Icon> = {
     tint: "#e4e4e7",
   },
   stickers: {
-    glyph: "sticker",
     base: ["#facc15", "#fbbf24", "#fb923c"],
     warm: "#fef08a",
     light: "#ffffff",
@@ -138,7 +126,6 @@ const ICONS: Record<string, Icon> = {
     tint: "#fffbeb",
   },
   "juno-tools": {
-    glyph: "layout-dashboard",
     base: ["#f0827d", "#ee6d85", "#c95a9c"],
     warm: "#ffb199",
     light: "#ffe1d6",
@@ -148,11 +135,10 @@ const ICONS: Record<string, Icon> = {
   },
 }
 
-/** The shapes of a Lucide icon, without its <svg> element. */
-async function shapes(name: string) {
-  const file = await readFile(join(LUCIDE, `${name}.svg`), "utf8")
-  const body = /<svg[^>]*>([\s\S]*)<\/svg>/.exec(file)?.[1]
-  if (!body) throw new Error(`No shapes in the Lucide icon "${name}".`)
+/** The shapes of a project's line icon (`PROJECT_GLYPHS`), without its <svg> element. */
+function shapes(slug: string) {
+  const body = /<svg[^>]*>([\s\S]*)<\/svg>/.exec(PROJECT_GLYPHS[slug] ?? "")?.[1]
+  if (!body) throw new Error(`No line icon for the project "${slug}".`)
   return body.replaceAll(/\s+/g, " ").replaceAll("> <", "><").trim()
 }
 
@@ -173,7 +159,7 @@ ${light("light", 'cx="0.97" cy="0.03" r="0.42"', icon.light, 0.6)}
 ${light("cool", 'cx="0.02" cy="0.92" r="0.42"', icon.cool, 0.65)}
 <linearGradient id="glyph" gradientUnits="userSpaceOnUse" x1="21" y1="2" x2="3" y2="22"><stop offset="0" stop-color="#fffdfa"/><stop offset="1" stop-color="${icon.tint}"/></linearGradient>
 <filter id="soft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="1.3"/></filter>
-<g id="picture" fill="none" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">${await shapes(icon.glyph)}</g>
+<g id="picture" fill="none" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">${shapes(slug)}</g>
 </defs>
 <rect width="128" height="128" fill="url(#base)"/>
 <rect width="128" height="128" fill="url(#warm)"/>

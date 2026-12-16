@@ -24,6 +24,7 @@
     "astro-portabletext": "catalog:",
     "docx": "catalog:",
     "groq": "catalog:",
+    "lucide-static": "catalog:",
     "pdf-lib": "catalog:",
     "zod": "catalog:"
   },

@@ -122,8 +122,8 @@
     width: min(100%, 64rem, max(24rem, calc(var(--stage-height) * var(--ratio) + 2.5rem)));
     border-radius: 0.75rem;
     background-color: var(--color-bg);
-    font-size: 0.9375rem;
-    line-height: 1.6;
+    font-size: 0.875rem;
+    line-height: 1.65;
     padding: 1rem;
     box-shadow: 0 24px 64px -24px rgb(0 0 0 / 0.45);
 

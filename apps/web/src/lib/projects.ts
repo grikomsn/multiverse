@@ -28,10 +28,19 @@ export const GROUPS = [
  * with its own icon has a copy of it there. `scripts/make-app-icons.ts` draws the others. The
  * page cuts the round corners.
  */
-export function appIconOf(slug?: string | null) {
-  if (!slug) return undefined
+export const appIconOf = (slug?: string | null) => iconFile("projects", slug)
+
+/**
+ * The icon of a company: a copy of its own site icon in `public/icons/organizations/`, by the
+ * `_id` of its organization document without `organization-`. A company with no file has none.
+ */
+export const organizationIconOf = (id?: string | null) =>
+  iconFile("organizations", id?.replace(/^organization-/, ""))
+
+function iconFile(folder: string, name?: string | null) {
+  if (!name) return undefined
   const file = ["svg", "webp"]
-    .map((extension) => `icons/projects/${slug}.${extension}`)
+    .map((extension) => `icons/${folder}/${name}.${extension}`)
     .find((path) => existsSync(join(process.cwd(), "public", path)))
   return file && `/${file}`
 }

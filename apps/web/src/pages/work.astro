@@ -1,15 +1,27 @@
 ---
 import { formatRange, groupByOrganization, isoDate } from "@multiverse/content/format"
 
+import EntryMark from "../components/list/entry-mark.astro"
+import ProjectUsage from "../components/list/project-usage.astro"
 import BaseLayout from "../layouts/base.astro"
 import { roleAnchor } from "../lib/anchors"
-import { briefNumbers, formatCount, getMetrics, totals } from "../lib/metrics"
-import { appIconOf, GROUPS } from "../lib/projects"
+import { formatCount, getMetrics, totals } from "../lib/metrics"
+import {
+  COMMUNITY_GLYPH,
+  EDUCATION_GLYPH,
+  ORGANIZATION_GLYPH,
+  PROJECT_GLYPHS,
+  TALK_GLYPHS,
+} from "../lib/glyphs"
+import { GROUPS, organizationIconOf } from "../lib/projects"
 import { WORK_QUERY } from "../lib/queries"
 import { sanity } from "../lib/sanity"
 
 const { experience, projects, involvement, talks, education } = await sanity.fetch(WORK_QUERY)
-const stops = groupByOrganization(experience)
+const stops = groupByOrganization(experience).map((stop) => ({
+  ...stop,
+  icon: organizationIconOf(stop.organization?._id),
+}))
 const metrics = await getMetrics(projects)
 const sum = totals(metrics.values())
 // In Studio's order, so the featured projects lead their groups.
@@ -72,6 +84,7 @@ const SECTIONS = [
         <li>
           <div class="l-job-head">
             <h3>
+              <EntryMark src={stop.icon} glyph={ORGANIZATION_GLYPH} />
               {stop.organization?.url ? (
                 <a class="l-link" href={stop.organization.url}>
                   {stop.organization.name}
@@ -82,36 +95,44 @@ const SECTIONS = [
             </h3>
             <time>{formatRange(stop.startDate, stop.endDate)}</time>
           </div>
-          {stop.roles.map((job) => (
-            <section id={roleAnchor(stop.organization?.name, job.role)} class="l-job entry-target">
-              <p>
-                {job.role}
-                <span>
-                  {[job.location, stop.roles.length > 1 && formatRange(job.startDate, job.endDate)]
-                    .filter(Boolean)
-                    .map((item) => ` · ${item}`)}
-                </span>
-              </p>
-              {job.highlights && job.highlights.length > 0 && (
-                <ul>
-                  {job.highlights.slice(0, SHOWN).map((item) => (
-                    <li>{item}</li>
-                  ))}
-                </ul>
-              )}
-              {(job.highlights?.length ?? 0) > SHOWN && (
-                <details class="l-fold">
-                  <summary>Show {(job.highlights?.length ?? 0) - SHOWN} more</summary>
+          <div class="l-roles">
+            {stop.roles.map((job) => (
+              <section
+                id={roleAnchor(stop.organization?.name, job.role)}
+                class="l-job entry-target"
+              >
+                <p>
+                  {job.role}
+                  <span>
+                    {[
+                      job.location,
+                      stop.roles.length > 1 && formatRange(job.startDate, job.endDate),
+                    ]
+                      .filter(Boolean)
+                      .map((item) => ` · ${item}`)}
+                  </span>
+                </p>
+                {job.highlights && job.highlights.length > 0 && (
                   <ul>
-                    {job.highlights?.slice(SHOWN).map((item) => (
+                    {job.highlights.slice(0, SHOWN).map((item) => (
                       <li>{item}</li>
                     ))}
                   </ul>
-                </details>
-              )}
-              {job.technologies && <p class="l-tech">{job.technologies.join(" · ")}</p>}
-            </section>
-          ))}
+                )}
+                {(job.highlights?.length ?? 0) > SHOWN && (
+                  <details class="l-fold">
+                    <summary>Show {(job.highlights?.length ?? 0) - SHOWN} more</summary>
+                    <ul>
+                      {job.highlights?.slice(SHOWN).map((item) => (
+                        <li>{item}</li>
+                      ))}
+                    </ul>
+                  </details>
+                )}
+                {job.technologies && <p class="l-tech">{job.technologies.join(" · ")}</p>}
+              </section>
+            ))}
+          </div>
         </li>
       ))}
     </ol>
@@ -124,28 +145,26 @@ const SECTIONS = [
     {groups.map((group) => (
       <section>
         <h3 class="l-sublabel">{group.title}</h3>
-        <ul class="l-rows l-apps">
+        <ul class="l-rows l-marked l-apps">
           {group.items.map((project) => {
-            const use = briefNumbers(metrics.get(project._id))
-            const icon = appIconOf(project.slug)
             return (
               <li id={project._id} class="entry-target">
-                <span class="app-icon" aria-hidden="true">
-                  {icon && <img src={icon} alt="" width="20" height="20" loading="lazy" />}
-                </span>
+                <EntryMark glyph={project.slug ? PROJECT_GLYPHS[project.slug] : undefined} />
                 <div>
-                  <a
-                    href={
-                      project.slug
-                        ? `/work/${project.slug}`
-                        : (project.url ?? project.repoUrl ?? "/work")
-                    }
-                  >
-                    {project.name}
-                  </a>
+                  <div class="l-app-head">
+                    <a
+                      href={
+                        project.slug
+                          ? `/work/${project.slug}`
+                          : (project.url ?? project.repoUrl ?? "/work")
+                      }
+                    >
+                      {project.name}
+                    </a>
+                    <ProjectUsage metrics={metrics.get(project._id)} />
+                  </div>
                   <span>{project.tagline ?? project.summary}</span>
                 </div>
-                {use && <time>{use}</time>}
               </li>
             )
           })}
@@ -158,9 +177,10 @@ const SECTIONS = [
     <h2 class="l-label" id="community-label">
       Community
     </h2>
-    <ul class="l-rows">
+    <ul class="l-rows l-marked">
       {involvement.map((item) => (
         <li>
+          <EntryMark src={organizationIconOf(item.organization?._id)} glyph={COMMUNITY_GLYPH} />
           <div>
             {item.url ? (
               <a href={item.url}>{item.organization?.name}</a>
@@ -182,9 +202,10 @@ const SECTIONS = [
     <h2 class="l-label" id="talks-label">
       Talks
     </h2>
-    <ul class="l-rows">
+    <ul class="l-rows l-marked">
       {talks.map((talk) => (
         <li id={talk._id} class="entry-target">
+          <EntryMark glyph={TALK_GLYPHS[talk.kind ?? "talk"]} />
           <div>
             {talk.url ? <a href={talk.url}>{talk.title}</a> : <b>{talk.title}</b>}
             {talk.event && <span>{talk.event}</span>}
@@ -201,9 +222,10 @@ const SECTIONS = [
       <h2 class="l-label" id="education-label">
         Education
       </h2>
-      <ul class="l-rows">
+      <ul class="l-rows l-marked">
         {education.map((item) => (
           <li>
+            <EntryMark src={organizationIconOf(item.organization?._id)} glyph={EDUCATION_GLYPH} />
             <div>
               {item.organization?.url ? (
                 <a href={item.organization.url}>{item.organization.name}</a>

@@ -8,8 +8,8 @@
  */
 
 #main {
-  font-size: 0.9375rem;
-  line-height: 1.6;
+  font-size: 0.875rem;
+  line-height: 1.65;
 }
 
 /*
@@ -142,7 +142,7 @@
 .l-note code,
 .l-rows code {
   font-family: var(--font-mono);
-  font-size: 0.8125rem;
+  font-size: 0.78rem;
 }
 
 .l-note code {
@@ -179,7 +179,13 @@
 }
 
 .l-rows p {
-  margin-top: 0.1rem;
+  margin-top: 0.15rem;
+}
+
+/* A row with a line of text under its name needs more space, so the rows do not run together. */
+.l-rows li:has(> div > p),
+.l-apps li {
+  padding-block: 0.55rem;
 }
 
 .l-rows time {
@@ -224,33 +230,127 @@
   corner-shape: inherit;
 }
 
-/* Projects on the Work page: the app icon of the project before its row. */
-.l-apps li {
+/*
+ * Rows on the Work page with a small picture before the name (`l-mark`): a site icon or a
+ * line icon. The pictures line up with the headings at the left edge of the column, and the
+ * text starts after a clear gap, as the roles under a company do. The sizes are set here.
+ */
+#main {
+  --mark: 1rem;
+  --mark-gap: 0.75rem;
+}
+
+.l-marked li {
   justify-content: flex-start;
-  gap: 0.75rem;
+  gap: var(--mark-gap);
 }
 
-.l-apps .app-icon {
-  --icon: 1.25rem;
-
-  align-self: flex-start;
-  margin: 0.125rem 0 0;
+.l-marked li > div {
+  flex: 1;
+  min-width: 0;
 }
 
-.l-apps time {
+.l-marked time {
   margin-left: auto;
+  padding-left: 1rem;
 }
 
-.l-more {
-  display: inline-block;
-  margin-top: 0.7rem;
+.l-mark {
+  --icon: var(--mark);
+
+  display: block;
+  flex: none;
+  align-self: flex-start;
+  width: var(--mark);
+  height: var(--mark);
+  /* The middle of the first line: 14 px type on a line of 1.65. */
+  margin-top: calc((1.65em - var(--mark)) / 2);
+}
+
+/* Rows give a span some space before it (`.l-rows span`); the picture starts at the edge. */
+.l-marked .l-mark {
+  margin-left: 0;
+}
+
+.l-job-head .l-mark {
+  align-self: center;
+  margin: 0;
+}
+
+.l-glyph {
   color: var(--color-soft);
+}
+
+.l-glyph svg {
+  width: 100%;
+  height: 100%;
+}
+
+/* The name line of a project: the name, and its use at the right. */
+.l-app-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 1rem;
+}
+
+/*
+ * The use of a project at the end of its row (`project-usage.astro`): small grey numbers, each
+ * after an icon, and a chart of the downloads in a quiet amber. It sits on the first line.
+ */
+.l-usage {
+  display: flex;
+  flex: none;
+  align-self: center;
+  align-items: center;
+  gap: 0.75rem;
+  color: var(--color-soft);
+}
+
+.l-usage span {
+  margin: 0;
+}
+
+.l-usage > span {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+}
+
+.l-usage svg {
+  flex: none;
+  width: 0.8rem;
+  height: 0.8rem;
+}
+
+.l-usage .l-spark {
+  width: 2.25rem;
+  height: 0.75rem;
+  margin-right: 0.15rem;
+  overflow: visible;
+  color: color-mix(in oklab, var(--color-accent) 75%, transparent);
+}
+
+/* The name of a project on one line, and what it is on the next. */
+.l-apps li > div > span {
+  display: block;
+  margin: 0.15rem 0 0;
 }
 
 .l-links {
   display: flex;
   flex-wrap: wrap;
   gap: 0.25rem 1.1rem;
+}
+
+/* At 14 px the line is 23 px tall: the padding gives a finger 24 px to tap. */
+.l-links a,
+.l-label a,
+.l-fold summary {
+  padding-block: 0.1rem;
 }
 
 /* An entry that a link opened (`/work#project-graz`) shows for a moment. */
@@ -262,17 +362,20 @@
 /* Experience on the Work page: the organization and its years, then each role. */
 .l-jobs {
   display: grid;
-  gap: 2.25rem;
+  gap: 3rem;
 }
 
 .l-job-head {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
   gap: 1.5rem;
 }
 
 .l-job-head h3 {
+  display: flex;
+  align-items: center;
+  gap: var(--mark-gap);
   font-weight: 600;
 }
 
@@ -283,20 +386,78 @@
   color: var(--color-soft);
 }
 
-.l-job {
+/*
+ * The roles at one company, under its name, with a thin line down from the middle of its icon.
+ * The text starts where the name starts. While the page scrolls, an amber line fills the grey
+ * one down to the middle of the window: it shows how far the reader is in this company.
+ */
+.l-roles {
+  position: relative;
   margin-top: 0.75rem;
+  padding-left: calc(var(--mark) + var(--mark-gap));
+}
+
+.l-roles::before,
+.l-roles::after {
+  content: "";
+  position: absolute;
+  top: 0.3rem;
+  bottom: 0.3rem;
+  left: calc(var(--mark) / 2 - 0.5px);
+  width: 1px;
+  background: var(--color-line);
+}
+
+.l-roles::after {
+  display: none;
+  background: color-mix(in oklab, var(--color-accent) 50%, transparent);
+  transform-origin: top;
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .l-roles::after {
+      display: block;
+      animation: l-fill linear both;
+      /* The window shrinks to a line at its middle: the fill reaches that line. */
+      animation-timeline: view(block 50% 50%);
+      animation-range: cover 0% cover 100%;
+    }
+  }
+}
+
+@keyframes l-fill {
+  from {
+    transform: scaleY(0);
+  }
+
+  to {
+    transform: scaleY(1);
+  }
+}
+
+.l-job {
   scroll-margin-top: 1.5rem;
 }
 
+.l-job + .l-job {
+  margin-top: 1.75rem;
+}
+
+.l-job > p {
+  font-weight: 500;
+}
+
 .l-job > p span {
+  font-weight: 400;
   color: var(--color-soft);
 }
 
 .l-job ul {
   display: grid;
-  gap: 0.35rem;
-  margin-top: 0.5rem;
-  padding-left: 1.1rem;
+  gap: 0.6rem;
+  margin-top: 0.65rem;
+  padding-left: 0.95rem;
   list-style: disc;
   color: var(--color-soft);
 }
@@ -308,7 +469,7 @@
 /* Text that a press opens: the line goes away, and the text takes its place. */
 .l-fold summary {
   display: inline-block;
-  margin-top: 0.45rem;
+  margin-top: 0.6rem;
   color: var(--color-soft);
   cursor: pointer;
   list-style: none;
@@ -346,7 +507,8 @@
 }
 
 .l-tech {
-  margin-top: 0.6rem;
+  margin-top: 0.8rem;
+  line-height: 1.7;
   font-family: var(--font-mono);
   font-size: 0.75rem;
   color: var(--color-soft);
@@ -354,7 +516,7 @@
 
 /* Long text from Sanity, in the same quiet type. */
 body.list .prose {
-  font-size: 1rem;
+  font-size: 0.9375rem;
   line-height: 1.7;
 }
 
@@ -364,11 +526,11 @@ body.list .prose :is(h2, h3, h4) {
 }
 
 body.list .prose h2 {
-  font-size: 1.125rem;
+  font-size: 1.0625rem;
 }
 
 body.list .prose :is(h3, h4) {
-  font-size: 1rem;
+  font-size: 0.9375rem;
 }
 
 body.list .prose blockquote {
@@ -383,8 +545,8 @@ body.list .prose :is(pre, figure img) {
 body.list .prose .l-rows {
   padding: 0;
   list-style: none;
-  font-size: 0.9375rem;
-  line-height: 1.6;
+  font-size: 0.875rem;
+  line-height: 1.65;
 }
 
 body.list .prose .l-rows li {
@@ -399,7 +561,7 @@ body.list .prose .l-rows li {
   max-width: 36rem;
   margin-inline: auto;
   padding-inline: 1.5rem;
-  font-size: 0.9375rem;
+  font-size: 0.875rem;
 }
 
 .l-header {

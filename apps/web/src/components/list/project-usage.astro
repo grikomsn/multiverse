@@ -1,0 +1,95 @@
+---
+/**
+ * The use of a project, small and grey, at the end of its row on Work: a chart of its npm
+ * downloads each week of the last year with the count for the last month, its VS Code
+ * installs and its GitHub stars. Each number has an icon, and the words stay in the markup for
+ * screen readers. Small numbers do not show.
+ */
+import { formatCount, type Metrics } from "../../lib/metrics"
+
+interface Props {
+  metrics?: Metrics
+}
+
+const { metrics } = Astro.props
+const downloads = metrics && metrics.downloads >= 100 ? metrics.downloads : 0
+const installs = metrics && metrics.installs >= 100 ? metrics.installs : 0
+const stars = metrics && metrics.stars >= 10 ? metrics.stars : 0
+
+// The chart: 36 × 12, with a 1 px inset so the line stays inside at the top and the bottom.
+const WIDTH = 36
+const HEIGHT = 12
+const trend = metrics?.trend ?? []
+const max = Math.max(...trend, 1)
+const step = trend.length > 1 ? WIDTH / (trend.length - 1) : WIDTH
+const line = trend
+  .map((value, index) => {
+    const y = HEIGHT - 1 - (value / max) * (HEIGHT - 2)
+    return `${index ? "L" : "M"}${(index * step).toFixed(1)} ${y.toFixed(1)}`
+  })
+  .join("")
+---
+
+{(downloads > 0 || installs > 0 || stars > 0) && (
+  <span class="l-usage">
+    {downloads > 0 && (
+      <span title="npm downloads in the last month. The line shows each week of the last year.">
+        {trend.length > 1 && (
+          <svg
+            class="l-spark"
+            width={WIDTH}
+            height={HEIGHT}
+            viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
+            aria-hidden="true"
+          >
+            <path
+              d={`${line}L${WIDTH} ${HEIGHT}L0 ${HEIGHT}Z`}
+              fill="currentColor"
+              opacity="0.14"
+            />
+            <path
+              d={line}
+              pathLength="1"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.25"
+              stroke-linejoin="round"
+              stroke-linecap="round"
+            />
+          </svg>
+        )}
+        <span aria-hidden="true">{`${formatCount(downloads)}/mo`}</span>
+        <span class="sr-only">{formatCount(downloads)} npm downloads a month</span>
+      </span>
+    )}
+    {installs > 0 && (
+      <span title="VS Code installs">
+        <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <path
+            d="M8 2.5v7.5m0 0L4.75 6.75M8 10l3.25-3.25M3.5 13h9"
+            stroke="currentColor"
+            stroke-width="1.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+        {formatCount(installs)}
+        <span class="sr-only"> VS Code installs</span>
+      </span>
+    )}
+    {stars > 0 && (
+      <span title="GitHub stars">
+        <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <path
+            d="M8 2.2l1.8 3.66 4.04.59-2.92 2.85.69 4.02L8 11.42 4.39 13.32l.69-4.02-2.92-2.85 4.04-.59z"
+            stroke="currentColor"
+            stroke-width="1.3"
+            stroke-linejoin="round"
+          />
+        </svg>
+        {formatCount(stars)}
+        <span class="sr-only"> GitHub stars</span>
+      </span>
+    )}
+  </span>
+)}
