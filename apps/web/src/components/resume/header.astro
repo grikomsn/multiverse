@@ -1,13 +1,24 @@
 ---
+import BrandIcon from "@multiverse/ui/brand-icon.astro"
+
 import { contactLinks, displayUrl, type Profile } from "../../lib/resume/resume"
 
 interface Props {
   profile: Profile
   /** Avatar on screen only; the PDF and `/ats` leave it out. */
   showAvatar?: boolean
+  /**
+   * The web page's contact line: the place, the email and an icon for each profile, without
+   * the address of this site. Printing the page still gives every address as text, as the PDF
+   * does, because job sites read them.
+   */
+  icons?: boolean
 }
 
-const { profile, showAvatar = false } = Astro.props
+const { profile, showAvatar = false, icons = false } = Astro.props
+const links = contactLinks(profile)
+// The profiles with a brand mark, by the label that `contactLinks()` gives them.
+const profiles = links.filter((link) => link.label !== "Website")
 ---
 
 <header class="resume-header">
@@ -27,7 +38,31 @@ const { profile, showAvatar = false } = Astro.props
       {profile.name}
     </h1>
     {profile.headline && <p class="resume-header__headline">{profile.headline}</p>}
-    <ul class="resume-header__contact" aria-label="Contact details">
+    {icons && (
+      <ul class="resume-header__contact resume-screen-only" aria-label="Contact details">
+        {profile.location && <li>{profile.location}</li>}
+        {profile.email && (
+          <li>
+            <a class="link" href={`mailto:${profile.email}`}>
+              {profile.email}
+            </a>
+          </li>
+        )}
+        {profiles.length > 0 && (
+          <li class="resume-header__profiles">
+            {profiles.map((link) => (
+              <a href={link.url} aria-label={link.label} title={displayUrl(link.url)}>
+                <BrandIcon platform={link.label.toLowerCase()} class="size-4" />
+              </a>
+            ))}
+          </li>
+        )}
+      </ul>
+    )}
+    <ul
+      class:list={["resume-header__contact", icons && "resume-print-only"]}
+      aria-label="Contact details"
+    >
       {profile.location && <li>{profile.location}</li>}
       {profile.email && (
         <li>
@@ -36,7 +71,7 @@ const { profile, showAvatar = false } = Astro.props
           </a>
         </li>
       )}
-      {contactLinks(profile).map((link) => (
+      {links.map((link) => (
         <li>
           <a class="link" href={link.url}>
             {displayUrl(link.url)}
@@ -44,5 +79,6 @@ const { profile, showAvatar = false } = Astro.props
         </li>
       ))}
     </ul>
+    <slot name="actions" />
   </div>
 </header>

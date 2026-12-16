@@ -1,19 +1,29 @@
 ---
+import EntryMark from "../list/entry-mark.astro"
+import { PROJECT_GLYPHS } from "../../lib/glyphs"
 import { displayUrl, type ProjectEntry } from "../../lib/resume/resume"
 
 import Section from "./section.astro"
 
 interface Props {
   entries: ProjectEntry[]
+  /** Icons before the entries: on the web page only, never in the PDF. */
+  icons?: boolean
 }
 
-const { entries } = Astro.props
+const { entries, icons = false } = Astro.props
 ---
 
 {entries.length > 0 && (
   <Section id="projects" title="Projects">
     {entries.map((entry) => (
       <article class="entry">
+        {icons && (
+          <EntryMark
+            class="resume-mark"
+            glyph={entry.slug ? PROJECT_GLYPHS[entry.slug] : undefined}
+          />
+        )}
         <div class="entry__head">
           <h3 class="entry__title">
             {entry.name}

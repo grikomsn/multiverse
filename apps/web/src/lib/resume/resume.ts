@@ -49,6 +49,8 @@ export interface ExperienceEntry {
   id: string
   role: string
   organization: string
+  /** The organization's `_id`, for its icon on the page. */
+  organizationId?: string
   url?: string
   location: string
   /** `2024 – 2025`, `Jun 2024 – Present`. */
@@ -63,6 +65,8 @@ export interface ExperienceEntry {
 export interface EducationEntry {
   id: string
   school: string
+  /** The school's `_id`, for its icon on the page. */
+  organizationId?: string
   url?: string
   degree: string
   field?: string
@@ -79,6 +83,8 @@ export interface SkillEntry {
 export interface ProjectEntry {
   id: string
   name: string
+  /** For the project's icon on the page. */
+  slug?: string
   role: string
   url?: string
   status: string
@@ -97,6 +103,8 @@ export interface ProjectEntry {
 export interface InvolvementEntry {
   id: string
   organization: string
+  /** The organization's `_id`, for its icon on the page. */
+  organizationId?: string
   role: string
   /** Start year; the documents have no end dates yet. */
   year: string
@@ -108,6 +116,8 @@ export interface InvolvementEntry {
 export interface TalkEntry {
   id: string
   title: string
+  /** `talk.kind`, for its icon on the page. */
+  kind?: string
   url?: string
   event?: string
   /** ISO date, for sorting and JSON-LD. */
@@ -242,6 +252,7 @@ export function mapResume(raw: RESUME_QUERY_RESULT): Resume {
     id: entry._id,
     role: entry.role,
     organization: entry.organization.name,
+    organizationId: entry.organization._id,
     url: entry.organization.url ?? undefined,
     location: entry.location ?? "",
     period: formatPeriod(entry.startDate, entry.endDate),
@@ -255,6 +266,7 @@ export function mapResume(raw: RESUME_QUERY_RESULT): Resume {
   const education = raw.education.map((entry): EducationEntry => ({
     id: entry._id,
     school: entry.organization.name,
+    organizationId: entry.organization._id,
     url: entry.organization.url ?? undefined,
     degree: entry.degree,
     field: entry.field ?? undefined,
@@ -272,6 +284,7 @@ export function mapResume(raw: RESUME_QUERY_RESULT): Resume {
   const projects = raw.projects.map((entry): ProjectEntry => ({
     id: entry._id,
     name: entry.name,
+    slug: entry.slug ?? undefined,
     role: entry.role ?? "",
     url: entry.url ?? entry.repoUrl ?? undefined,
     status: entry.status,
@@ -286,6 +299,7 @@ export function mapResume(raw: RESUME_QUERY_RESULT): Resume {
   const involvements = raw.involvements.map((entry): InvolvementEntry => ({
     id: entry._id,
     organization: entry.organization.name,
+    organizationId: entry.organization._id,
     role: entry.role,
     year: entry.startDate.slice(0, 4),
     url: entry.url ?? undefined,
@@ -298,6 +312,7 @@ export function mapResume(raw: RESUME_QUERY_RESULT): Resume {
     .map((entry): TalkEntry => ({
       id: entry._id,
       title: entry.title,
+      kind: entry.kind,
       url: entry.url ?? undefined,
       event: entry.event ?? undefined,
       isoDate: entry.date,

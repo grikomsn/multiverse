@@ -7,7 +7,7 @@
   padding-top: clamp(2.5rem, 9vh, 5.5rem);
 }
 
-/* Actions above the document. */
+/* Actions: above a cover letter, and in the header of the resume. */
 .actions {
   margin-bottom: 2rem;
 }
@@ -213,9 +213,18 @@
  * headings, thin lines under links. On paper it keeps the styles above, with print.css.
  */
 @media screen {
+  .resume-header {
+    align-items: flex-start;
+  }
+
   .resume-header__avatar {
     width: 4rem;
     height: 4rem;
+    margin-top: 0.2rem;
+  }
+
+  .resume-header .actions {
+    margin: 0.6rem 0 0;
   }
 
   .resume-header__name,
@@ -247,6 +256,27 @@
     margin-top: 1.75rem;
   }
 
+  /*
+   * Icons before the entries, as on Work. Only the web page has them (`data-icons`): the PDF,
+   * printing and the Word file stay plain text for job sites.
+   */
+  .resume[data-icons] .entry {
+    display: grid;
+    grid-template-columns: var(--mark) minmax(0, 1fr);
+    column-gap: var(--mark-gap);
+  }
+
+  .resume[data-icons] .entry > * {
+    grid-column: 2;
+  }
+
+  .resume[data-icons] .entry > .resume-mark {
+    grid-row: 1;
+    grid-column: 1;
+    /* The middle of the title's first line. */
+    margin-top: calc((1.55em - var(--mark)) / 2);
+  }
+
   .entry__bullets,
   .entry__text {
     color: var(--color-soft);
@@ -254,6 +284,51 @@
 
   .entry__bullets li::marker {
     color: var(--color-line);
+  }
+
+  /*
+   * An entry as on Work: the title, then its dates (or the address of a project) on a quiet
+   * line of their own, the same on every entry, so nothing sits against the right edge.
+   */
+  .entry__head {
+    display: grid;
+    gap: 0.05rem;
+  }
+
+  .entry__period {
+    font-size: 0.8125rem;
+  }
+
+  .entry__text {
+    margin-top: 0.45rem;
+  }
+
+  .entry__text + .entry__text {
+    margin-top: 0.3rem;
+  }
+
+  .entry__bullets {
+    margin-top: 0.55rem;
+    padding-left: 0.95rem;
+  }
+
+  .entry__bullets li + li {
+    margin-top: 0.45rem;
+  }
+
+  .entry__meta {
+    margin-top: 0.7rem;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    line-height: 1.7;
+  }
+
+  .entry__meta + .entry__meta {
+    margin-top: 0.15rem;
+  }
+
+  .skills li + li {
+    margin-top: 0.5rem;
   }
 
   .letter-header {
@@ -280,5 +355,39 @@
   :is(.resume .link, .letter-body a):is(:hover, :focus-visible) {
     text-decoration-color: var(--color-accent);
     text-decoration-thickness: 2px;
+  }
+}
+
+/*
+ * The web page has two contact lines (`header.astro`): icons for the profiles on screen, and
+ * every address as text on paper. Printing the web page leaves the icons out.
+ */
+.resume-header__profiles {
+  gap: 0.25rem;
+}
+
+.resume-header__profiles a {
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 0.3rem;
+  color: var(--color-soft);
+  transition: color 150ms var(--ease-out-quart);
+}
+
+.resume-header__profiles a:is(:hover, :focus-visible) {
+  color: var(--color-fg);
+}
+
+@media screen {
+  .resume .resume-print-only {
+    display: none;
+  }
+}
+
+@media print {
+  .resume :is(.resume-mark, .resume-screen-only) {
+    display: none;
   }
 }

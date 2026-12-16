@@ -39,8 +39,9 @@ const prompt = encodeURIComponent(
   {profile.handle && <meta slot="head" property="profile:username" content={profile.handle} />}
 
   <div class="resume-shell">
-    <Actions />
-    <Document resume={resume} showAvatar />
+    <Document resume={resume} showAvatar icons>
+      <Actions slot="actions" />
+    </Document>
   </div>
 
   <section class="resume-tools l-section" aria-labelledby="get-resume">

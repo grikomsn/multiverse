@@ -16,22 +16,26 @@ import Talks from "./talks.astro"
 interface Props {
   resume: Resume
   showAvatar?: boolean
+  /** Icons before the entries, as on Work. Only the web page sets it: the PDF stays plain text. */
+  icons?: boolean
 }
 
-const { resume, showAvatar = false } = Astro.props
+const { resume, showAvatar = false, icons = false } = Astro.props
 const { site, profile, experience, education, skills, projects, involvements, talks } = resume
 const updated = formatMonth(resume.updatedAt)
 ---
 
-<article class="resume" aria-labelledby="resume-title">
-  <Header profile={profile} showAvatar={showAvatar} />
+<article class="resume" aria-labelledby="resume-title" data-icons={icons ? "" : undefined}>
+  <Header profile={profile} showAvatar={showAvatar} icons={icons}>
+    <slot name="actions" slot="actions" />
+  </Header>
   <Summary summary={profile.summary} />
-  <Experience entries={experience} />
-  <Projects entries={projects} />
+  <Experience entries={experience} icons={icons} />
+  <Projects entries={projects} icons={icons} />
   <Skills entries={skills} languages={profile.languages} />
-  <Education entries={education} />
-  <Community entries={involvements} />
-  <Talks entries={talks} />
+  <Education entries={education} icons={icons} />
+  <Community entries={involvements} icons={icons} />
+  <Talks entries={talks} icons={icons} />
   <p class="resume-note">
     {updated && <>Updated {updated}. </>}
     Latest version: <a href={site.url}>{displayUrl(site.url)}</a>

@@ -1,19 +1,31 @@
 ---
+import EntryMark from "../list/entry-mark.astro"
+import { COMMUNITY_GLYPH } from "../../lib/glyphs"
+import { organizationIconOf } from "../../lib/projects"
 import { displayUrl, type InvolvementEntry } from "../../lib/resume/resume"
 
 import Section from "./section.astro"
 
 interface Props {
   entries: InvolvementEntry[]
+  /** Icons before the entries: on the web page only, never in the PDF. */
+  icons?: boolean
 }
 
-const { entries } = Astro.props
+const { entries, icons = false } = Astro.props
 ---
 
 {entries.length > 0 && (
   <Section id="community" title="Volunteering">
     {entries.map((entry) => (
       <article class="entry">
+        {icons && (
+          <EntryMark
+            class="resume-mark"
+            src={organizationIconOf(entry.organizationId)}
+            glyph={COMMUNITY_GLYPH}
+          />
+        )}
         <div class="entry__head">
           <h3 class="entry__title">
             {entry.role} at {entry.organization}

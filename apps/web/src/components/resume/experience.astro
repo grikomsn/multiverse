@@ -1,19 +1,31 @@
 ---
+import EntryMark from "../list/entry-mark.astro"
+import { ORGANIZATION_GLYPH } from "../../lib/glyphs"
+import { organizationIconOf } from "../../lib/projects"
 import type { ExperienceEntry } from "../../lib/resume/resume"
 import LinkLine from "./link-line.astro"
 import Section from "./section.astro"
 
 interface Props {
   entries: ExperienceEntry[]
+  /** Icons before the entries: on the web page only, never in the PDF. */
+  icons?: boolean
 }
 
-const { entries } = Astro.props
+const { entries, icons = false } = Astro.props
 ---
 
 {entries.length > 0 && (
   <Section id="experience" title="Experience">
     {entries.map((entry) => (
       <article class="entry entry--long">
+        {icons && (
+          <EntryMark
+            class="resume-mark"
+            src={organizationIconOf(entry.organizationId)}
+            glyph={ORGANIZATION_GLYPH}
+          />
+        )}
         <div class="entry__head">
           <h3 class="entry__title">
             {entry.role} at{" "}

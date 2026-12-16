@@ -1,18 +1,30 @@
 ---
+import EntryMark from "../list/entry-mark.astro"
+import { EDUCATION_GLYPH } from "../../lib/glyphs"
+import { organizationIconOf } from "../../lib/projects"
 import type { EducationEntry } from "../../lib/resume/resume"
 import Section from "./section.astro"
 
 interface Props {
   entries: EducationEntry[]
+  /** Icons before the entries: on the web page only, never in the PDF. */
+  icons?: boolean
 }
 
-const { entries } = Astro.props
+const { entries, icons = false } = Astro.props
 ---
 
 {entries.length > 0 && (
   <Section id="education" title="Education">
     {entries.map((entry) => (
       <article class="entry">
+        {icons && (
+          <EntryMark
+            class="resume-mark"
+            src={organizationIconOf(entry.organizationId)}
+            glyph={EDUCATION_GLYPH}
+          />
+        )}
         <div class="entry__head">
           <h3 class="entry__title">
             {entry.field ? `${entry.degree} in ${entry.field}` : entry.degree}

@@ -1,18 +1,23 @@
 ---
+import EntryMark from "../list/entry-mark.astro"
+import { TALK_GLYPHS } from "../../lib/glyphs"
 import type { TalkEntry } from "../../lib/resume/resume"
 import Section from "./section.astro"
 
 interface Props {
   entries: TalkEntry[]
+  /** Icons before the entries: on the web page only, never in the PDF. */
+  icons?: boolean
 }
 
-const { entries } = Astro.props
+const { entries, icons = false } = Astro.props
 ---
 
 {entries.length > 0 && (
   <Section id="talks" title="Talks">
     {entries.map((entry) => (
       <article class="entry entry--talk">
+        {icons && <EntryMark class="resume-mark" glyph={TALK_GLYPHS[entry.kind ?? "talk"]} />}
         <div class="entry__head">
           <h3 class="entry__title">
             {entry.url ? (
