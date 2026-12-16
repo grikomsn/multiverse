@@ -6,6 +6,7 @@ import { resumeFont, siteFont } from "@multiverse/ui/fonts"
 import { griFile } from "@multiverse/ui/gri"
 import { defineConfig } from "astro/config"
 
+import { devRedirects } from "./src/lib/dev-redirects"
 import { UNLISTED_SLUGS_QUERY } from "./src/lib/queries"
 
 // Unlisted pages: noindex, and kept out of the sitemap.
@@ -35,7 +36,7 @@ export default defineConfig({
   // not wait for a style sheet: 0.78 s where it was 0.96 to 1.11 s (mobile Lighthouse, slow 4G).
   build: { inlineStylesheets: "always" },
   vite: {
-    plugins: [tailwindcss()],
+    plugins: [tailwindcss(), devRedirects()],
     define: {
       // The greeting in the browser console (`layouts/base.astro`): the mascot's wink as a data
       // URL, because the console draws a picture only from one. It is a constant in the script

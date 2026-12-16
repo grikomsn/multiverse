@@ -16,12 +16,12 @@ interface Props {
 
 const { origin = "", name, mascot } = Astro.props
 const NAV = [
-  { href: "/work", label: "Work" },
-  { href: "/blog", label: "Blog" },
   ...KEY_PAGES.filter((page) => page.nav).map((page) => ({
     href: `/${page.slug}`,
     label: page.label as string,
   })),
+  { href: "/blog", label: "Blog" },
+  { href: "/work", label: "Work" },
 ]
 const path = Astro.url.pathname.replace(/\/$/, "") || "/"
 const current = (href: string) => !origin && (path === href || path.startsWith(`${href}/`))

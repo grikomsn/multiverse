@@ -628,7 +628,8 @@ body.list .prose .l-rows li {
 .l-footer {
   display: grid;
   gap: 1.75rem;
-  margin-top: 5rem;
+  /* Clear of the last line of the page, and more so in a tall window. */
+  margin-top: clamp(7rem, 16vh, 10rem);
   padding-bottom: 4rem;
   font-size: 0.8125rem;
   color: var(--color-soft);

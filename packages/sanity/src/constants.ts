@@ -104,10 +104,11 @@ export const FALLBACK_TAGLINE = "I make [useful], [fast], and [friendly] things.
 
 /**
  * The pages that say the most, in this order, by slug. The header links the ones marked `nav`
- * after Blog and Work. The command bar and llms.txt list all of them before other pages.
+ * before Blog and Work, and the footer links the others. The command bar and llms.txt list all
+ * of them before other pages.
  */
 export const KEY_PAGES = [
   { slug: "about", label: "About", nav: true },
-  { slug: "now", label: "Now", nav: true },
+  { slug: "now", label: "Now", nav: false },
   { slug: "uses", label: "Uses", nav: false },
 ] as const

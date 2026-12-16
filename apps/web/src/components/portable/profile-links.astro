@@ -2,40 +2,28 @@
 /** The `profileLinks` block: today's profile links from Profile, never a copy in the page. */
 import BrandIcon from "@multiverse/ui/brand-icon.astro"
 import Icon from "@multiverse/ui/icon.astro"
-import { platformLabel } from "@multiverse/sanity/constants"
+import { profileLinks } from "../../lib/profile-links"
 
-type Link = {
-  platform?: string | null
-  label?: string | null
-  url?: string | null
-  featured?: boolean | null
-}
-type Props = {
-  node: { featuredOnly?: boolean | null; email?: string | null; links?: Link[] | null }
+interface Props {
+  node: Parameters<typeof profileLinks>[0]
 }
 
-const { node } = Astro.props
+const links = profileLinks(Astro.props.node)
 const host = (url: string) => url.replace(/^(https?:\/\/|mailto:)(www\.)?/, "").replace(/\/$/, "")
-const links = [
-  ...(!node.featuredOnly && node.email
-    ? [{ platform: "email", label: "Email", url: `mailto:${node.email}` }]
-    : []),
-  ...(node.links ?? []).filter((link) => link.url && (!node.featuredOnly || link.featured)),
-]
 ---
 
 <ul class="l-rows">
   {links.map((link) => (
     <li>
-      <a class="inline-flex shrink-0 items-center gap-2" href={link.url!}>
+      <a class="inline-flex shrink-0 items-center gap-2" href={link.url}>
         {link.platform === "email" ? (
           <Icon name="mail" class="size-4 shrink-0" />
         ) : (
           <BrandIcon platform={link.platform} class="size-4 shrink-0" />
         )}
-        {platformLabel(link.platform, link.label)}
+        {link.label}
       </a>
-      <span class="truncate">{host(link.url!)}</span>
+      <span class="truncate">{host(link.url)}</span>
     </li>
   ))}
 </ul>

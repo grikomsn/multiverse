@@ -5,6 +5,8 @@
  *
  * The heading of a list is its `data-group`, which the styles draw (`list.css`).
  */
+import { KEY_PAGES } from "@multiverse/sanity/constants"
+
 import ThemeToggle from "./theme-toggle.astro"
 
 interface Props {
@@ -18,22 +20,39 @@ interface Props {
 }
 
 const { origin = "", name, profiles, versions, archiveUrl } = Astro.props
+
+interface Link {
+  label: string
+  url: string
+}
+const sorted = (links: Link[]) => links.sort((a, b) => a.label.localeCompare(b.label, "en"))
+// Both lists go from A to Z.
+const elsewhere = sorted([...profiles, { label: "RSS", url: `${origin}/feed.xml` }])
+const pages = sorted([
+  { label: "Resume", url: `${origin}/resume` },
+  { label: "Media", url: `${origin}/media` },
+  { label: "Ask an AI", url: `${origin}/ai` },
+  ...KEY_PAGES.filter((page) => !page.nav).map((page) => ({
+    label: page.label,
+    url: `${origin}/${page.slug}`,
+  })),
+  ...(archiveUrl
+    ? [{ label: `Older versions${versions ? ` (${versions})` : ""}`, url: archiveUrl }]
+    : []),
+])
 ---
 
 <footer class="l-footer" data-print="hide">
   <nav class="lf-links" aria-label="More">
     <p data-group="Elsewhere">
-      {profiles.map((profile) => (
-        <a href={profile.url}>{profile.label}</a>
+      {elsewhere.map((link) => (
+        <a href={link.url}>{link.label}</a>
       ))}
-      <a href={`${origin}/feed.xml`}>RSS</a>
     </p>
     <p data-group="More pages">
-      <a href={`${origin}/resume`}>Resume</a>
-      <a href={`${origin}/media`}>Media</a>
-      <a href={`${origin}/uses`}>Uses</a>
-      <a href={`${origin}/ai`}>Ask an AI</a>
-      {archiveUrl && <a href={archiveUrl}>Older versions{versions && ` (${versions})`}</a>}
+      {pages.map((link) => (
+        <a href={link.url}>{link.label}</a>
+      ))}
     </p>
   </nav>
   <p class="lf-end">

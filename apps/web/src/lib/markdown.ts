@@ -1,4 +1,4 @@
-import { platformLabel } from "@multiverse/sanity/constants"
+import { profileLinks } from "./profile-links"
 
 type Part = string | false | null | undefined
 
@@ -152,13 +152,11 @@ export function toMarkdown(blocks: Block[] | null | undefined, origin: string): 
       if (block.url) out.push(`\n[${block.label ?? block.url}](${block.url})\n`)
       else if (block.label) out.push(`\n(Embedded content: ${block.label})\n`)
     } else if (block._type === "profileLinks") {
-      const links = (block.links ?? []).filter(
-        (link) => link.url && (!block.featuredOnly || link.featured),
+      const lines = profileLinks(block).map((link) =>
+        link.platform === "email"
+          ? `- Email: <${link.url.replace("mailto:", "")}>`
+          : `- [${link.label}](${link.url})`,
       )
-      const lines = [
-        ...(!block.featuredOnly && block.email ? [`- Email: <${block.email}>`] : []),
-        ...links.map((link) => `- [${platformLabel(link.platform, link.label)}](${link.url})`),
-      ]
       if (lines.length) out.push(`\n${lines.join("\n")}\n`)
     }
   }
