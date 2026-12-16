@@ -8,8 +8,9 @@
  * project. A finger chooses with the first tap and opens the page with the second. The Tab
  * key chooses, and Enter opens.
  */
-import { briefNumbers, type Metrics } from "../../lib/metrics"
+import type { Metrics } from "../../lib/metrics"
 import { appIconOf } from "../../lib/projects"
+import ProjectUsage from "./project-usage.astro"
 
 interface Props {
   projects: {
@@ -35,7 +36,7 @@ const items = projects.map((project) => ({
   icon: appIconOf(project.slug),
   href: project.slug ? `/work/${project.slug}` : (project.url ?? project.repoUrl ?? "/work"),
   line: project.tagline ?? project.summary,
-  use: briefNumbers(metrics?.get(project._id)),
+  use: metrics?.get(project._id),
 }))
 ---
 
@@ -66,15 +67,17 @@ const items = projects.map((project) => ({
     ))}
   </ul>
 
-  {items.map(({ project, href, line, use }, index) => (
-    <p class="pc-about" data-pc-about hidden={index !== 0}>
-      <a class="l-link" href={href}>
-        {project.name}
-      </a>
-      <span>{line}</span>
-      {use && <small>{use}</small>}
-    </p>
-  ))}
+  <div class="pc-abouts">
+    {items.map(({ project, href, line, use }, index) => (
+      <p class="pc-about" data-pc-about data-on={index === 0 ? "" : undefined}>
+        <a class="l-link" href={href}>
+          {project.name}
+        </a>
+        <span>{line}</span>
+        <ProjectUsage metrics={use} />
+      </p>
+    ))}
+  </div>
 </div>
 
 <script>
@@ -102,7 +105,7 @@ const items = projects.map((project) => ({
           ? tile.setAttribute("aria-current", "true")
           : tile.removeAttribute("aria-current"),
       )
-      lines.forEach((line, at) => (line.hidden = at !== chosen))
+      lines.forEach((line, at) => line.toggleAttribute("data-on", at === chosen))
       prev.disabled = chosen === 0
       next.disabled = chosen === tiles.length - 1
       if (!show) return
@@ -246,25 +249,53 @@ const items = projects.map((project) => ({
     outline-color: var(--color-accent-ink);
   }
 
-  /* One line about the chosen project. Two lines of space, so the page below stays still. */
-  .pc-about {
-    min-height: 3.2em;
+  /*
+   * The line about the chosen project. Every line sits in the same cell, and only the chosen
+   * one shows, so the cell is as tall as the longest line: the page below never moves.
+   */
+  .pc-abouts {
+    display: grid;
     margin-top: 0.9rem;
+  }
+
+  .pc-about {
+    grid-area: 1 / 1;
+    visibility: hidden;
+  }
+
+  .pc-about[data-on] {
+    visibility: visible;
   }
 
   .pc-about a {
     font-weight: 500;
   }
 
-  .pc-about span,
-  .pc-about small {
+  .pc-about > span {
     margin-left: 0.5rem;
     color: var(--color-soft);
   }
 
-  .pc-about small {
-    font-family: var(--font-mono);
-    font-size: 0.75rem;
-    white-space: nowrap;
+  .pc-about .l-usage {
+    display: inline-flex;
+    margin-left: 0.75rem;
+    vertical-align: -0.1em;
+  }
+
+  /*
+   * The icons are grey and a little faded. The chosen project, which the pointer or the focus
+   * also chooses, shows its colors.
+   */
+  .pc-tile .app-icon img {
+    filter: grayscale(1);
+    opacity: 0.6;
+    transition:
+      filter 250ms var(--ease-out-quart),
+      opacity 250ms var(--ease-out-quart);
+  }
+
+  .pc-tile[aria-current] .app-icon img {
+    filter: none;
+    opacity: 1;
   }
 </style>

@@ -176,13 +176,3 @@ export function totals(metrics: Iterable<Metrics>): Metrics {
 const compact = new Intl.NumberFormat("en", { notation: "compact", maximumFractionDigits: 1 })
 
 export const formatCount = (value: number) => compact.format(value).toLowerCase()
-
-/** "49.4k/mo · ★ 122": the numbers of a project in a few characters, or nothing. */
-export const briefNumbers = (use?: Metrics) =>
-  [
-    use && use.downloads >= 100 && `${formatCount(use.downloads)}/mo`,
-    use && use.installs >= 100 && `${formatCount(use.installs)} installs`,
-    use && use.stars >= 10 && `★ ${formatCount(use.stars)}`,
-  ]
-    .filter(Boolean)
-    .join(" · ")

@@ -99,16 +99,6 @@
   margin: 0;
 }
 
-/* A marked word in the greeting: ink, with one amber line. */
-.l-head mark {
-  background: none;
-  color: inherit;
-  text-decoration: underline;
-  text-decoration-color: var(--color-accent);
-  text-decoration-thickness: 0.09em;
-  text-underline-offset: 0.2em;
-}
-
 .l-section {
   margin-top: 3.25rem;
   scroll-margin-top: 1.5rem;
@@ -193,6 +183,32 @@
   font-family: var(--font-mono);
   font-size: 0.75rem;
   white-space: nowrap;
+}
+
+/*
+ * A date in words at the end of a row (`ago.astro`). The words and the date sit in one cell,
+ * so the row does not move when the pointer or the focus on the row shows the date.
+ */
+.l-ago {
+  display: inline-grid;
+  justify-items: end;
+}
+
+.l-ago > span {
+  grid-area: 1 / 1;
+  margin: 0;
+  transition: opacity 150ms var(--ease-out-quart);
+}
+
+.l-ago > span:last-child,
+.l-ago:not([data-ago-ready]) > span:first-child,
+li:is(:hover, :focus-within) > .l-ago[data-ago-ready] > span:first-child {
+  opacity: 0;
+}
+
+li:is(:hover, :focus-within) > .l-ago > span:last-child,
+.l-ago:not([data-ago-ready]) > span:last-child {
+  opacity: 1;
 }
 
 /* An app icon: a square picture with the round corners of an app icon. */

@@ -1,20 +1,21 @@
 ---
-import { groupByOrganization, isoDate, taglineParts } from "@multiverse/content/format"
+import { groupByOrganization } from "@multiverse/content/format"
 import { FALLBACK_GIVEN_NAME } from "@multiverse/sanity/constants"
 
+import Ago from "../components/list/ago.astro"
 import ProjectRow from "../components/list/project-row.astro"
 import BaseLayout from "../layouts/base.astro"
 import { getMetrics } from "../lib/metrics"
 import { HOME_QUERY, PROJECT_PAGES_QUERY, SITE_SHELL_QUERY } from "../lib/queries"
 import { sanity } from "../lib/sanity"
-import { homeTagline } from "../lib/site"
 
-// The row of icons shows every project that has a page, in Studio's order.
-const [{ profile, avatar }, { site, experience, posts }, projects] = await Promise.all([
+// The row of icons shows every listed project that has a page, in Studio's order.
+const [{ profile, avatar }, { experience, posts }, pages] = await Promise.all([
   sanity.fetch(SITE_SHELL_QUERY),
   sanity.fetch(HOME_QUERY),
   sanity.fetch(PROJECT_PAGES_QUERY),
 ])
+const projects = pages.filter((project) => project.visibility !== "unlisted")
 const metrics = await getMetrics(projects)
 const stops = groupByOrganization(experience)
 // The roles that have no end: the main one, and one more, such as part-time teaching.
@@ -24,9 +25,6 @@ const earlier = stops
   .filter((stop) => stop.endDate && stop.organization?.name)
   .map((stop) => stop.organization!)
   .filter((org, index, all) => all.findIndex((other) => other.name === org.name) === index)
-// The highlighted line. Words in [brackets] get a mark; split() with a capture group puts
-// them at the odd indexes.
-const tagline = taglineParts(homeTagline(site))
 const givenName = profile?.givenName ?? FALLBACK_GIVEN_NAME
 // Where the intro's links go: the GitHub profile (every repository) and the npm profile (the
 // packages for coding agents). Without that profile link, the words stay plain.
@@ -59,43 +57,60 @@ const structuredData = profile?.name && {
 
 <BaseLayout structuredData={structuredData || undefined}>
   <header class="l-head">
-    <h1>
-      Hey there, I’m {givenName}.{" "}
-      {tagline.map((part, index) => (index % 2 ? <mark>{part}</mark> : part))}
-    </h1>
+    <h1>Hey there, I’m {givenName}.</h1>
     <div class="l-intro">
+      {/* Where I work and teach, then where I worked before. */}
+      {(job?.organization?.name || earlier.length > 0) && (
+        <p>
+          {job?.organization?.name && (
+            <>
+              I lead engineering at{" "}
+              <a href={job.organization.url ?? "/work"}>{job.organization.name}</a>
+              {side?.organization?.name && (
+                <>
+                  {" "}
+                  and teach new developers at{" "}
+                  <a href={side.organization.url ?? "/work"}>{side.organization.name}</a>
+                </>
+              )}
+              .{" "}
+            </>
+          )}
+          {earlier.length > 0 && (
+            <>
+              Previously at{" "}
+              {earlier.map((org, index) => (
+                <>
+                  {index > 0 && (index === earlier.length - 1 ? " and " : ", ")}
+                  {org.url ? <a href={org.url}>{org.name}</a> : org.name}
+                </>
+              ))}
+              .
+            </>
+          )}
+        </p>
+      )}
       <p>
-        {job?.organization?.name && (
-          <>
-            I lead engineering at{" "}
-            <a href={job.organization.url ?? "/work"}>{job.organization.name}</a>
-            {side?.organization?.name && (
-              <>
-                {" "}
-                and teach new developers at{" "}
-                <a href={side.organization.url ?? "/work"}>{side.organization.name}</a>
-              </>
-            )}
-            .{" "}
-          </>
-        )}
         I also make {toolsUrl ? <a href={toolsUrl}>developer tools</a> : "developer tools"} and{" "}
         <a href="#projects">small apps</a>, for humans and lately for{" "}
         {agentsUrl ? <a href={agentsUrl}>AI agents</a> : "AI agents"} too.
-        {profile?.location && <> I live in {profile.location}.</>}
       </p>
-      {earlier.length > 0 && (
-        <p>
-          Earlier, I worked at{" "}
-          {earlier.map((org, index) => (
-            <>
-              {index > 0 && (index === earlier.length - 1 ? " and " : ", ")}
-              {org.url ? <a href={org.url}>{org.name}</a> : org.name}
-            </>
-          ))}
-          . The <a href="/work">Work</a> page has every role.
-        </p>
-      )}
+      <p>
+        {/* The same sentence as About: the resume, a call and an email, each when it exists. */}
+        View my <a href="/resume">resume</a>
+        {profile?.scheduleUrl && (
+          <>
+            {profile.email ? ", " : ", or "}
+            <a href={profile.scheduleUrl}>book a call</a>
+          </>
+        )}
+        {profile?.email && (
+          <>
+            , or email me at <a href={`mailto:${profile.email}`}>{profile.email}</a>
+          </>
+        )}
+        .
+      </p>
     </div>
   </header>
 
@@ -121,7 +136,7 @@ const structuredData = profile?.name && {
           <a href={`/${post.slug}`} style={`view-transition-name: post-${post.slug}`}>
             {post.title}
           </a>
-          <time datetime={post.publishedAt}>{isoDate(post.publishedAt)}</time>
+          <Ago date={post.publishedAt} />
         </li>
       ))}
     </ul>

@@ -1,0 +1,46 @@
+---
+/**
+ * A date at the end of a row, in words that count back from today ("3 months ago"). The
+ * pointer or the focus on the row shows the date itself. The page is built once, so the
+ * browser writes the words; until it does, and without JavaScript, the date shows.
+ * Screen readers read the date.
+ */
+import { isoDate } from "@multiverse/content/format"
+
+interface Props {
+  date: string | null | undefined
+}
+
+const { date } = Astro.props
+const day = isoDate(date)
+---
+
+<time class="l-ago" datetime={date ?? undefined} data-ago>
+  <span aria-hidden="true" data-ago-words>
+    {day}
+  </span>
+  <span>{day}</span>
+</time>
+
+<script>
+  const words = new Intl.RelativeTimeFormat("en", { numeric: "always" })
+  const DAY = 24 * 60 * 60 * 1000
+
+  /** Whole units only, so a post is never older in words than it is. */
+  function ago(date: Date) {
+    const days = Math.floor((Date.now() - date.getTime()) / DAY)
+    if (days < 1) return "today"
+    if (days < 7) return words.format(-days, "day")
+    if (days < 30) return words.format(-Math.floor(days / 7), "week")
+    if (days < 365) return words.format(-Math.max(1, Math.floor(days / 30.44)), "month")
+    return words.format(-Math.floor(days / 365.25), "year")
+  }
+
+  for (const time of document.querySelectorAll<HTMLTimeElement>("[data-ago]")) {
+    const date = new Date(time.dateTime)
+    const target = time.querySelector<HTMLElement>("[data-ago-words]")
+    if (!target || Number.isNaN(date.getTime())) continue
+    target.textContent = ago(date)
+    time.toggleAttribute("data-ago-ready", true)
+  }
+</script>
