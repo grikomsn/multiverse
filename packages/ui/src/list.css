@@ -13,8 +13,8 @@
 }
 
 /*
- * A link shows by one thin line, which turns amber under the pointer. A button looks the same
- * (`l-button`): the page has no boxes to press.
+ * A link shows by one thin line, which turns amber under the pointer (`interactions.css`). A button
+ * looks the same (`l-button`): the page has no boxes to press.
  */
 .l-link,
 .l-button,
@@ -27,15 +27,6 @@
   text-decoration-color: var(--color-line);
   text-decoration-thickness: 1px;
   text-underline-offset: 0.25em;
-  transition: text-decoration-color 150ms var(--ease-out-quart);
-}
-
-:is(.l-link, .l-button, .l-head p a, .l-rows a, .l-label a, .l-links a, .l-intro a, .lf-links a):is(
-  :hover,
-  :focus-visible
-) {
-  text-decoration-color: var(--color-accent);
-  text-decoration-thickness: 2px;
 }
 
 /* The line is 24 px tall, so a finger can press it. */
@@ -667,13 +658,6 @@ body.list .prose .l-rows li {
   color: var(--color-fg);
 }
 
-.l-header nav a[aria-current] {
-  text-decoration: underline;
-  text-decoration-color: var(--color-accent);
-  text-decoration-thickness: 2px;
-  text-underline-offset: 0.4em;
-}
-
 /* The footer: two lists of links with a heading each, then the name and the two controls. */
 .l-footer {
   display: grid;
@@ -757,9 +741,4 @@ body.list .prose .l-rows li {
 
 .l-pair b {
   font-weight: 500;
-}
-
-.l-pair a:hover b {
-  text-decoration-color: var(--color-accent);
-  text-decoration-thickness: 2px;
 }

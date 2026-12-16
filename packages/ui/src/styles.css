@@ -21,6 +21,8 @@
   --color-mark-green-ink: light-dark(#16a34a, #4ade80);
   /* Dots on the pages of the mascots: the accent, thinner on the dark ground. */
   --color-dither: light-dark(rgb(234 179 8 / 0.55), rgb(250 204 21 / 0.38));
+  /* The line of a link under the pointer, and of the current page: the accent, softer. */
+  --color-line-on: color-mix(in oklab, var(--color-accent) 55%, transparent);
   /* Dots that answer the pointer: just above the ground, so text on them stays clear. */
   --color-trail: light-dark(rgb(234 179 8 / 0.22), rgb(250 204 21 / 0.11));
   /* A picture while it develops: light dots on a dark plate, in both themes. */

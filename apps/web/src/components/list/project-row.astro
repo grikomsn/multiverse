@@ -298,4 +298,35 @@ const items = projects.map((project) => ({
     filter: none;
     opacity: 1;
   }
+
+  /* Small reactions: an icon lifts under the pointer and goes in with a press. */
+  @media (prefers-reduced-motion: no-preference) {
+    .pc-tile a {
+      transition:
+        translate 200ms var(--ease-out-quart),
+        scale 200ms var(--ease-out-quart);
+    }
+
+    .pc-tile a:hover {
+      translate: 0 -2px;
+    }
+
+    .pc-tile a:active {
+      scale: 0.95;
+    }
+
+    .pc-label button {
+      transition:
+        color 150ms var(--ease-out-quart),
+        translate 150ms var(--ease-out-quart);
+    }
+
+    .pc-label [data-pc-prev]:active:not(:disabled) {
+      translate: -2px 0;
+    }
+
+    .pc-label [data-pc-next]:active:not(:disabled) {
+      translate: 2px 0;
+    }
+  }
 </style>

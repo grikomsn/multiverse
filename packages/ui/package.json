@@ -6,6 +6,8 @@
   "exports": {
     "./styles.css": "./src/styles.css",
     "./list.css": "./src/list.css",
+    "./interactions.css": "./src/interactions.css",
+    "./pop": "./src/pop.ts",
     "./fonts": "./src/fonts.ts",
     "./theme-head.astro": "./src/theme-head.astro",
     "./site-header.astro": "./src/site-header.astro",

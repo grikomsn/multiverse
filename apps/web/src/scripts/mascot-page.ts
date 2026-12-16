@@ -16,6 +16,7 @@ import {
   toRgba,
 } from "@multiverse/ui/dither"
 import { faces, look, showMood } from "@multiverse/ui/gri-moods"
+import { popText } from "@multiverse/ui/pop"
 
 const still = reducedMotion()
 const SPRING = "cubic-bezier(0.3, 1.45, 0.5, 1)"
@@ -737,7 +738,7 @@ function colors() {
     const code = find("[data-color-value]", button)
     button.addEventListener("click", async () => {
       if (!code || !(await copy(value))) return
-      code.textContent = "Copied"
+      popText(code, "Copied")
       window.setTimeout(() => (code.textContent = value), 1300)
     })
   }

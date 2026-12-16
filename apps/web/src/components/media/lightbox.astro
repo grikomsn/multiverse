@@ -102,6 +102,7 @@ const data = portraits.map(
   set:html={JSON.stringify(data).replaceAll("<", "\\u003c")}
 />
 <script>
+  import { popText } from "@multiverse/ui/pop"
   interface Item {
     slug: string
     title: string
@@ -227,7 +228,7 @@ const data = portraits.map(
     copy.addEventListener("click", async () => {
       try {
         await navigator.clipboard.writeText(items[current]!.original)
-        copyLabel.textContent = "Copied"
+        popText(copyLabel, "Copied")
         status.textContent = "Image URL copied"
       } catch {
         status.textContent = "Couldn't copy the link"

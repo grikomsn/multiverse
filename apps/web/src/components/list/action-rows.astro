@@ -48,7 +48,12 @@ const { actions, label } = Astro.props
             {...(action.kind === "external" ? { target: "_blank", rel: "noopener" } : {})}
           >
             {action.label}
-            {action.kind === "external" && " ↗"}
+            {action.kind === "external" && (
+              <>
+                {" "}
+                <span class="l-out">↗</span>
+              </>
+            )}
           </a>
         )}
       </li>
@@ -58,6 +63,8 @@ const { actions, label } = Astro.props
 </div>
 
 <script>
+  import { popText } from "@multiverse/ui/pop"
+
   for (const rows of document.querySelectorAll<HTMLElement>("[data-action-rows]")) {
     const status = rows.querySelector<HTMLElement>("[data-copy-status]")
     for (const button of rows.querySelectorAll<HTMLButtonElement>("[data-copy]")) {
@@ -69,9 +76,9 @@ const { actions, label } = Astro.props
         } catch {
           text = "Copy failed"
         }
-        button.textContent = text
+        popText(button, text)
         if (status) status.textContent = text
-        setTimeout(() => (button.textContent = original), 2000)
+        setTimeout(() => popText(button, original), 2000)
       })
     }
   }

@@ -61,7 +61,7 @@ const body =
     <header class="l-head mb-9">
       {isPost && (
         <a href="/blog" class="l-link mb-5 inline-block text-soft">
-          ← Blog
+          <span class="l-back">←</span> Blog
         </a>
       )}
       <h1 style={isPost ? `view-transition-name: post-${entry.slug}` : undefined}>{entry.title}</h1>

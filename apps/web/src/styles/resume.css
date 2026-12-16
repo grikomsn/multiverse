@@ -351,11 +351,6 @@
     text-decoration-thickness: 1px;
     text-underline-offset: 0.25em;
   }
-
-  :is(.resume .link, .letter-body a):is(:hover, :focus-visible) {
-    text-decoration-color: var(--color-accent);
-    text-decoration-thickness: 2px;
-  }
 }
 
 /*

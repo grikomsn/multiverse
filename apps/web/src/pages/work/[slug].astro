@@ -59,7 +59,7 @@ const facts = [
   <article>
     <header class="l-head">
       <a href="/work#projects" class="l-link mb-5 inline-block text-soft">
-        ← Work
+        <span class="l-back">←</span> Work
       </a>
       <h1>{project.name}</h1>
       {project.tagline && <p>{project.tagline}</p>}
@@ -91,8 +91,16 @@ const facts = [
     </dl>
 
     <p class="l-links mt-6">
-      {project.url && <a href={project.url}>{hostname(project.url)} ↗</a>}
-      {project.repoUrl && <a href={project.repoUrl}>Source code ↗</a>}
+      {project.url && (
+        <a href={project.url}>
+          {hostname(project.url)} <span class="l-out">↗</span>
+        </a>
+      )}
+      {project.repoUrl && (
+        <a href={project.repoUrl}>
+          Source code <span class="l-out">↗</span>
+        </a>
+      )}
     </p>
   </article>
 

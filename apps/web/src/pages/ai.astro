@@ -21,10 +21,12 @@ const FILES = page.files
     <p>{page.intro}</p>
     <p class="l-links">
       <a href={`https://claude.ai/new?q=${prompt}`} rel="noopener" target="_blank">
-        Ask Claude ↗<span class="sr-only"> (opens in a new tab)</span>
+        Ask Claude <span class="l-out">↗</span>
+        <span class="sr-only"> (opens in a new tab)</span>
       </a>
       <a href={`https://chatgpt.com/?q=${prompt}`} rel="noopener" target="_blank">
-        Ask ChatGPT ↗<span class="sr-only"> (opens in a new tab)</span>
+        Ask ChatGPT <span class="l-out">↗</span>
+        <span class="sr-only"> (opens in a new tab)</span>
       </a>
     </p>
   </header>
