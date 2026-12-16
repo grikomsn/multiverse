@@ -1,3 +1,6 @@
+import { existsSync } from "node:fs"
+import { join } from "node:path"
+
 import { PROJECT_KINDS, PROJECT_STATUSES } from "@multiverse/sanity/constants"
 
 /** The name of a `project.kind`. */
@@ -19,3 +22,16 @@ export const GROUPS = [
   { title: "Apps", kinds: ["app"] },
   { title: "Built at work", kinds: ["work"] },
 ]
+
+/**
+ * The app icon of a project: a square picture in `public/icons/projects/`, by slug. A project
+ * with its own icon has a copy of it there. `scripts/make-app-icons.ts` draws the others. The
+ * page cuts the round corners.
+ */
+export function appIconOf(slug?: string | null) {
+  if (!slug) return undefined
+  const file = ["svg", "webp"]
+    .map((extension) => `icons/projects/${slug}.${extension}`)
+    .find((path) => existsSync(join(process.cwd(), "public", path)))
+  return file && `/${file}`
+}

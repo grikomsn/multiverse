@@ -1,9 +1,12 @@
 ---
 import "../styles/global.css"
+import "../styles/list.css"
 
-import SiteFooter from "@multiverse/ui/site-footer.astro"
-import SiteHeader from "@multiverse/ui/site-header.astro"
+import CommandBar from "@multiverse/ui/command-bar.astro"
 import ThemeHead from "@multiverse/ui/theme-head.astro"
+
+import ListFooter from "../components/list/footer.astro"
+import ListHeader from "../components/list/header.astro"
 
 import { SITE_SHELL_QUERY } from "../lib/queries"
 import { sanity } from "../lib/sanity"
@@ -54,8 +57,6 @@ const {
   modified,
   structuredData,
   markdown,
-  progress,
-  contactCard,
 } = Astro.props
 const shell = await sanity.fetch(SITE_SHELL_QUERY)
 const siteTitle = titleOf(shell.profile)
@@ -74,13 +75,10 @@ const handleOn = (platform: string) =>
 // X names an author as "@name". Mastodon names one as "@name@server".
 const xName = handleOn("x")?.split("/").at(-1)
 const fediverse = handleOn("mastodon")?.match(/^https?:\/\/([^/]+)\/@?([^/]+)$/)
+// The footer names the featured profiles.
 const profiles = (shell.profile?.socialLinks ?? [])
   .filter((link) => link.featured && link.url)
-  .map((link) => ({
-    label: platformLabel(link.platform, link.label),
-    url: link.url!,
-    platform: link.platform,
-  }))
+  .map((link) => ({ label: platformLabel(link.platform, link.label), url: link.url! }))
 ---
 
 <!doctype html>
@@ -140,37 +138,28 @@ const profiles = (shell.profile?.socialLinks ?? [])
     </script>
     <slot name="head" />
   </head>
-  <body class="flex min-h-dvh flex-col bg-bg text-fg">
+  <body class="list flex min-h-dvh flex-col bg-bg text-fg">
     <a
       href="#main"
       class="sr-only z-50 rounded-md bg-fg px-3 py-2 text-bg focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
     >
       Skip to content
     </a>
-    <SiteHeader
-      name={siteTitle}
-      avatar={shell.avatar?.url}
-      mascot={shell.avatar?._id === MASCOT_ID}
-      revealBrand={Astro.url.pathname === "/"}
-      wide={wide}
-      progress={progress}
-    />
-    {/* The hero wave is wider than the column. This box clips it, so the page never scrolls sideways. */}
+    <ListHeader name={siteTitle} mascot={shell.avatar?._id === MASCOT_ID} wide={wide} />
+    {/* A grid of pictures can be wider than the column. This box clips it, so the page never scrolls sideways. */}
     <div class="flex-1 overflow-x-clip">
-      <main id="main" class:list={["mx-auto w-full px-5", wide ? "max-w-6xl" : "max-w-2xl"]}>
+      <main id="main" class:list={["mx-auto w-full px-6", wide ? "max-w-6xl" : "max-w-[36rem]"]}>
         <slot />
       </main>
     </div>
-    <SiteFooter
-      name={shell.profile?.name}
-      email={Astro.url.pathname === "/" ? null : shell.profile?.email}
-      scheduleUrl={shell.profile?.scheduleUrl}
-      card={contactCard}
+    <ListFooter
+      name={siteTitle}
       profiles={profiles}
       versions={shell.versions}
       archiveUrl={ARCHIVE_ORIGIN}
       wide={wide}
     />
+    <CommandBar mascot={shell.avatar?._id === MASCOT_ID} />
     <script>
       import { startDevelop } from "../scripts/develop"
 

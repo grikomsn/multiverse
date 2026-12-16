@@ -267,7 +267,8 @@ async function buildIndex(): Promise<SiteIndex> {
       id: `project/${project._id.replace(/^project-/, "")}`,
       kind: "project",
       title: project.name ?? "",
-      url: `${origin}/work#${project._id}`,
+      // A project with a slug has a page. One without keeps its row on Work.
+      url: project.slug ? `${origin}/work/${project.slug}` : `${origin}/work#${project._id}`,
       date: project.startDate ?? undefined,
       summary: project.summary ?? undefined,
       markdown: projectMarkdown(project, work.metrics.get(project._id)),

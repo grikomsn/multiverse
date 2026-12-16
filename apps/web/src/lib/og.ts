@@ -5,7 +5,8 @@ import type { Who } from "@multiverse/ui/family"
 import { OG_SIZE, ogFormat, ogKey, ogType, type OgCard } from "@multiverse/ui/og"
 
 import { STATIC_PAGES } from "./commands"
-import { HOME_QUERY, ROUTES_QUERY, SITE_SHELL_QUERY } from "./queries"
+import { kindTitle } from "./projects"
+import { HOME_QUERY, PROJECT_PAGES_QUERY, ROUTES_QUERY, SITE_SHELL_QUERY } from "./queries"
 import { sanity } from "./sanity"
 import { homeTagline, siteTitle } from "./site"
 
@@ -34,13 +35,18 @@ let cards: Promise<Map<string, OgCard>> | undefined
 /** What each cover shows, in words, by the path of its page. */
 const covers = new Map<string, string>()
 
-/** The card of every page, by its path: "/", "/blog", "/a-post". */
+/** Sanity cuts a cover to the card's size, around the middle of the picture. */
+const coverOf = (url: string) =>
+  `${url}?w=${OG_SIZE.width}&h=${OG_SIZE.height}&fit=crop&fm=jpg&q=90`
+
+/** The card of every page, by its path: "/", "/blog", "/a-post", "/work/a-project". */
 export function getOgCards() {
   return (cards ??= (async () => {
-    const [shell, home, routes] = await Promise.all([
+    const [shell, home, routes, projects] = await Promise.all([
       sanity.fetch(SITE_SHELL_QUERY),
       sanity.fetch(HOME_QUERY),
       sanity.fetch(ROUTES_QUERY),
+      sanity.fetch(PROJECT_PAGES_QUERY),
     ])
     const name = siteTitle(shell.profile)
     const given = shell.profile?.givenName ?? FALLBACK_GIVEN_NAME
@@ -62,12 +68,21 @@ export function getOgCards() {
         // A post shows its date, as the page does. A page has no line over its title.
         label: route._type === "post" ? formatDate(route.publishedAt) || undefined : undefined,
         title: route.title,
-        // Sanity cuts the cover to the card's size, around the middle of the picture.
-        cover: route.image
-          ? `${route.image}?w=${OG_SIZE.width}&h=${OG_SIZE.height}&fit=crop&fm=jpg&q=90`
-          : undefined,
+        cover: route.image ? coverOf(route.image) : undefined,
       })
       if (route.image && route.imageAlt) covers.set(`/${route.slug}`, route.imageAlt)
+    }
+    // The page of a project (`pages/work/[slug].astro`): its kind, its name and its cover.
+    for (const project of projects) {
+      if (!project.slug || !project.name) continue
+      const path = `/work/${project.slug}`
+      map.set(path, {
+        name,
+        label: kindTitle(project.kind),
+        title: project.name,
+        cover: project.cover?.url ? coverOf(project.cover.url) : undefined,
+      })
+      if (project.cover?.url && project.cover.alt) covers.set(path, project.cover.alt)
     }
     return map
   })())

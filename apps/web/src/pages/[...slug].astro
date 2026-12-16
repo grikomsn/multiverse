@@ -56,24 +56,17 @@ const body =
   published={isPost ? entry.publishedAt : undefined}
   modified={isPost ? entry.updatedAt : undefined}
   markdown={entry.visibility === "listed" ? `/${entry.slug}.md` : undefined}
-  progress={isPost}
-  contactCard={isAbout}
 >
-  <article class="pt-10 pb-8 sm:pt-16">
-    <header class="mb-10 flex flex-col gap-3">
+  <article>
+    <header class="l-head mb-9">
       {isPost && (
-        <a href="/blog" class="w-fit py-1 text-sm text-soft hover:text-fg">
-          ← All posts
+        <a href="/blog" class="l-link mb-5 inline-block text-soft">
+          ← Blog
         </a>
       )}
-      <h1
-        class="text-[2rem] leading-tight font-bold tracking-tight text-balance sm:text-5xl"
-        style={isPost ? `view-transition-name: post-${entry.slug}` : undefined}
-      >
-        {entry.title}
-      </h1>
+      <h1 style={isPost ? `view-transition-name: post-${entry.slug}` : undefined}>{entry.title}</h1>
       {date && (
-        <p class="font-mono text-[0.8125rem] text-soft">
+        <p class="l-meta">
           {isPost ? "Published" : "Updated"} <time datetime={date}>{isoDate(date)}</time>
           {isPost && <> · {readingMinutes(entry.body)} min read</>}
         </p>
@@ -85,22 +78,19 @@ const body =
     </div>
   </article>
   {isPost && (newer || older) && (
-    <nav class="grid gap-3 border-t border-line pt-8 sm:grid-cols-2" aria-label="More posts">
+    <nav class="l-section l-pair" aria-label="More posts">
       {older ? (
-        <a href={`/${older.slug}`} class="card card-link flex flex-col gap-1 px-4 py-3.5">
-          <span class="text-sm text-soft">← Older post</span>
-          <span class="font-semibold">{older.title}</span>
+        <a href={`/${older.slug}`}>
+          <span>Older</span>
+          <b class="l-link">{older.title}</b>
         </a>
       ) : (
         <span />
       )}
       {newer && (
-        <a
-          href={`/${newer.slug}`}
-          class="card card-link flex flex-col gap-1 px-4 py-3.5 text-right sm:col-start-2"
-        >
-          <span class="text-sm text-soft">Newer post →</span>
-          <span class="font-semibold">{newer.title}</span>
+        <a href={`/${newer.slug}`}>
+          <span>Newer</span>
+          <b class="l-link">{newer.title}</b>
         </a>
       )}
     </nav>

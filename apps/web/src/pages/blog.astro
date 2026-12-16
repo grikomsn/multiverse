@@ -1,7 +1,6 @@
 ---
 import { isoDate } from "@multiverse/content/format"
 
-import EntryRow from "../components/entry-row.astro"
 import BaseLayout from "../layouts/base.astro"
 import { POSTS_QUERY } from "../lib/queries"
 import { sanity } from "../lib/sanity"
@@ -15,29 +14,28 @@ const years = Map.groupBy(posts, (post) => isoDate(post.publishedAt).slice(0, 4)
   description="Posts about web development, tools and my life."
   markdown="/blog.md"
 >
-  <header class="pt-10 pb-8 sm:pt-16">
-    <h1 class="text-4xl font-bold tracking-tight sm:text-5xl">Blog</h1>
-    <p class="mt-3 text-lg text-soft">Posts about web development, tools and my life.</p>
+  <header class="l-head">
+    <h1>Blog</h1>
+    <p>Posts about web development, tools and my life.</p>
   </header>
-  <div class="flex flex-col gap-8">
-    {[...years].map(([year, items]) => (
-      <section class="border-t border-line pt-6" aria-labelledby={`year-${year}`} data-reveal>
-        <h2 id={`year-${year}`} class="label mb-3">
-          {year}
-        </h2>
-        <ul class="flex flex-col">
-          {items.map((post) => (
-            <EntryRow
-              title={post.title ?? ""}
-              href={`/${post.slug}`}
-              date={isoDate(post.publishedAt)}
-              datetime={post.publishedAt}
-              summary={post.excerpt}
-              transition={`post-${post.slug}`}
-            />
-          ))}
-        </ul>
-      </section>
-    ))}
-  </div>
+  {[...years].map(([year, items]) => (
+    <section class="l-section" aria-labelledby={`year-${year}`}>
+      <h2 id={`year-${year}`} class="l-label">
+        {year}
+      </h2>
+      <ul class="l-rows">
+        {items.map((post) => (
+          <li>
+            <div>
+              <a href={`/${post.slug}`} style={`view-transition-name: post-${post.slug}`}>
+                {post.title}
+              </a>
+              {post.excerpt && <p>{post.excerpt}</p>}
+            </div>
+            <time datetime={post.publishedAt}>{isoDate(post.publishedAt)}</time>
+          </li>
+        ))}
+      </ul>
+    </section>
+  ))}
 </BaseLayout>

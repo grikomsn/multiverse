@@ -1,0 +1,467 @@
+/*
+ * The List look: small type in one narrow column, plain lists, and no cards, icons or rules.
+ * The amber shows only as the line under a link. `layouts/base.astro` loads this file after
+ * `global.css`, so these rules are stronger than the shared components of `@multiverse/ui`.
+ *
+ * Class names start with `l-`. A page builds from four parts: a head (`l-head`), sections
+ * (`l-section`) with a quiet heading (`l-label`), rows (`l-rows`) and prose.
+ */
+
+#main {
+  font-size: 0.9375rem;
+  line-height: 1.6;
+}
+
+/* A link shows by one thin line, which turns amber under the pointer. */
+.l-link,
+.l-head p a,
+.l-rows a,
+.l-label a,
+.l-links a,
+.l-intro a {
+  text-decoration: underline;
+  text-decoration-color: var(--color-line);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.25em;
+  transition: text-decoration-color 150ms var(--ease-out-quart);
+}
+
+:is(.l-link, .l-head p a, .l-rows a, .l-label a, .l-links a, .l-intro a, .lf-links a):is(
+  :hover,
+  :focus-visible
+) {
+  text-decoration-color: var(--color-accent);
+  text-decoration-thickness: 2px;
+}
+
+#main a:focus-visible,
+.l-header a:focus-visible,
+.l-footer :is(a, button):focus-visible {
+  outline: 2px solid var(--color-accent-ink);
+  outline-offset: 3px;
+  border-radius: 0.2rem;
+}
+
+/* The head of a page: its title and one or two lines about it. */
+.l-head {
+  padding-top: clamp(2.5rem, 9vh, 5.5rem);
+}
+
+.l-head h1 {
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: -0.012em;
+  text-wrap: balance;
+}
+
+.l-head p {
+  margin-top: 0.5rem;
+  color: var(--color-soft);
+}
+
+.l-head p a,
+.l-intro a {
+  color: var(--color-fg);
+}
+
+.l-meta {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+}
+
+.l-intro {
+  display: grid;
+  gap: 0.9rem;
+  margin-top: 1.25rem;
+  color: var(--color-soft);
+}
+
+.l-intro p {
+  margin: 0;
+}
+
+/* A marked word in the greeting: ink, with one amber line. */
+.l-head mark {
+  background: none;
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--color-accent);
+  text-decoration-thickness: 0.09em;
+  text-underline-offset: 0.2em;
+}
+
+.l-section {
+  margin-top: 3.25rem;
+  scroll-margin-top: 1.5rem;
+}
+
+/* The heading of a section: the same size as the text, and grey. A link can sit at its end. */
+.l-label {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.9rem;
+  font-weight: 400;
+  color: var(--color-soft);
+}
+
+.l-sublabel {
+  margin: 2rem 0 0.75rem;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--color-soft);
+}
+
+/* Rows: a name on the left, with a few grey words after it, and a date on the right. */
+.l-rows li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1.5rem;
+  padding-block: 0.3rem;
+  scroll-margin-top: 1.5rem;
+}
+
+.l-rows a,
+.l-rows b {
+  font-weight: 500;
+}
+
+.l-rows span,
+.l-rows time,
+.l-rows p {
+  color: var(--color-soft);
+}
+
+.l-rows span {
+  margin-left: 0.5rem;
+}
+
+.l-rows p {
+  margin-top: 0.1rem;
+}
+
+.l-rows time {
+  flex: none;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  white-space: nowrap;
+}
+
+/* An app icon: a square picture with the round corners of an app icon. */
+.app-icon {
+  position: relative;
+  display: block;
+  flex: none;
+  width: var(--icon, 3rem);
+  height: var(--icon, 3rem);
+  overflow: hidden;
+  border-radius: 27%;
+  background: var(--color-sunk);
+}
+
+@supports (corner-shape: squircle) {
+  .app-icon {
+    border-radius: 42%;
+    corner-shape: squircle;
+  }
+}
+
+.app-icon img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* A thin edge, so a light icon shows on a light page and a dark icon on a dark page. */
+.app-icon::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 1px solid color-mix(in oklab, var(--color-fg) 14%, transparent);
+  border-radius: inherit;
+  corner-shape: inherit;
+}
+
+/* Projects on the Work page: the app icon of the project before its row. */
+.l-apps li {
+  justify-content: flex-start;
+  gap: 0.75rem;
+}
+
+.l-apps .app-icon {
+  --icon: 1.25rem;
+
+  align-self: flex-start;
+  margin: 0.125rem 0 0;
+}
+
+.l-apps time {
+  margin-left: auto;
+}
+
+.l-more {
+  display: inline-block;
+  margin-top: 0.7rem;
+  color: var(--color-soft);
+}
+
+.l-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.1rem;
+}
+
+/* An entry that a link opened (`/work#project-graz`) shows for a moment. */
+.l-rows li.entry-target,
+.l-job.entry-target {
+  border-radius: 0.3rem;
+}
+
+/* Experience on the Work page: the organization and its years, then each role. */
+.l-jobs {
+  display: grid;
+  gap: 2.25rem;
+}
+
+.l-job-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1.5rem;
+}
+
+.l-job-head h3 {
+  font-weight: 600;
+}
+
+.l-job-head time {
+  flex: none;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--color-soft);
+}
+
+.l-job {
+  margin-top: 0.75rem;
+  scroll-margin-top: 1.5rem;
+}
+
+.l-job > p span {
+  color: var(--color-soft);
+}
+
+.l-job ul {
+  display: grid;
+  gap: 0.35rem;
+  margin-top: 0.5rem;
+  padding-left: 1.1rem;
+  list-style: disc;
+  color: var(--color-soft);
+}
+
+.l-job li::marker {
+  color: var(--color-line);
+}
+
+.l-job summary {
+  display: inline-block;
+  margin-top: 0.45rem;
+  color: var(--color-soft);
+  cursor: pointer;
+  list-style: none;
+  text-decoration: underline;
+  text-decoration-color: var(--color-line);
+  text-underline-offset: 0.25em;
+}
+
+.l-job summary::-webkit-details-marker {
+  display: none;
+}
+
+.l-job details[open] summary {
+  display: none;
+}
+
+.l-tech {
+  margin-top: 0.6rem;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--color-soft);
+}
+
+/* Long text from Sanity, in the same quiet type. */
+body.list .prose {
+  font-size: 1rem;
+  line-height: 1.7;
+}
+
+body.list .prose :is(h2, h3, h4) {
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+body.list .prose h2 {
+  font-size: 1.125rem;
+}
+
+body.list .prose :is(h3, h4) {
+  font-size: 1rem;
+}
+
+body.list .prose blockquote {
+  border-left-width: 2px;
+}
+
+body.list .prose :is(pre, figure img) {
+  border-radius: 0.5rem;
+}
+
+/* The header: the face and the name, and the main pages. It does not stay at the top. */
+.l-header,
+.l-footer {
+  width: 100%;
+  max-width: 36rem;
+  margin-inline: auto;
+  padding-inline: 1.5rem;
+  font-size: 0.9375rem;
+}
+
+.l-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem 1.25rem;
+  padding-top: 1.5rem;
+}
+
+.l-wide {
+  max-width: 72rem;
+}
+
+.l-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-weight: 600;
+}
+
+.l-brand span {
+  width: 1.5rem;
+  height: 1.5rem;
+  overflow: hidden;
+  border-radius: 50%;
+}
+
+.l-header nav {
+  display: flex;
+  gap: 1.1rem;
+  color: var(--color-soft);
+}
+
+.l-header nav a {
+  padding-block: 0.25rem;
+}
+
+.l-header nav a:is(:hover, [aria-current]) {
+  color: var(--color-fg);
+}
+
+.l-header nav a[aria-current] {
+  text-decoration: underline;
+  text-decoration-color: var(--color-accent);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.4em;
+}
+
+/* The footer: two lists of links with a heading each, then the name and the two controls. */
+.l-footer {
+  display: grid;
+  gap: 1.75rem;
+  margin-top: 5rem;
+  padding-bottom: 4rem;
+  font-size: 0.8125rem;
+  color: var(--color-soft);
+}
+
+.lf-links {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.5rem;
+}
+
+.lf-links p {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: 0;
+}
+
+.lf-links p::before {
+  content: attr(data-group);
+  margin-bottom: 0.35rem;
+}
+
+/* The space is inside the link, so a finger has 24 px to tap. */
+.lf-links a {
+  padding-block: 0.15rem;
+  color: var(--color-fg);
+  text-decoration: underline;
+  text-decoration-color: var(--color-line);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.25em;
+}
+
+.lf-end,
+.lf-tools {
+  display: flex;
+  align-items: center;
+  gap: 1.1rem;
+}
+
+.lf-end {
+  justify-content: space-between;
+}
+
+.l-footer button {
+  min-height: 1.5rem;
+  cursor: pointer;
+}
+
+.l-footer :is(a, button):hover {
+  color: var(--color-fg);
+}
+
+/* Two links side by side: the older and the newer post, or the project before and the next. */
+.l-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.5rem;
+}
+
+.l-pair a {
+  display: grid;
+  align-content: start;
+  gap: 0.15rem;
+}
+
+.l-pair a:nth-child(2) {
+  justify-items: end;
+  text-align: right;
+}
+
+.l-pair span {
+  color: var(--color-soft);
+}
+
+.l-pair b {
+  font-weight: 500;
+}
+
+.l-pair a:hover b {
+  text-decoration-color: var(--color-accent);
+  text-decoration-thickness: 2px;
+}

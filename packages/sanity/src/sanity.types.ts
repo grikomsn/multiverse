@@ -1195,7 +1195,7 @@ export type VERSIONS_QUERY_RESULT = Array<{
 
 // Source: ../web/src/lib/queries.ts
 // Variable: HOME_QUERY
-// Query: {  "site": *[_id == "site"][0] { tagline },  "timeZone": *[_id == "profile"][0].timeZone,  "experience": *[_type == "experience"] | order(orderRank) { _id, role, startDate, endDate, "location": select(workMode == "remote" => "Remote", workMode == "hybrid" => "Hybrid", workMode == "onsite" => "On-site"), technologies, highlights, "organization": organization-> { name, url } },  "posts": *[_type == "post" && visibility == "listed"] | order(publishedAt desc) [0...5] {    _id, title, "slug": slug.current, publishedAt, excerpt  },  "projects": *[_type == "project" && featured == true && status != "discontinued"] | order(orderRank) {    _id, name, "slug": slug.current, role, status, kind, featured, url, tagline, summary, technologies, startDate, "repoUrl": select(count(repositories) > 0 => "https://github.com/" + repositories[0]), "metrics": { "github": repositories, "npm": packages[registry == "npm"].name, "vscode": packages[registry == "vscode"].name }, "icon": icon.asset-> { url, extension, "width": metadata.dimensions.width, "height": metadata.dimensions.height }  },  "talks": *[_type == "talk"] | order(date desc) [0...4] { _id, title, kind, event, date, summary, url }}
+// Query: {  "site": *[_id == "site"][0] { tagline },  "experience": *[_type == "experience"] | order(orderRank) { _id, role, startDate, endDate, "location": select(workMode == "remote" => "Remote", workMode == "hybrid" => "Hybrid", workMode == "onsite" => "On-site"), technologies, highlights, "organization": organization-> { name, url } },  "posts": *[_type == "post" && visibility == "listed"] | order(publishedAt desc) [0...5] {    _id, title, "slug": slug.current, publishedAt, excerpt  }}
 export type HOME_QUERY_RESULT = {
   site:
     | {
@@ -1205,7 +1205,6 @@ export type HOME_QUERY_RESULT = {
         tagline: string | null
       }
     | null
-  timeZone: null | string
   experience: Array<{
     _id: string
     role: string
@@ -1225,41 +1224,6 @@ export type HOME_QUERY_RESULT = {
     slug: string
     publishedAt: string
     excerpt: string | null
-  }>
-  projects: Array<{
-    _id: string
-    name: string
-    slug: string
-    role: string | null
-    status: "active" | "archived" | "beta" | "discontinued" | "maintained" | "waitlist"
-    kind: "app" | "extension" | "library" | "work" | null
-    featured: boolean | null
-    url: string | null
-    tagline: string | null
-    summary: string
-    technologies: Array<string> | null
-    startDate: PartialDate | null
-    repoUrl: string | null
-    metrics: {
-      github: Array<string> | null
-      npm: Array<string> | null
-      vscode: Array<string> | null
-    }
-    icon: {
-      url: string
-      extension: string
-      width: number | null
-      height: number | null
-    } | null
-  }>
-  talks: Array<{
-    _id: string
-    title: string
-    kind: "interview" | "livestream" | "panel" | "podcast" | "talk" | "workshop"
-    event: string
-    date: string
-    summary: string | null
-    url: string | null
   }>
 }
 
@@ -1526,8 +1490,40 @@ export type REDIRECTS_QUERY_RESULT = {
 }
 
 // Source: ../web/src/lib/queries.ts
+// Variable: PROJECT_PAGES_QUERY
+// Query: *[_type == "project" && status != "discontinued" && defined(slug.current)] | order(orderRank) {  _id, name, "slug": slug.current, role, status, kind, featured, url, tagline, summary, technologies, startDate, "repoUrl": select(count(repositories) > 0 => "https://github.com/" + repositories[0]), "metrics": { "github": repositories, "npm": packages[registry == "npm"].name, "vscode": packages[registry == "vscode"].name }, "cover": cover { alt, "url": asset->url }, "organization": organization-> { name, url }}
+export type PROJECT_PAGES_QUERY_RESULT = Array<{
+  _id: string
+  name: string
+  slug: string
+  role: string | null
+  status: "active" | "archived" | "beta" | "discontinued" | "maintained" | "waitlist"
+  kind: "app" | "extension" | "library" | "work" | null
+  featured: boolean | null
+  url: string | null
+  tagline: string | null
+  summary: string
+  technologies: Array<string> | null
+  startDate: PartialDate | null
+  repoUrl: string | null
+  metrics: {
+    github: Array<string> | null
+    npm: Array<string> | null
+    vscode: Array<string> | null
+  }
+  cover: {
+    alt: string | null
+    url: string | null
+  } | null
+  organization: {
+    name: string
+    url: string | null
+  } | null
+}>
+
+// Source: ../web/src/lib/queries.ts
 // Variable: WORK_QUERY
-// Query: {  "experience": *[_type == "experience"] | order(orderRank) { _id, role, startDate, endDate, "location": select(workMode == "remote" => "Remote", workMode == "hybrid" => "Hybrid", workMode == "onsite" => "On-site"), technologies, highlights, "organization": organization-> { name, url } },  "projects": *[_type == "project" && status != "discontinued"] | order(orderRank) {    _id, name, "slug": slug.current, role, status, kind, featured, url, tagline, summary, technologies, startDate, "repoUrl": select(count(repositories) > 0 => "https://github.com/" + repositories[0]), "metrics": { "github": repositories, "npm": packages[registry == "npm"].name, "vscode": packages[registry == "vscode"].name }, "icon": icon.asset-> { url, extension, "width": metadata.dimensions.width, "height": metadata.dimensions.height }, "organization": organization-> { name, url }  },  "involvement": *[_type == "involvement"] | order(orderRank) { _id, role, startDate, endDate, summary, highlights, "url": coalesce(url, organization->url), "organization": organization-> { name, url } },  "talks": *[_type == "talk"] | order(date desc) { _id, title, kind, event, date, summary, url },  "education": *[_type == "education"] | order(orderRank) { _id, degree, field, startDate, endDate, highlights, "organization": organization-> { name, url } }}
+// Query: {  "experience": *[_type == "experience"] | order(orderRank) { _id, role, startDate, endDate, "location": select(workMode == "remote" => "Remote", workMode == "hybrid" => "Hybrid", workMode == "onsite" => "On-site"), technologies, highlights, "organization": organization-> { name, url } },  "projects": *[_type == "project" && status != "discontinued"] | order(orderRank) {    _id, name, "slug": slug.current, role, status, kind, featured, url, tagline, summary, technologies, startDate, "repoUrl": select(count(repositories) > 0 => "https://github.com/" + repositories[0]), "metrics": { "github": repositories, "npm": packages[registry == "npm"].name, "vscode": packages[registry == "vscode"].name }, "organization": organization-> { name, url }  },  "involvement": *[_type == "involvement"] | order(orderRank) { _id, role, startDate, endDate, summary, highlights, "url": coalesce(url, organization->url), "organization": organization-> { name, url } },  "talks": *[_type == "talk"] | order(date desc) { _id, title, kind, event, date, summary, url },  "education": *[_type == "education"] | order(orderRank) { _id, degree, field, startDate, endDate, highlights, "organization": organization-> { name, url } }}
 export type WORK_QUERY_RESULT = {
   experience: Array<{
     _id: string
@@ -1561,12 +1557,6 @@ export type WORK_QUERY_RESULT = {
       npm: Array<string> | null
       vscode: Array<string> | null
     }
-    icon: {
-      url: string
-      extension: string
-      width: number | null
-      height: number | null
-    } | null
     organization: {
       name: string
       url: string | null
@@ -2105,12 +2095,13 @@ declare global {
     '{\n  "profile": *[_id == "profile"][0] { name, givenName, familyName, headline, location, summary, email, scheduleUrl, socialLinks[] { _key, platform, label, url, featured } },\n  "avatar": *[_id == "profile"][0].icon-> { alt, "url": image.asset->url, "width": image.asset->metadata.dimensions.width, "height": image.asset->metadata.dimensions.height, "lqip": image.asset->metadata.lqip },\n  "portrait": *[_id == "profile"][0].avatar-> { alt, "url": image.asset->url, "width": image.asset->metadata.dimensions.width, "height": image.asset->metadata.dimensions.height, "lqip": image.asset->metadata.lqip },\n  "portraits": *[_type == "portrait"] | order(orderRank) {\n    _id, title, kind, caption, credit, creditUrl, "image": @ { alt, "url": image.asset->url, "width": image.asset->metadata.dimensions.width, "height": image.asset->metadata.dimensions.height, "lqip": image.asset->metadata.lqip }\n  },\n  "experience": *[_type == "experience"] | order(orderRank) { _id, role, startDate, endDate, "location": select(workMode == "remote" => "Remote", workMode == "hybrid" => "Hybrid", workMode == "onsite" => "On-site"), technologies, highlights, "organization": organization-> { name, url } },\n  "posts": *[_type == "post" && visibility == "listed"] | order(publishedAt desc) {\n    _id, title, "slug": slug.current, publishedAt, excerpt, originalUrl, tags,\n    "cover": cover { alt, "url": asset->url, "width": asset->metadata.dimensions.width, "height": asset->metadata.dimensions.height, "lqip": asset->metadata.lqip },\n    body[] { ..., _type == "figure" => { ..., "image": { alt, "url": asset->url, "width": asset->metadata.dimensions.width, "height": asset->metadata.dimensions.height, "lqip": asset->metadata.lqip } }, _type == "profileLinks" => { "email": *[_id == "profile"][0].email, "links": *[_id == "profile"][0].socialLinks[defined(url)] { platform, label, url, featured } }, markDefs[] { ..., _type == "link" && string::startsWith(href, "/") => { "href": "https://nibras.co" + href }, _type == "link" && defined(internal) => { "href": "https://nibras.co/" + internal->slug.current } } }\n  },\n  "projects": *[_type == "project" && status != "discontinued"] | order(orderRank) {\n    _id, name, "slug": slug.current, role, status, kind, featured, url, tagline, summary, technologies, startDate, "repoUrl": select(count(repositories) > 0 => "https://github.com/" + repositories[0]), "metrics": { "github": repositories, "npm": packages[registry == "npm"].name, "vscode": packages[registry == "vscode"].name }, "cover": cover { alt, "url": asset->url, "width": asset->metadata.dimensions.width, "height": asset->metadata.dimensions.height, "lqip": asset->metadata.lqip }\n  },\n  "talks": *[_type == "talk"] | order(date desc) { _id, title, kind, event, date, summary, url, "cover": cover { alt, "url": asset->url, "width": asset->metadata.dimensions.width, "height": asset->metadata.dimensions.height, "lqip": asset->metadata.lqip } },\n  "skills": *[_type == "skillGroup"] | order(orderRank) { _id, name, skills },\n  "pages": *[_type == "page" && visibility == "listed"] {\n    _id, title, "slug": slug.current, updatedAt, body[] { ..., _type == "figure" => { ..., "image": { alt, "url": asset->url, "width": asset->metadata.dimensions.width, "height": asset->metadata.dimensions.height, "lqip": asset->metadata.lqip } }, _type == "profileLinks" => { "email": *[_id == "profile"][0].email, "links": *[_id == "profile"][0].socialLinks[defined(url)] { platform, label, url, featured } }, markDefs[] { ..., _type == "link" && string::startsWith(href, "/") => { "href": "https://nibras.co" + href }, _type == "link" && defined(internal) => { "href": "https://nibras.co/" + internal->slug.current } } }\n  }\n}': LIVE_SITE_QUERY_RESULT
     '{\n  "site": *[_id == "site"][0] { description },\n  "profile": *[_id == "profile"][0] { name, givenName, familyName, headline, location, summary, email, scheduleUrl, socialLinks[] { _key, platform, label, url, featured } },\n  "avatar": *[_id == "profile"][0].icon-> { _id, alt, "url": image.asset->url },\n  "versions": count(*[_type == "edition"])\n}': SITE_SHELL_QUERY_RESULT
     '*[_type == "edition"] | order(startDate desc) {\n  title, "key": key.current, startDate\n}': VERSIONS_QUERY_RESULT
-    '{\n  "site": *[_id == "site"][0] { tagline },\n  "timeZone": *[_id == "profile"][0].timeZone,\n  "experience": *[_type == "experience"] | order(orderRank) { _id, role, startDate, endDate, "location": select(workMode == "remote" => "Remote", workMode == "hybrid" => "Hybrid", workMode == "onsite" => "On-site"), technologies, highlights, "organization": organization-> { name, url } },\n  "posts": *[_type == "post" && visibility == "listed"] | order(publishedAt desc) [0...5] {\n    _id, title, "slug": slug.current, publishedAt, excerpt\n  },\n  "projects": *[_type == "project" && featured == true && status != "discontinued"] | order(orderRank) {\n    _id, name, "slug": slug.current, role, status, kind, featured, url, tagline, summary, technologies, startDate, "repoUrl": select(count(repositories) > 0 => "https://github.com/" + repositories[0]), "metrics": { "github": repositories, "npm": packages[registry == "npm"].name, "vscode": packages[registry == "vscode"].name }, "icon": icon.asset-> { url, extension, "width": metadata.dimensions.width, "height": metadata.dimensions.height }\n  },\n  "talks": *[_type == "talk"] | order(date desc) [0...4] { _id, title, kind, event, date, summary, url }\n}': HOME_QUERY_RESULT
+    '{\n  "site": *[_id == "site"][0] { tagline },\n  "experience": *[_type == "experience"] | order(orderRank) { _id, role, startDate, endDate, "location": select(workMode == "remote" => "Remote", workMode == "hybrid" => "Hybrid", workMode == "onsite" => "On-site"), technologies, highlights, "organization": organization-> { name, url } },\n  "posts": *[_type == "post" && visibility == "listed"] | order(publishedAt desc) [0...5] {\n    _id, title, "slug": slug.current, publishedAt, excerpt\n  }\n}': HOME_QUERY_RESULT
     '*[_type == "post" && visibility == "listed"] | order(publishedAt desc) {\n  _id, title, "slug": slug.current, publishedAt, excerpt\n}': POSTS_QUERY_RESULT
     '*[_type in ["post", "page"] && defined(slug.current)] {\n  _id,\n  _type,\n  title,\n  "slug": slug.current,\n  publishedAt,\n  updatedAt,\n  excerpt,\n  visibility,\n  lang,\n  originalUrl,\n  "image": cover.asset->url,\n  "imageAlt": cover.alt,\n  body[] { ..., _type == "figure" => { ..., "image": { alt, "url": asset->url, "width": asset->metadata.dimensions.width, "height": asset->metadata.dimensions.height, "lqip": asset->metadata.lqip } }, _type == "profileLinks" => { "email": *[_id == "profile"][0].email, "links": *[_id == "profile"][0].socialLinks[defined(url)] { platform, label, url, featured } }, markDefs[] { ..., _type == "link" && defined(internal) => { "href": "/" + internal->slug.current } } }\n}': ROUTES_QUERY_RESULT
     '*[_type == "post" && visibility == "listed"] | order(publishedAt desc) {\n  title, "slug": slug.current, publishedAt, _updatedAt, excerpt, "image": cover.asset->url\n}': FEED_QUERY_RESULT
     '{\n  "aliases": *[_type in ["post", "page"] && defined(slug.current) && count(aliases) > 0] {\n    "slug": slug.current, aliases\n  },\n  "scheduleUrl": *[_id == "profile"][0].scheduleUrl\n}': REDIRECTS_QUERY_RESULT
-    '{\n  "experience": *[_type == "experience"] | order(orderRank) { _id, role, startDate, endDate, "location": select(workMode == "remote" => "Remote", workMode == "hybrid" => "Hybrid", workMode == "onsite" => "On-site"), technologies, highlights, "organization": organization-> { name, url } },\n  "projects": *[_type == "project" && status != "discontinued"] | order(orderRank) {\n    _id, name, "slug": slug.current, role, status, kind, featured, url, tagline, summary, technologies, startDate, "repoUrl": select(count(repositories) > 0 => "https://github.com/" + repositories[0]), "metrics": { "github": repositories, "npm": packages[registry == "npm"].name, "vscode": packages[registry == "vscode"].name }, "icon": icon.asset-> { url, extension, "width": metadata.dimensions.width, "height": metadata.dimensions.height }, "organization": organization-> { name, url }\n  },\n  "involvement": *[_type == "involvement"] | order(orderRank) { _id, role, startDate, endDate, summary, highlights, "url": coalesce(url, organization->url), "organization": organization-> { name, url } },\n  "talks": *[_type == "talk"] | order(date desc) { _id, title, kind, event, date, summary, url },\n  "education": *[_type == "education"] | order(orderRank) { _id, degree, field, startDate, endDate, highlights, "organization": organization-> { name, url } }\n}': WORK_QUERY_RESULT
+    '*[_type == "project" && status != "discontinued" && defined(slug.current)] | order(orderRank) {\n  _id, name, "slug": slug.current, role, status, kind, featured, url, tagline, summary, technologies, startDate, "repoUrl": select(count(repositories) > 0 => "https://github.com/" + repositories[0]), "metrics": { "github": repositories, "npm": packages[registry == "npm"].name, "vscode": packages[registry == "vscode"].name }, "cover": cover { alt, "url": asset->url }, "organization": organization-> { name, url }\n}': PROJECT_PAGES_QUERY_RESULT
+    '{\n  "experience": *[_type == "experience"] | order(orderRank) { _id, role, startDate, endDate, "location": select(workMode == "remote" => "Remote", workMode == "hybrid" => "Hybrid", workMode == "onsite" => "On-site"), technologies, highlights, "organization": organization-> { name, url } },\n  "projects": *[_type == "project" && status != "discontinued"] | order(orderRank) {\n    _id, name, "slug": slug.current, role, status, kind, featured, url, tagline, summary, technologies, startDate, "repoUrl": select(count(repositories) > 0 => "https://github.com/" + repositories[0]), "metrics": { "github": repositories, "npm": packages[registry == "npm"].name, "vscode": packages[registry == "vscode"].name }, "organization": organization-> { name, url }\n  },\n  "involvement": *[_type == "involvement"] | order(orderRank) { _id, role, startDate, endDate, summary, highlights, "url": coalesce(url, organization->url), "organization": organization-> { name, url } },\n  "talks": *[_type == "talk"] | order(date desc) { _id, title, kind, event, date, summary, url },\n  "education": *[_type == "education"] | order(orderRank) { _id, degree, field, startDate, endDate, highlights, "organization": organization-> { name, url } }\n}': WORK_QUERY_RESULT
     '{\n  "profile": *[_id == "profile"][0]{ name, "shortName": coalesce(givenName + " " + familyName, name), headline },\n  "portraits": *[_type == "portrait" && defined(image.asset)] | order(orderRank asc){\n    _id,\n    title,\n    alt,\n    caption,\n    kind,\n    credit,\n    creditUrl,\n    "image": image{\n      crop,\n      hotspot,\n      asset->{\n        _id,\n        url,\n        extension,\n        "width": metadata.dimensions.width,\n        "height": metadata.dimensions.height,\n        "lqip": metadata.lqip,\n        "opaque": metadata.isOpaque\n      }\n    }\n  }\n}': MEDIA_PAGE_QUERY_RESULT
     '{\n  "updatedAt": *[\n    _id == "profile" ||\n    (_type in ["experience", "education", "skillGroup", "project", "involvement", "talk"] && onResume != false)\n  ] | order(_updatedAt desc)[0]._updatedAt,\n  "profile": *[_id == "profile"][0]{\n    name, givenName, familyName, headline, location, summary, email, scheduleUrl, socialLinks[] { _key, platform, label, url, featured },\n    handle,\n    countryCode,\n    languages,\n    "avatar": avatar->{ alt, "url": image.asset->url }\n  },\n  "experience": *[_type == "experience" && onResume != false] | order(orderRank) {\n    _id, role, startDate, endDate, "location": select(workMode == "remote" => "Remote", workMode == "hybrid" => "Hybrid", workMode == "onsite" => "On-site"), technologies, highlights, "organization": organization-> { name, url }, links\n  },\n  "education": *[_type == "education" && onResume != false] | order(orderRank) { _id, degree, field, startDate, endDate, highlights, "organization": organization-> { name, url } },\n  "skills": *[_type == "skillGroup" && onResume != false] | order(orderRank) {\n    _id,\n    name,\n    skills\n  },\n  "projects": *[_type == "project" && onResume != false] | order(orderRank) {\n    _id,\n    name,\n    role,\n    status,\n    url,\n    "repoUrl": select(count(repositories) > 0 => "https://github.com/" + repositories[0]),\n    technologies,\n    summary,\n    highlights,\n    "vscode": packages[registry == "vscode"].name\n  },\n  "involvements": *[_type == "involvement" && onResume != false] | order(orderRank) {\n    _id, role, startDate, endDate, summary, highlights, "url": coalesce(url, organization->url), "organization": organization-> { name, url }\n  },\n  "talks": *[_type == "talk" && onResume != false] | order(date desc) { _id, title, kind, event, date, summary, url }\n}': RESUME_QUERY_RESULT
     '*[_type == "coverLetter" && defined(slug.current)] | order(_createdAt asc) {\n  _id,\n  _updatedAt,\n  title,\n  "slug": slug.current,\n  "company": organization->name,\n  jobPostUrl,\n  body[] { ..., _type == "figure" => { ..., "image": { alt, "url": asset->url, "width": asset->metadata.dimensions.width, "height": asset->metadata.dimensions.height, "lqip": asset->metadata.lqip } }, _type == "profileLinks" => { "email": *[_id == "profile"][0].email, "links": *[_id == "profile"][0].socialLinks[defined(url)] { platform, label, url, featured } }, markDefs[] { ..., _type == "link" && defined(internal) => { "href": "/" + internal->slug.current } } }\n}': COVER_LETTERS_QUERY_RESULT

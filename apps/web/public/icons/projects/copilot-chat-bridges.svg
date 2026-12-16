@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+<defs>
+<linearGradient id="base" x1="0" y1="0.5" x2="1" y2="0.5"><stop offset="0" stop-color="#5b6cff"/><stop offset="0.55" stop-color="#7a5cf5"/><stop offset="1" stop-color="#b05cf0"/></linearGradient>
+<radialGradient id="warm" cx="0.72" cy="0.2" r="0.5"><stop offset="0" stop-color="#ff6ac1"/><stop offset="0.5" stop-color="#ff6ac1" stop-opacity="0.7"/><stop offset="1" stop-color="#ff6ac1" stop-opacity="0"/></radialGradient>
+<radialGradient id="light" cx="0.97" cy="0.03" r="0.42"><stop offset="0" stop-color="#ffc2ea"/><stop offset="0.5" stop-color="#ffc2ea" stop-opacity="0.6"/><stop offset="1" stop-color="#ffc2ea" stop-opacity="0"/></radialGradient>
+<radialGradient id="cool" cx="0.02" cy="0.92" r="0.42"><stop offset="0" stop-color="#2fd6ff"/><stop offset="0.5" stop-color="#2fd6ff" stop-opacity="0.65"/><stop offset="1" stop-color="#2fd6ff" stop-opacity="0"/></radialGradient>
+<linearGradient id="glyph" gradientUnits="userSpaceOnUse" x1="21" y1="2" x2="3" y2="22"><stop offset="0" stop-color="#fffdfa"/><stop offset="1" stop-color="#dfe4ff"/></linearGradient>
+<filter id="soft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="1.3"/></filter>
+<g id="picture" fill="none" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M16 10a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 14.286V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" /><path d="M20 9a2 2 0 0 1 2 2v10.286a.71.71 0 0 1-1.212.502l-2.202-2.202A2 2 0 0 0 17.172 19H10a2 2 0 0 1-2-2v-1" /></g>
+</defs>
+<rect width="128" height="128" fill="url(#base)"/>
+<rect width="128" height="128" fill="url(#warm)"/>
+<rect width="128" height="128" fill="url(#light)"/>
+<rect width="128" height="128" fill="url(#cool)"/>
+<g transform="translate(29 29) scale(2.9167)">
+<use href="#picture" stroke="#2b1f8f" opacity="0.4" filter="url(#soft)" transform="translate(-0.5 1.1)"/>
+<use href="#picture" stroke="url(#glyph)"/>
+</g>
+</svg>

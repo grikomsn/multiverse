@@ -12,8 +12,8 @@ import {
 } from "@multiverse/content/fragments"
 import { defineQuery } from "groq"
 
-/** A project's icon: the project rows draw it as a mask (`app-row.astro`). */
-const PROJECT_ICON = `"icon": icon.asset-> { url, extension, "width": metadata.dimensions.width, "height": metadata.dimensions.height }`
+/** A project's cover: the picture on its page (`pages/work/[slug].astro`) and its social card. */
+const PROJECT_COVER = `"cover": cover { alt, "url": asset->url }`
 
 export const SITE_SHELL_QUERY = defineQuery(`{
   "site": *[_id == "site"][0] { description },
@@ -29,15 +29,10 @@ export const VERSIONS_QUERY = defineQuery(`*[_type == "edition"] | order(startDa
 
 export const HOME_QUERY = defineQuery(`{
   "site": *[_id == "site"][0] { tagline },
-  "timeZone": *[_id == "profile"][0].timeZone,
   "experience": *[_type == "experience"] | order(orderRank) { ${EXPERIENCE} },
   "posts": *[_type == "post" && visibility == "listed"] | order(publishedAt desc) [0...5] {
     _id, title, "slug": slug.current, publishedAt, excerpt
-  },
-  "projects": *[_type == "project" && featured == true && status != "discontinued"] | order(orderRank) {
-    ${PROJECT}, ${PROJECT_ICON}
-  },
-  "talks": *[_type == "talk"] | order(date desc) [0...4] { ${TALK} }
+  }
 }`)
 
 export const POSTS_QUERY =
@@ -78,10 +73,19 @@ export const REDIRECTS_QUERY = defineQuery(`{
   "scheduleUrl": *[_id == "profile"][0].scheduleUrl
 }`)
 
+/**
+ * Every project that has a page (`pages/work/[slug].astro`), in Studio's order. The home page
+ * shows the same projects as a row of icons.
+ */
+export const PROJECT_PAGES_QUERY =
+  defineQuery(`*[_type == "project" && status != "discontinued" && defined(slug.current)] | order(orderRank) {
+  ${PROJECT}, ${PROJECT_COVER}, ${ORGANIZATION}
+}`)
+
 export const WORK_QUERY = defineQuery(`{
   "experience": *[_type == "experience"] | order(orderRank) { ${EXPERIENCE} },
   "projects": *[_type == "project" && status != "discontinued"] | order(orderRank) {
-    ${PROJECT}, ${PROJECT_ICON}, ${ORGANIZATION}
+    ${PROJECT}, ${ORGANIZATION}
   },
   "involvement": *[_type == "involvement"] | order(orderRank) { ${INVOLVEMENT} },
   "talks": *[_type == "talk"] | order(date desc) { ${TALK} },

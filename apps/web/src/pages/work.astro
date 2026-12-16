@@ -1,16 +1,10 @@
 ---
 import { formatRange, groupByOrganization, isoDate } from "@multiverse/content/format"
-import SectionHeading from "@multiverse/ui/section-heading.astro"
 
-import AppRow from "../components/app-row.astro"
-import CountUp from "../components/count-up.astro"
-import EntryRow from "../components/entry-row.astro"
-import ProjectStats from "../components/project-stats.astro"
-import Sparkline from "../components/sparkline.astro"
 import BaseLayout from "../layouts/base.astro"
 import { roleAnchor } from "../lib/anchors"
-import { formatCount, getMetrics, totals } from "../lib/metrics"
-import { GROUPS } from "../lib/projects"
+import { briefNumbers, formatCount, getMetrics, totals } from "../lib/metrics"
+import { appIconOf, GROUPS } from "../lib/projects"
 import { WORK_QUERY } from "../lib/queries"
 import { sanity } from "../lib/sanity"
 
@@ -25,148 +19,97 @@ const groups = GROUPS.map((group) => ({
 })).filter((group) => group.items.length > 0)
 // Bullets shown per role before the rest fold into "Show more".
 const SHOWN = 2
-const TILES = [
-  { value: sum.stars, label: "GitHub stars" },
-  { value: sum.downloads, label: "npm downloads a month", trend: sum.trend },
-  { value: sum.installs, label: "VS Code installs" },
-].filter((tile) => tile.value > 0)
+// "430 GitHub stars, 105.8k npm downloads a month and 5.7k VS Code installs".
+const numbers = [
+  sum.stars > 0 && `${formatCount(sum.stars)} GitHub stars`,
+  sum.downloads > 0 && `${formatCount(sum.downloads)} npm downloads a month`,
+  sum.installs > 0 && `${formatCount(sum.installs)} VS Code installs`,
+].filter((item): item is string => Boolean(item))
+const SECTIONS = [
+  ["#experience", "Experience"],
+  ["#projects", "Projects"],
+  ["#community", "Community"],
+  ["#talks", "Talks"],
+]
 ---
 
 <BaseLayout
   title="Work"
   description="My experience, projects, community work and talks."
   markdown="/work.md"
-  contactCard
 >
-  <header class="pt-10 pb-8 sm:pt-16">
-    <h1 class="text-4xl font-bold tracking-tight sm:text-5xl">Work</h1>
-    <p class="mt-3 text-lg text-soft">
-      For a short version to print, go to the{" "}
-      <a class="quiet-link text-fg" href="/resume">
-        resume
-      </a>
-      .
+  <header class="l-head">
+    <h1>Work</h1>
+    <p>
+      For a short version to print, go to the <a href="/resume">resume</a>.
+      {numbers.length > 0 && (
+        <>
+          {" "}
+          My projects have{" "}
+          {numbers.map((item, index) => (
+            <>
+              {index > 0 && (index === numbers.length - 1 ? " and " : ", ")}
+              {item}
+            </>
+          ))}
+          .
+        </>
+      )}
     </p>
-    {TILES.length > 0 && (
-      <dl class="mt-6 grid grid-cols-3 gap-3" aria-label="Project usage">
-        {TILES.map((tile) => (
-          <div class="flex flex-col gap-1 rounded-xl bg-sunk px-3 py-3 sm:px-4">
-            <dt class="text-xs leading-snug text-soft sm:text-sm">{tile.label}</dt>
-            <dd class="order-first flex flex-wrap items-end justify-between gap-x-2 gap-y-1">
-              <CountUp
-                class="text-2xl font-bold tracking-tight sm:text-3xl"
-                text={formatCount(tile.value)}
-              />
-              {tile.trend && (
-                <Sparkline values={tile.trend} width={56} height={24} class="mb-1 max-sm:hidden" />
-              )}
-            </dd>
-          </div>
-        ))}
-      </dl>
-    )}
-    <nav aria-label="On this page" class="mt-6">
-      <ul class="flex flex-wrap gap-2 text-sm">
-        {[
-          ["#experience", "Experience"],
-          ["#projects", "Projects"],
-          ["#community", "Community"],
-          ["#talks", "Talks"],
-        ].map(([href, label]) => (
-          <li>
-            <a class="button min-h-8 px-3 py-1 text-sm" href={href}>
-              {label}
-            </a>
-          </li>
-        ))}
-      </ul>
-    </nav>
+    <p class="l-links">
+      {SECTIONS.map(([href, label]) => (
+        <a href={href}>{label}</a>
+      ))}
+    </p>
   </header>
 
-  <section id="experience" class="scroll-mt-6 border-t border-line py-10" data-reveal>
-    <SectionHeading title="Experience" icon="briefcase" />
-    <ol class="flex flex-col gap-10">
+  <section id="experience" class="l-section" aria-labelledby="experience-label">
+    <h2 class="l-label" id="experience-label">
+      Experience
+    </h2>
+    <ol class="l-jobs">
       {stops.map((stop) => (
-        <li class="flex flex-col gap-5">
-          <div class="flex flex-col sm:flex-row sm:items-baseline sm:justify-between sm:gap-6">
-            <h3 class="text-xl font-bold tracking-tight">
+        <li>
+          <div class="l-job-head">
+            <h3>
               {stop.organization?.url ? (
-                <a class="title-link group/org" href={stop.organization.url}>
+                <a class="l-link" href={stop.organization.url}>
                   {stop.organization.name}
-                  {/* Takes no width, so the heading does not move when it shows. */}
-                  <span
-                    class="inline-block w-0 pl-1 align-[0.35em] text-[0.7em] font-normal text-accent-ink opacity-0 transition-opacity group-hover/org:opacity-100 group-focus-visible/org:opacity-100"
-                    aria-hidden="true"
-                  >
-                    ↗
-                  </span>
                 </a>
               ) : (
                 stop.organization?.name
               )}
             </h3>
-            <p class="font-mono text-[0.8125rem] text-soft">
-              {formatRange(stop.startDate, stop.endDate)}
-            </p>
+            <time>{formatRange(stop.startDate, stop.endDate)}</time>
           </div>
           {stop.roles.map((job) => (
-            <section
-              id={roleAnchor(stop.organization?.name, job.role)}
-              class="entry-target flex flex-col gap-3 border-l-2 border-line pl-4"
-            >
-              <div>
-                <h4 class="font-semibold">{job.role}</h4>
-                <p class="text-sm text-soft">
+            <section id={roleAnchor(stop.organization?.name, job.role)} class="l-job entry-target">
+              <p>
+                {job.role}
+                <span>
                   {[job.location, stop.roles.length > 1 && formatRange(job.startDate, job.endDate)]
                     .filter(Boolean)
-                    .join(" · ")}
-                </p>
-              </div>
+                    .map((item) => ` · ${item}`)}
+                </span>
+              </p>
               {job.highlights && job.highlights.length > 0 && (
-                <ul class="flex list-disc flex-col gap-1.5 pl-5 text-[0.9375rem] text-soft marker:text-line">
+                <ul>
                   {job.highlights.slice(0, SHOWN).map((item) => (
                     <li>{item}</li>
                   ))}
                 </ul>
               )}
               {(job.highlights?.length ?? 0) > SHOWN && (
-                <details class="group -mt-1">
-                  <summary class="inline-flex min-h-6 cursor-pointer list-none items-center gap-1 text-sm font-semibold text-soft hover:text-fg [&::-webkit-details-marker]:hidden">
-                    <span class="group-open:hidden">
-                      Show {(job.highlights?.length ?? 0) - SHOWN} more
-                    </span>
-                    <span class="hidden group-open:inline">Show less</span>
-                    <svg
-                      class="size-3.5 transition-transform group-open:rotate-180"
-                      viewBox="0 0 16 16"
-                      fill="none"
-                      aria-hidden="true"
-                    >
-                      <path
-                        d="M4 6l4 4 4-4"
-                        stroke="currentColor"
-                        stroke-width="1.75"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                      />
-                    </svg>
-                  </summary>
-                  <ul class="mt-2 flex list-disc flex-col gap-1.5 pl-5 text-[0.9375rem] text-soft marker:text-line">
+                <details>
+                  <summary>Show {(job.highlights?.length ?? 0) - SHOWN} more</summary>
+                  <ul>
                     {job.highlights?.slice(SHOWN).map((item) => (
                       <li>{item}</li>
                     ))}
                   </ul>
                 </details>
               )}
-              {job.technologies && (
-                <ul class="flex flex-wrap gap-1.5" aria-label="Technologies">
-                  {job.technologies.map((tech) => (
-                    <li class="rounded-md bg-sunk px-2 py-0.5 font-mono text-xs text-soft">
-                      {tech}
-                    </li>
-                  ))}
-                </ul>
-              )}
+              {job.technologies && <p class="l-tech">{job.technologies.join(" · ")}</p>}
             </section>
           ))}
         </li>
@@ -174,76 +117,103 @@ const TILES = [
     </ol>
   </section>
 
-  <section id="projects" class="scroll-mt-6 border-t border-line py-10" data-reveal>
-    <SectionHeading title="Projects" icon="package" />
-    {groups.map((group, index) => (
-      <section class:list={[index > 0 && "mt-10"]}>
-        <h3 class="label mb-2">{group.title}</h3>
-        <ul class="flex flex-col">
-          {group.items.map((project) => (
-            <AppRow
-              project={project}
-              id={project._id}
-              detail={project.organization?.name && `at ${project.organization.name}`}
-            >
-              <Fragment slot="end">
-                <ProjectStats metrics={metrics.get(project._id)} size="row" />
-                {project.startDate && (
-                  <span class="font-mono text-xs text-soft">{project.startDate.slice(0, 4)}</span>
-                )}
-              </Fragment>
-            </AppRow>
-          ))}
+  <section id="projects" class="l-section" aria-labelledby="projects-label">
+    <h2 class="l-label" id="projects-label">
+      Projects
+    </h2>
+    {groups.map((group) => (
+      <section>
+        <h3 class="l-sublabel">{group.title}</h3>
+        <ul class="l-rows l-apps">
+          {group.items.map((project) => {
+            const use = briefNumbers(metrics.get(project._id))
+            const icon = appIconOf(project.slug)
+            return (
+              <li id={project._id} class="entry-target">
+                <span class="app-icon" aria-hidden="true">
+                  {icon && <img src={icon} alt="" width="20" height="20" loading="lazy" />}
+                </span>
+                <div>
+                  <a
+                    href={
+                      project.slug
+                        ? `/work/${project.slug}`
+                        : (project.url ?? project.repoUrl ?? "/work")
+                    }
+                  >
+                    {project.name}
+                  </a>
+                  <span>{project.tagline ?? project.summary}</span>
+                </div>
+                {use && <time>{use}</time>}
+              </li>
+            )
+          })}
         </ul>
       </section>
     ))}
   </section>
 
-  <section id="community" class="scroll-mt-6 border-t border-line py-10" data-reveal>
-    <SectionHeading title="Community" icon="users" />
-    <ul class="flex flex-col">
+  <section id="community" class="l-section" aria-labelledby="community-label">
+    <h2 class="l-label" id="community-label">
+      Community
+    </h2>
+    <ul class="l-rows">
       {involvement.map((item) => (
-        <EntryRow
-          title={item.organization?.name ?? ""}
-          href={item.url}
-          detail={item.role}
-          date={
-            item.endDate ? formatRange(item.startDate, item.endDate) : item.startDate?.slice(0, 4)
-          }
-          summary={item.summary}
-        />
+        <li>
+          <div>
+            {item.url ? (
+              <a href={item.url}>{item.organization?.name}</a>
+            ) : (
+              <b>{item.organization?.name}</b>
+            )}
+            {item.role && <span>{item.role}</span>}
+            {item.summary && <p>{item.summary}</p>}
+          </div>
+          <time>
+            {item.endDate ? formatRange(item.startDate, item.endDate) : item.startDate?.slice(0, 4)}
+          </time>
+        </li>
       ))}
     </ul>
   </section>
 
-  <section id="talks" class="scroll-mt-6 border-t border-line py-10" data-reveal>
-    <SectionHeading title="Talks" icon="mic" />
-    <ul class="flex flex-col">
+  <section id="talks" class="l-section" aria-labelledby="talks-label">
+    <h2 class="l-label" id="talks-label">
+      Talks
+    </h2>
+    <ul class="l-rows">
       {talks.map((talk) => (
-        <EntryRow
-          id={talk._id}
-          title={talk.title ?? ""}
-          href={talk.url}
-          detail={talk.event}
-          date={isoDate(talk.date)}
-          datetime={talk.date}
-          summary={talk.summary}
-        />
+        <li id={talk._id} class="entry-target">
+          <div>
+            {talk.url ? <a href={talk.url}>{talk.title}</a> : <b>{talk.title}</b>}
+            {talk.event && <span>{talk.event}</span>}
+            {talk.summary && <p>{talk.summary}</p>}
+          </div>
+          <time datetime={talk.date}>{isoDate(talk.date)}</time>
+        </li>
       ))}
     </ul>
   </section>
 
   {education.length > 0 && (
-    <section id="education" class="scroll-mt-6 border-t border-line py-10" data-reveal>
-      <SectionHeading title="Education" icon="graduation-cap" />
-      <ul class="flex flex-col">
+    <section id="education" class="l-section" aria-labelledby="education-label">
+      <h2 class="l-label" id="education-label">
+        Education
+      </h2>
+      <ul class="l-rows">
         {education.map((item) => (
-          <EntryRow
-            title={item.organization?.name ?? ""}
-            href={item.organization?.url}
-            date={formatRange(item.startDate, item.endDate)}
-            summary={[item.degree, item.field].filter(Boolean).join(", ")}
-          />
+          <li>
+            <div>
+              {item.organization?.url ? (
+                <a href={item.organization.url}>{item.organization.name}</a>
+              ) : (
+                <b>{item.organization?.name}</b>
+              )}
+              <p>{[item.degree, item.field].filter(Boolean).join(", ")}</p>
+            </div>
+            <time>{formatRange(item.startDate, item.endDate)}</time>
+          </li>
         ))}
       </ul>
     </section>

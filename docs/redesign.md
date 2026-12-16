@@ -221,6 +221,8 @@ A canvas must read pixels, and a browser cannot read them from `cdn.sanity.io` (
 
 ### Project icons
 
+Changed on 2026-12-16: nibras.co shows app icons from files, not `project.icon`. See [The List look](#the-list-look). The text below is the history.
+
 `project.icon` is the project's own mark, or the mark of what it is built for. A one-off script set the first ones on 2026-11-22: brand marks from Simple Icons, Lucide icons for projects with no brand, and the project's own image where it has one. Replace any of them in Studio. A flat shape on a transparent ground works best; a picture with two tones is split by lightness, and the smaller part becomes the mark.
 
 Since 2026-11-28 the six featured projects have icons made for the site: pictures of square dots on a grid of 12, in the style of `dot-icon.astro`. Since 2026-11-30 every project on Work has one. They are SVG files in Sanity, and no icon is in the code. The project lists draw an icon as a mask, so an icon must be a flat shape on a transparent ground: a picture with a filled ground shows as a block.
@@ -303,6 +305,8 @@ Decided on 2026-11-26, from five boards of sketches. Gri has two more faces next
 
 ### Home page order
 
+Changed on 2026-12-16: Projects, then Blog. See [The List look](#the-list-look). The text below is the history.
+
 Decided on 2026-11-22: Experience, Projects, Talks, then Latest posts.
 
 Changed on 2026-11-28: Apps and things, Experience, Talks, then Latest posts. "Apps and things" replaced the grid of project cards. It is one list of every featured project, in the order that Studio gives them, and the intro's "small apps" link opens the page at it.
@@ -317,6 +321,8 @@ Changed on 2026-11-30: the Projects section of Work uses the same row, in three 
 
 ### List rows and title links
 
+Changed on 2026-12-16: `entry-row.astro` is gone, and the rows are `l-rows` in `list.css`. See [The List look](#the-list-look). The text below is the history.
+
 Decided on 2026-11-22, after a look at every list on Home, Blog and Work. It replaces the rule that Blog and Work keep the date on the left.
 
 - A dated row is `apps/web/src/components/entry-row.astro`: posts, talks, home experience, community roles and schools. The title and the summary are on the left. The date is on the right, in monospace. On narrow screens the date goes under the title.
@@ -329,11 +335,25 @@ Decided on 2026-11-22, after a look at every list on Home, Blog and Work. It rep
 - A range that starts and ends in the same year shows one year: `2019`, not `2019 – 2019`.
 - The resume keeps its own styles, because it is also the printed document.
 
+## The List look
+
+Decided on 2026-12-10, after trials of several looks on real pages: the owner chose the most minimal one. It is on nibras.co since 2026-12-16. It replaces the hero, the cards and the rows with dot icons there. The archive index keeps the shared header and footer of `packages/ui`.
+
+- A page is one column of 36rem with small type. `apps/web/src/styles/list.css` holds the look, and its classes start with `l-`. A page builds from a head (`l-head`), sections (`l-section`) with a quiet heading (`l-label`), rows (`l-rows`) and prose.
+- The header (`apps/web/src/components/list/header.astro`) has the mascot, the name and the main pages. It does not stay at the top of the window.
+- The footer (`list/footer.astro`) has two lists with a heading each: "Elsewhere" (the featured profiles and the feed) and "More pages". The last line has the name, the search button and the theme button. The owner chose this on 2026-12-16 from three amounts. A footer with only the two buttons was too little.
+- The home page has the headline, the intro, Projects and Blog. Experience and Talks are on Work.
+- Projects on the home page is one row of app icons, as wide as the column (`list/project-row.astro`). It shows every project that has a slug, in Studio's order. One line under the row names the chosen project, with its tagline and its numbers.
+- The pointer or the focus chooses an icon. On a touch screen the first tap chooses, and the second opens the page. The row scrolls sideways where the icons do not fit, and the arrows in the heading move it. It never moves by itself. The owner asked for this row, so the rule against horizontal scroll does not cover it.
+- An app icon is a file in `apps/web/public/icons/projects/`, by slug (`appIconOf()` in `apps/web/src/lib/projects.ts`). A project with its own icon has a copy of it there. `scripts/make-app-icons.ts` draws the others: a Lucide glyph on a ground of colors. The page cuts the round corners. The owner did not want the dot icons in this look. `project.icon` in Sanity still holds them, and nibras.co does not draw them.
+- A project with a slug has a page at `/work/<slug>`: its cover, its facts, its numbers and its links. Work lists every project as a row with a small app icon, in the same three lists as before.
+- Of the parts in "Motion and dither", the List pages keep the developing pictures, the 404 number, the theme change and the mascot moods. `/gri`, `/nia` and `/ash` keep their small copies of the other parts.
+
 ## Command bar
 
 Decided on 2026-11-23, from a board with five choices. The owner chose a dialog in the centre, an icon in the header, the dither veil, the mascot in the field and the full depth.
 
-- ⌘K, Ctrl K or `/` opens the bar, and so does the search button in the header. The bar is in the shared header, so nibras.co and the archive index have it. The older versions keep their original look and have no bar.
+- ⌘K, Ctrl K or `/` opens the bar, and so does the search button in the header. On nibras.co the search button is in the footer (see [The List look](#the-list-look)). The bar is in the shared header, so nibras.co and the archive index have it. The older versions keep their original look and have no bar.
 - `packages/ui/src/command-bar.astro` is the dialog: a native `<dialog>`, so the browser keeps the focus inside and Escape closes it. `command-bar.ts` loads the first time someone asks for the bar. A page carries about 1.5 KB for it (gzip); the script is 8 KB (Brotli) and most readers never load it.
 - No library. `cmdk` needs React, and these sites send none.
 - The bar reads two files from nibras.co. `/commands.json` (2 KB) has the title and the address of every page, post, role, project and talk, the older versions and the profile links. `/llms.json` (42 KB) has the text of every page; it loads at the second letter of a search.
@@ -345,5 +365,5 @@ Decided on 2026-11-23, from a board with five choices. The owner chose a dialog 
 - The veil behind the bar is dither: two CSS gradients of dots in the page color, no canvas. The panel moves in with `translate` only.
 - The mascot sits in the field where its site shows it. It thinks while the reader types, is sad when nothing matches, and winks when a row runs. A move plays once, as in every other place.
 - On a screen narrower than 30rem the header has no room for two buttons. The search button stays, the theme button goes, and the bar has the theme as an action.
-- Each role, project and talk on `/work` has its own address, such as `/work#project-graz` (`apps/web/src/lib/anchors.ts`). An entry that a link opened shows an amber frame for two seconds.
+- Each role and talk on `/work` has its own address, such as `/work#talk-…` (`apps/web/src/lib/anchors.ts`). A project opens its own page, `/work/<slug>`; one without a slug keeps `/work#project-…`. An entry that a link opened shows an amber frame for two seconds.
 - nbr.st links are not in the bar: they live only in KV.

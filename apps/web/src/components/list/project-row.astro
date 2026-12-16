@@ -1,0 +1,270 @@
+---
+/**
+ * Projects as one row of app icons, as wide as the reading column, with one line below it
+ * about the chosen project. The row moves sideways with a swipe, and the two arrows of its
+ * heading choose the project before or after.
+ *
+ * A mouse chooses a project when it comes to its icon, and a click opens the page of the
+ * project. A finger chooses with the first tap and opens the page with the second. The Tab
+ * key chooses, and Enter opens.
+ */
+import { briefNumbers, type Metrics } from "../../lib/metrics"
+import { appIconOf } from "../../lib/projects"
+
+interface Props {
+  projects: {
+    _id: string
+    name: string | null
+    slug: string | null
+    tagline?: string | null
+    summary?: string | null
+    url?: string | null
+    repoUrl?: string | null
+  }[]
+  metrics?: Map<string, Metrics>
+  /** The heading of the row, and the `id` that the section points at. */
+  label: string
+  labelId: string
+  /** A link at the end of the heading. */
+  more?: { href: string; text: string }
+}
+
+const { projects, metrics, label, labelId, more } = Astro.props
+const items = projects.map((project) => ({
+  project,
+  icon: appIconOf(project.slug),
+  href: project.slug ? `/work/${project.slug}` : (project.url ?? project.repoUrl ?? "/work"),
+  line: project.tagline ?? project.summary,
+  use: briefNumbers(metrics?.get(project._id)),
+}))
+---
+
+<div class="pc" data-pc>
+  <div class="l-label pc-label">
+    <h2 id={labelId}>{label}</h2>
+    <span>
+      <button type="button" data-pc-prev aria-label="Show the project before">
+        ←
+      </button>
+      <button type="button" data-pc-next aria-label="Show the next project">
+        →
+      </button>
+      {more && <a href={more.href}>{more.text}</a>}
+    </span>
+  </div>
+
+  <ul class="pc-row" data-pc-row>
+    {items.map(({ project, icon, href }, index) => (
+      <li class="pc-tile" aria-current={index === 0 ? "true" : undefined}>
+        <a href={href}>
+          <span class="app-icon">
+            {icon && <img src={icon} alt="" width="48" height="48" decoding="async" />}
+          </span>
+          <span class="sr-only">{project.name}</span>
+        </a>
+      </li>
+    ))}
+  </ul>
+
+  {items.map(({ project, href, line, use }, index) => (
+    <p class="pc-about" data-pc-about hidden={index !== 0}>
+      <a class="l-link" href={href}>
+        {project.name}
+      </a>
+      <span>{line}</span>
+      {use && <small>{use}</small>}
+    </p>
+  ))}
+</div>
+
+<script>
+  const still = matchMedia("(prefers-reduced-motion: reduce)")
+
+  for (const box of document.querySelectorAll<HTMLElement>("[data-pc]")) {
+    const row = box.querySelector<HTMLElement>("[data-pc-row]")!
+    const tiles = [...row.children] as HTMLElement[]
+    const lines = [...box.querySelectorAll<HTMLElement>("[data-pc-about]")]
+    const prev = box.querySelector<HTMLButtonElement>("[data-pc-prev]")!
+    const next = box.querySelector<HTMLButtonElement>("[data-pc-next]")!
+    let chosen = 0
+
+    /** Which ends of the row have more icons: for the fades. */
+    const ends = () => {
+      const last = row.scrollWidth - row.clientWidth
+      box.toggleAttribute("data-before", row.scrollLeft > 4)
+      box.toggleAttribute("data-after", row.scrollLeft < last - 4)
+    }
+
+    const choose = (index: number, show = false) => {
+      chosen = Math.max(0, Math.min(tiles.length - 1, index))
+      tiles.forEach((tile, at) =>
+        at === chosen
+          ? tile.setAttribute("aria-current", "true")
+          : tile.removeAttribute("aria-current"),
+      )
+      lines.forEach((line, at) => (line.hidden = at !== chosen))
+      prev.disabled = chosen === 0
+      next.disabled = chosen === tiles.length - 1
+      if (!show) return
+      tiles[chosen]?.scrollIntoView({
+        behavior: still.matches ? "auto" : "smooth",
+        block: "nearest",
+        inline: "nearest",
+      })
+    }
+
+    prev.addEventListener("click", () => choose(chosen - 1, true))
+    next.addEventListener("click", () => choose(chosen + 1, true))
+    row.addEventListener("scroll", ends, { passive: true })
+    new ResizeObserver(ends).observe(row)
+
+    tiles.forEach((tile, index) => {
+      tile.addEventListener("pointerenter", (event) => {
+        if (event.pointerType === "mouse") choose(index)
+      })
+      tile.addEventListener("focusin", () => choose(index))
+      // The first tap on an icon chooses its project. The second opens the page.
+      tile.addEventListener("click", (event) => {
+        if (index === chosen) return
+        event.preventDefault()
+        choose(index)
+      })
+    })
+
+    choose(0)
+    ends()
+  }
+</script>
+
+<style is:global>
+  .pc {
+    --fade: 2.5rem;
+  }
+
+  .pc-label h2 {
+    font: inherit;
+  }
+
+  .pc-label span {
+    display: flex;
+    align-items: baseline;
+    gap: 0.15rem;
+  }
+
+  .pc-label a {
+    margin-left: 0.6rem;
+  }
+
+  .pc-label button {
+    min-width: 1.5rem;
+    min-height: 1.5rem;
+    border-radius: 0.3rem;
+    color: var(--color-fg);
+    cursor: pointer;
+    transition: color 150ms var(--ease-out-quart);
+  }
+
+  .pc-label button:disabled {
+    color: color-mix(in oklab, var(--color-soft) 45%, transparent);
+    cursor: default;
+  }
+
+  .pc-label button:focus-visible {
+    outline: 2px solid var(--color-accent-ink);
+    outline-offset: 1px;
+  }
+
+  @media (hover: hover) {
+    .pc-label button:not(:disabled):hover {
+      color: var(--color-accent-ink);
+    }
+  }
+
+  /* The row. Its ends fade where more icons are. The space around it keeps the rings whole. */
+  .pc-row {
+    display: flex;
+    gap: 0.6rem;
+    margin: -0.4rem;
+    padding: 0.4rem;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-padding-inline: 0.4rem;
+    scrollbar-width: none;
+    mask-image: linear-gradient(
+      to right,
+      transparent,
+      #000 var(--before, 0rem),
+      #000 calc(100% - var(--after, 0rem)),
+      transparent
+    );
+  }
+
+  .pc[data-before] .pc-row {
+    --before: var(--fade);
+  }
+
+  .pc[data-after] .pc-row {
+    --after: var(--fade);
+  }
+
+  /* On a narrow screen the row goes to the edges of the screen. */
+  @media (width < 39rem) {
+    .pc-row {
+      margin-inline: -1.5rem;
+      padding-inline: 1.5rem;
+      scroll-padding-inline: 1.5rem;
+    }
+  }
+
+  .pc-tile {
+    flex: none;
+  }
+
+  /* Positioned, so the hidden name stays in the row and does not make the page wider. */
+  .pc-tile a {
+    position: relative;
+    display: block;
+    border-radius: 27%;
+  }
+
+  #main .pc-tile a:focus-visible {
+    outline: none;
+  }
+
+  /* The chosen project has a ring around its icon. */
+  .pc-tile .app-icon {
+    outline: 2px solid transparent;
+    outline-offset: 2px;
+    transition: outline-color 150ms var(--ease-out-quart);
+  }
+
+  .pc-tile[aria-current] .app-icon {
+    outline-color: var(--color-fg);
+  }
+
+  .pc-tile a:focus-visible .app-icon {
+    outline-color: var(--color-accent-ink);
+  }
+
+  /* One line about the chosen project. Two lines of space, so the page below stays still. */
+  .pc-about {
+    min-height: 3.2em;
+    margin-top: 0.9rem;
+  }
+
+  .pc-about a {
+    font-weight: 500;
+  }
+
+  .pc-about span,
+  .pc-about small {
+    margin-left: 0.5rem;
+    color: var(--color-soft);
+  }
+
+  .pc-about small {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    white-space: nowrap;
+  }
+</style>

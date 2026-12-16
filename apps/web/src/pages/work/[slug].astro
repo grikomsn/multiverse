@@ -1,0 +1,148 @@
+---
+/**
+ * One page for each project, at /work/<slug>: its cover, what it is, its facts and its numbers,
+ * and links to the project itself. Every fact comes from the `project` document.
+ *
+ * The command bar and /llms.json name these pages (`lib/llms.ts`), and each has a social card
+ * (`lib/og.ts`).
+ */
+import { hostname, imageUrl, srcset } from "@multiverse/content/format"
+import type { GetStaticPaths, InferGetStaticPropsType } from "astro"
+
+import BaseLayout from "../../layouts/base.astro"
+import { formatCount, getMetrics } from "../../lib/metrics"
+import { kindTitle } from "../../lib/projects"
+import { PROJECT_PAGES_QUERY } from "../../lib/queries"
+import { sanity } from "../../lib/sanity"
+import { PROJECT_STATUSES } from "@multiverse/sanity/constants"
+
+export const getStaticPaths = (async () => {
+  const projects = await sanity.fetch(PROJECT_PAGES_QUERY)
+  const metrics = await getMetrics(projects)
+  return projects.map((project, index) => ({
+    params: { slug: project.slug! },
+    props: {
+      project,
+      metrics: metrics.get(project._id),
+      previous: projects[index - 1],
+      next: projects[index + 1],
+    },
+  }))
+}) satisfies GetStaticPaths
+
+type Props = InferGetStaticPropsType<typeof getStaticPaths>
+
+const { project, metrics, previous, next } = Astro.props
+const cover = project.cover?.url
+const status = PROJECT_STATUSES.find(({ value }) => value === project.status)
+const use = [
+  metrics && metrics.downloads >= 100 && `${formatCount(metrics.downloads)} npm downloads a month`,
+  metrics && metrics.installs >= 100 && `${formatCount(metrics.installs)} VS Code installs`,
+  metrics && metrics.stars >= 10 && `${formatCount(metrics.stars)} GitHub stars`,
+]
+  .filter(Boolean)
+  .join(", ")
+const facts = [
+  ["Kind", kindTitle(project.kind)],
+  ["Role", project.role],
+  ["Status", status?.title],
+  ["Made for", project.organization?.name],
+  ["Since", project.startDate?.slice(0, 4)],
+  ["Made with", project.technologies?.join(", ")],
+  ["Use", use],
+].filter((fact): fact is [string, string] => Boolean(fact[1]))
+---
+
+<BaseLayout title={project.name ?? undefined} description={project.tagline ?? project.summary}>
+  <article>
+    <header class="l-head">
+      <a href="/work#projects" class="l-link mb-5 inline-block text-soft">
+        ← Work
+      </a>
+      <h1>{project.name}</h1>
+      {project.tagline && <p>{project.tagline}</p>}
+    </header>
+
+    {cover && (
+      <img
+        class="project-cover"
+        src={imageUrl(cover, 960)}
+        srcset={srcset(cover, [640, 960, 1440])}
+        sizes="(min-width: 49rem) 46rem, calc(100vw - 3rem)"
+        alt={project.cover?.alt ?? ""}
+        width="960"
+        height="504"
+        fetchpriority="high"
+        decoding="async"
+      />
+    )}
+
+    {project.summary && project.summary !== project.tagline && <p>{project.summary}</p>}
+
+    <dl class="project-facts">
+      {facts.map(([label, value]) => (
+        <div>
+          <dt>{label}</dt>
+          <dd>{value}</dd>
+        </div>
+      ))}
+    </dl>
+
+    <p class="l-links mt-6">
+      {project.url && <a href={project.url}>{hostname(project.url)} ↗</a>}
+      {project.repoUrl && <a href={project.repoUrl}>Source code ↗</a>}
+    </p>
+  </article>
+
+  {(previous || next) && (
+    <nav class="l-section l-pair" aria-label="More projects">
+      {previous ? (
+        <a href={`/work/${previous.slug}`}>
+          <span>Before</span>
+          <b class="l-link">{previous.name}</b>
+        </a>
+      ) : (
+        <span />
+      )}
+      {next && (
+        <a href={`/work/${next.slug}`}>
+          <span>Next</span>
+          <b class="l-link">{next.name}</b>
+        </a>
+      )}
+    </nav>
+  )}
+</BaseLayout>
+
+<style>
+  /* The cover is wider than the text where the window has room. */
+  .project-cover {
+    --wide: min(46rem, 100vw - 3rem);
+
+    width: var(--wide);
+    max-width: none;
+    height: auto;
+    aspect-ratio: 40 / 21;
+    margin: 2.25rem calc((100% - var(--wide)) / 2);
+    border: 1px solid var(--color-line);
+    border-radius: 0.5rem;
+    background: var(--color-sunk);
+    object-fit: cover;
+    object-position: top center;
+  }
+
+  .project-facts {
+    margin-top: 1.75rem;
+  }
+
+  .project-facts > div {
+    display: grid;
+    grid-template-columns: 6.5rem minmax(0, 1fr);
+    gap: 1rem;
+    padding-block: 0.3rem;
+  }
+
+  .project-facts dt {
+    color: var(--color-soft);
+  }
+</style>

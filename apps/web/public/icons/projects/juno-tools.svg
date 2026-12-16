@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+<defs>
+<linearGradient id="base" x1="0" y1="0.5" x2="1" y2="0.5"><stop offset="0" stop-color="#f0827d"/><stop offset="0.55" stop-color="#ee6d85"/><stop offset="1" stop-color="#c95a9c"/></linearGradient>
+<radialGradient id="warm" cx="0.72" cy="0.2" r="0.5"><stop offset="0" stop-color="#ffb199"/><stop offset="0.5" stop-color="#ffb199" stop-opacity="0.7"/><stop offset="1" stop-color="#ffb199" stop-opacity="0"/></radialGradient>
+<radialGradient id="light" cx="0.97" cy="0.03" r="0.42"><stop offset="0" stop-color="#ffe1d6"/><stop offset="0.5" stop-color="#ffe1d6" stop-opacity="0.6"/><stop offset="1" stop-color="#ffe1d6" stop-opacity="0"/></radialGradient>
+<radialGradient id="cool" cx="0.02" cy="0.92" r="0.42"><stop offset="0" stop-color="#7c5cff"/><stop offset="0.5" stop-color="#7c5cff" stop-opacity="0.65"/><stop offset="1" stop-color="#7c5cff" stop-opacity="0"/></radialGradient>
+<linearGradient id="glyph" gradientUnits="userSpaceOnUse" x1="21" y1="2" x2="3" y2="22"><stop offset="0" stop-color="#fffdfa"/><stop offset="1" stop-color="#ffe4e6"/></linearGradient>
+<filter id="soft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="1.3"/></filter>
+<g id="picture" fill="none" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="9" x="3" y="3" rx="1" /><rect width="7" height="5" x="14" y="3" rx="1" /><rect width="7" height="9" x="14" y="12" rx="1" /><rect width="7" height="5" x="3" y="16" rx="1" /></g>
+</defs>
+<rect width="128" height="128" fill="url(#base)"/>
+<rect width="128" height="128" fill="url(#warm)"/>
+<rect width="128" height="128" fill="url(#light)"/>
+<rect width="128" height="128" fill="url(#cool)"/>
+<g transform="translate(29 29) scale(2.9167)">
+<use href="#picture" stroke="#7f1d3a" opacity="0.4" filter="url(#soft)" transform="translate(-0.5 1.1)"/>
+<use href="#picture" stroke="url(#glyph)"/>
+</g>
+</svg>
