@@ -205,6 +205,7 @@
         "agents": "catalog:",
         "astro": "catalog:",
         "astro-portabletext": "catalog:",
+        "chrono-node": "catalog:",
         "docx": "catalog:",
         "groq": "catalog:",
         "lucide-static": "catalog:",
@@ -216,6 +217,7 @@
         "@cloudflare/workers-types": "catalog:",
         "@multiverse/config": "workspace:*",
         "@tailwindcss/vite": "catalog:",
+        "@types/node": "catalog:",
         "eslint": "catalog:",
         "tailwindcss": "catalog:",
         "typescript": "catalog:",
@@ -334,6 +336,7 @@
     "agents": "0.32.0",
     "astro": "7.4.4",
     "astro-portabletext": "1.0.1",
+    "chrono-node": "2.10.3",
     "docx": "9.16.2",
     "eslint": "10.14.0",
     "eslint-config-prettier": "10.1.8",
@@ -1841,6 +1844,8 @@
     "chokidar": ["chokidar@3.6.0", "", { "dependencies": { "anymatch": "~3.1.2", "braces": "~3.0.2", "glob-parent": "~5.1.2", "is-binary-path": "~2.1.0", "is-glob": "~4.0.1", "normalize-path": "~3.0.0", "readdirp": "~3.6.0" }, "optionalDependencies": { "fsevents": "~2.3.2" } }, "sha512-7VT13fmjotKpGipCW9JEQAusEPE+Ei8nl6/g4FBAmIm0GOOLMua9NDDo/DWp0ZAxCr3cPq5ZpBqmPAQgDda2Pw=="],
 
     "chownr": ["chownr@3.0.0", "", {}, "sha512-+IxzY9BZOQd/XuYPRmrvEVjF/nqj5kgT4kEq7VofrDoM1MxoRjEWkrCC3EtLi59TVawxTAn+orJwFQcrqEN1+g=="],
+
+    "chrono-node": ["chrono-node@2.10.3", "", {}, "sha512-MOfrzXgSMZTH4SZ5gyRKQCVwiCrCKY+uYkSJiWoRLXS88DA6WGJm8UjgS+VVEuUQeew/UUXaxrO+SeDn/WCisg=="],
 
     "ci-info": ["ci-info@4.5.0", "", {}, "sha512-d1uM8k5UZEyPza1n/MG3ko8nKupKN0KJpFsipgPcgaCCvV+IqIfJ+NzTjetlLM+UcXZx3+cLrNr76+eAO7G1Mw=="],
 

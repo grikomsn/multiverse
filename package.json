@@ -71,6 +71,7 @@
       "agents": "0.32.0",
       "astro": "7.4.4",
       "astro-portabletext": "1.0.1",
+      "chrono-node": "2.10.3",
       "docx": "9.16.2",
       "eslint": "10.14.0",
       "eslint-config-prettier": "10.1.8",

@@ -9,6 +9,7 @@
     "preview": "wrangler dev --port 4321",
     "deploy": "astro build && wrangler deploy",
     "lint": "eslint .",
+    "test": "bun test src",
     "typecheck": "astro check && tsc -p tsconfig.worker.json",
     "cf-typegen": "wrangler types --include-runtime=false"
   },
@@ -22,6 +23,7 @@
     "agents": "catalog:",
     "astro": "catalog:",
     "astro-portabletext": "catalog:",
+    "chrono-node": "catalog:",
     "docx": "catalog:",
     "groq": "catalog:",
     "lucide-static": "catalog:",
@@ -33,6 +35,7 @@
     "@cloudflare/workers-types": "catalog:",
     "@multiverse/config": "workspace:*",
     "@tailwindcss/vite": "catalog:",
+    "@types/node": "catalog:",
     "eslint": "catalog:",
     "tailwindcss": "catalog:",
     "typescript": "catalog:",
