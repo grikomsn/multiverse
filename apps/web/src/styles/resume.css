@@ -299,6 +299,15 @@
     font-size: 0.8125rem;
   }
 
+  /* A line of text, so the line of a link follows its words. The room keeps 24 px to tap. */
+  .entry__title a,
+  .entry__period a,
+  .entry__links a {
+    --line-room: 0.45em;
+
+    display: inline;
+  }
+
   .entry__text {
     margin-top: 0.45rem;
   }

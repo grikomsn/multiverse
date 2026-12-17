@@ -133,9 +133,11 @@ const structuredData = profile?.name && {
     <ul class="l-rows">
       {posts.map((post) => (
         <li>
-          <a href={`/${post.slug}`} style={`view-transition-name: post-${post.slug}`}>
-            {post.title}
-          </a>
+          <div>
+            <a href={`/${post.slug}`} style={`view-transition-name: post-${post.slug}`}>
+              {post.title}
+            </a>
+          </div>
           <Ago date={post.publishedAt} />
         </li>
       ))}

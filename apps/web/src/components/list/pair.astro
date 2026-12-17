@@ -1,0 +1,54 @@
+---
+/**
+ * Two links side by side at the end of a page: the posts or the projects next to this one. The
+ * whole block of a link answers the pointer: its arrow points further, and the line under its
+ * title draws (`interactions.css`).
+ */
+interface Link {
+  /** "Older", "Next". */
+  label: string
+  title: string | null
+  href: string
+}
+
+interface Props {
+  /** What the links are, for a screen reader. */
+  label: string
+  before?: Link
+  after?: Link
+}
+
+const { label, before, after } = Astro.props
+---
+
+{(before || after) && (
+  <nav class="l-section l-pair" aria-label={label}>
+    {before && (
+      <a href={before.href}>
+        <span>
+          <span class="l-back" aria-hidden="true">
+            ←
+          </span>{" "}
+          {before.label}
+        </span>
+        {/* In a box of its own, so the title is a line of text and the line follows its words. */}
+        <span>
+          <b class="l-link">{before.title}</b>
+        </span>
+      </a>
+    )}
+    {after && (
+      <a class="is-after" href={after.href}>
+        <span>
+          {after.label}{" "}
+          <span class="l-on" aria-hidden="true">
+            →
+          </span>
+        </span>
+        <span>
+          <b class="l-link">{after.title}</b>
+        </span>
+      </a>
+    )}
+  </nav>
+)}

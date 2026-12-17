@@ -237,19 +237,40 @@
 
 .l-ago > span {
   grid-area: 1 / 1;
+  white-space: nowrap;
   margin: 0;
   transition: opacity 150ms var(--ease-out-quart);
 }
 
 .l-ago > span:last-child,
 .l-ago:not([data-ago-ready]) > span:first-child,
-li:is(:hover, :focus-within) > .l-ago[data-ago-ready] > span:first-child {
+:is(li:is(:hover, :focus-within), .l-meta:hover) > .l-ago[data-ago-ready] > span:first-child {
   opacity: 0;
 }
 
-li:is(:hover, :focus-within) > .l-ago > span:last-child,
+:is(li:is(:hover, :focus-within), .l-meta:hover) > .l-ago > span:last-child,
 .l-ago:not([data-ago-ready]) > span:last-child {
   opacity: 1;
+}
+
+/* In a line of text, as under the title of a post, the words come last and start on the left. */
+.l-meta > .l-ago {
+  justify-items: start;
+}
+
+/* With no pointer to ask with, the date follows the words. */
+@media (hover: none) {
+  .l-meta > .l-ago[data-ago-ready] {
+    display: inline;
+
+    & > span {
+      opacity: 1 !important;
+    }
+
+    & > span:last-child::before {
+      content: " · ";
+    }
+  }
 }
 
 /* An app icon: a square picture with the round corners of an app icon. */
@@ -717,25 +738,26 @@ body.list .prose .l-rows li {
   color: var(--color-fg);
 }
 
-/* Two links side by side: the older and the newer post, or the project before and the next. */
+/* Two links side by side: the posts or the projects next to this one (`pair.astro` in web). */
 .l-pair {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 1.5rem;
 }
 
-.l-pair a {
+.l-pair > a {
   display: grid;
   align-content: start;
   gap: 0.15rem;
+  text-wrap: balance;
 }
 
-.l-pair a:nth-child(2) {
-  justify-items: end;
+.l-pair > .is-after {
+  grid-column: 2;
   text-align: right;
 }
 
-.l-pair span {
+.l-pair a > span:first-child {
   color: var(--color-soft);
 }
 

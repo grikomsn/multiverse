@@ -3,9 +3,11 @@ import type { ROUTES_QUERY_RESULT } from "@multiverse/sanity/types"
 import type { GetStaticPaths } from "astro"
 
 import FamilyBand from "../components/family-band.astro"
+import Ago from "../components/list/ago.astro"
+import Pair from "../components/list/pair.astro"
 import RichText from "../components/rich-text.astro"
 import BaseLayout from "../layouts/base.astro"
-import { isoDate, readingMinutes } from "@multiverse/content/format"
+import { readingMinutes } from "@multiverse/content/format"
 import { ROUTES_QUERY } from "../lib/queries"
 import { sanity } from "../lib/sanity"
 
@@ -67,8 +69,9 @@ const body =
       <h1 style={isPost ? `view-transition-name: post-${entry.slug}` : undefined}>{entry.title}</h1>
       {date && (
         <p class="l-meta">
-          {isPost ? "Published" : "Updated"} <time datetime={date}>{isoDate(date)}</time>
-          {isPost && <> · {readingMinutes(entry.body)} min read</>}
+          {isPost && <>{readingMinutes(entry.body)} min read · Published </>}
+          {!isPost && "Updated "}
+          <Ago date={date} />
         </p>
       )}
     </header>
@@ -77,22 +80,11 @@ const body =
       <RichText value={body} />
     </div>
   </article>
-  {isPost && (newer || older) && (
-    <nav class="l-section l-pair" aria-label="More posts">
-      {older ? (
-        <a href={`/${older.slug}`}>
-          <span>Older</span>
-          <b class="l-link">{older.title}</b>
-        </a>
-      ) : (
-        <span />
-      )}
-      {newer && (
-        <a href={`/${newer.slug}`}>
-          <span>Newer</span>
-          <b class="l-link">{newer.title}</b>
-        </a>
-      )}
-    </nav>
+  {isPost && (
+    <Pair
+      label="More posts"
+      before={older && { label: "Older", title: older.title, href: `/${older.slug}` }}
+      after={newer && { label: "Newer", title: newer.title, href: `/${newer.slug}` }}
+    />
   )}
 </BaseLayout>

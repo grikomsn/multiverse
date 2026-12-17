@@ -9,6 +9,7 @@
 import { hostname, imageUrl, srcset } from "@multiverse/content/format"
 import type { GetStaticPaths, InferGetStaticPropsType } from "astro"
 
+import Pair from "../../components/list/pair.astro"
 import BaseLayout from "../../layouts/base.astro"
 import { formatCount, getMetrics } from "../../lib/metrics"
 import { kindTitle } from "../../lib/projects"
@@ -104,24 +105,11 @@ const facts = [
     </p>
   </article>
 
-  {(previous || next) && (
-    <nav class="l-section l-pair" aria-label="More projects">
-      {previous ? (
-        <a href={`/work/${previous.slug}`}>
-          <span>Before</span>
-          <b class="l-link">{previous.name}</b>
-        </a>
-      ) : (
-        <span />
-      )}
-      {next && (
-        <a href={`/work/${next.slug}`}>
-          <span>Next</span>
-          <b class="l-link">{next.name}</b>
-        </a>
-      )}
-    </nav>
-  )}
+  <Pair
+    label="More projects"
+    before={previous && { label: "Before", title: previous.name, href: `/work/${previous.slug}` }}
+    after={next && { label: "Next", title: next.name, href: `/work/${next.slug}` }}
+  />
 </BaseLayout>
 
 <style>

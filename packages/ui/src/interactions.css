@@ -35,7 +35,8 @@
   background-position: 100% calc(50% + var(--line-y));
   background-size: 0 2px;
 
-  &:is(:hover, :focus-visible) {
+  &:is(:hover, :focus-visible),
+  .l-pair a:is(:hover, :focus-visible) & {
     background-position-x: 0;
     background-size: 100% 2px;
     text-decoration-color: transparent;
@@ -46,6 +47,26 @@
       background-size 260ms var(--ease-out-quart),
       text-decoration-color 150ms var(--ease-out-quart),
       translate 120ms var(--ease-out-quart);
+  }
+}
+
+/*
+ * The box of a link in running text ends where its line does, which would cut the line. This
+ * makes the box a little taller, and the margin takes the same back, so no layout changes. Paper has
+ * no such line, and keeps its own sizes.
+ */
+@media screen {
+  :is(
+    .l-link,
+    .l-head p a,
+    .l-rows a,
+    .l-intro a,
+    .resume .link,
+    .letter-body a,
+    body.list .prose a:not(:has(> code, svg, img, video))
+  ):not(.l-links a, .resume-header__contact a) {
+    padding-block: var(--line-room, 0.14em);
+    margin-block: calc(-1 * var(--line-room, 0.14em));
   }
 }
 
@@ -110,7 +131,7 @@ body.list .prose a:has(> code):is(:hover, :focus-visible) {
   }
 
   /* An arrow points a little further. */
-  :is(.l-out, .l-back) {
+  :is(.l-out, .l-back, .l-on) {
     display: inline-block;
     transition: translate 200ms var(--ease-out-quart);
   }
@@ -119,19 +140,11 @@ body.list .prose a:has(> code):is(:hover, :focus-visible) {
     translate: 1.5px -1.5px;
   }
 
-  a:is(:hover, :focus-visible) > .l-back {
+  a:is(:hover, :focus-visible) .l-back {
     translate: -3px 0;
   }
 
-  .l-pair a {
-    transition: translate 200ms var(--ease-out-quart);
-  }
-
-  .l-pair a:first-child:hover {
-    translate: -3px 0;
-  }
-
-  .l-pair a:nth-child(2):hover {
+  a:is(:hover, :focus-visible) .l-on {
     translate: 3px 0;
   }
 
