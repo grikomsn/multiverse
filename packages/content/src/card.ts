@@ -35,6 +35,7 @@ export interface Card {
   /** The home page's line. Words in [brackets] get a mark. */
   tagline?: string
   email?: string
+  /** Where to book a call: the site's /schedule page, which links the calendar too. */
   scheduleUrl?: string
   /** Outside profiles, in the profile's order. */
   profiles: { platform: string; label: string; url: string; featured: boolean }[]
@@ -98,7 +99,7 @@ export async function getCard(client: SanityClient, website = "https://nibras.co
     timeZone: profile?.timeZone ?? undefined,
     tagline: site?.tagline ?? undefined,
     email: profile?.email ?? undefined,
-    scheduleUrl: profile?.scheduleUrl ?? undefined,
+    scheduleUrl: profile?.scheduleUrl ? `${origin}/schedule` : undefined,
     profiles: (profile?.socialLinks ?? []).flatMap((link) =>
       link.url
         ? [

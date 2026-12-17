@@ -167,7 +167,8 @@ export function views(card: Card): View[] {
       ? [
           {
             title: "Book a call",
-            detail: hostname(card.scheduleUrl),
+            detail:
+              hostname(card.scheduleUrl) + new URL(card.scheduleUrl).pathname.replace(/\/$/, ""),
             url: card.scheduleUrl,
             mood: "laugh" as const,
             group: "Actions",
