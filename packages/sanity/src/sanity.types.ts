@@ -1483,14 +1483,11 @@ export type FEED_QUERY_RESULT = Array<{
 
 // Source: ../web/src/lib/queries.ts
 // Variable: REDIRECTS_QUERY
-// Query: {  "aliases": *[_type in ["post", "page"] && defined(slug.current) && count(aliases) > 0] {    "slug": slug.current, aliases  },  "scheduleUrl": *[_id == "profile"][0].scheduleUrl}
-export type REDIRECTS_QUERY_RESULT = {
-  aliases: Array<{
-    slug: string
-    aliases: Array<string> | null
-  }>
-  scheduleUrl: null | string
-}
+// Query: *[_type in ["post", "page"] && defined(slug.current) && count(aliases) > 0] {  "slug": slug.current, aliases}
+export type REDIRECTS_QUERY_RESULT = Array<{
+  slug: string
+  aliases: Array<string> | null
+}>
 
 // Source: ../web/src/lib/queries.ts
 // Variable: PROJECT_PAGES_QUERY
@@ -2113,7 +2110,7 @@ declare global {
     '*[_type == "post" && visibility == "listed"] | order(publishedAt desc) {\n  _id, title, "slug": slug.current, publishedAt, excerpt\n}': POSTS_QUERY_RESULT
     '*[_type in ["post", "page"] && defined(slug.current)] {\n  _id,\n  _type,\n  title,\n  "slug": slug.current,\n  publishedAt,\n  updatedAt,\n  excerpt,\n  visibility,\n  lang,\n  originalUrl,\n  "image": cover.asset->url,\n  "imageAlt": cover.alt,\n  body[] { ..., _type == "figure" => { ..., "image": { alt, "url": asset->url, "width": asset->metadata.dimensions.width, "height": asset->metadata.dimensions.height, "lqip": asset->metadata.lqip } }, _type == "profileLinks" => { "email": *[_id == "profile"][0].email, "links": *[_id == "profile"][0].socialLinks[defined(url)] { platform, label, url, featured } }, markDefs[] { ..., _type == "link" && defined(internal) => { "href": "/" + internal->slug.current } } }\n}': ROUTES_QUERY_RESULT
     '*[_type == "post" && visibility == "listed"] | order(publishedAt desc) {\n  title, "slug": slug.current, publishedAt, _updatedAt, excerpt, "image": cover.asset->url\n}': FEED_QUERY_RESULT
-    '{\n  "aliases": *[_type in ["post", "page"] && defined(slug.current) && count(aliases) > 0] {\n    "slug": slug.current, aliases\n  },\n  "scheduleUrl": *[_id == "profile"][0].scheduleUrl\n}': REDIRECTS_QUERY_RESULT
+    '*[_type in ["post", "page"] && defined(slug.current) && count(aliases) > 0] {\n  "slug": slug.current, aliases\n}': REDIRECTS_QUERY_RESULT
     '*[_type == "project" && status != "discontinued" && defined(slug.current)] | order(orderRank) {\n  _id, name, "slug": slug.current, role, status, kind, featured, url, tagline, summary, technologies, startDate, "repoUrl": select(count(repositories) > 0 => "https://github.com/" + repositories[0]), "metrics": { "github": repositories, "npm": packages[registry == "npm"].name, "vscode": packages[registry == "vscode"].name }, "cover": cover { alt, "url": asset->url }, "organization": organization-> { _id, name, url }, visibility\n}': PROJECT_PAGES_QUERY_RESULT
     '{\n  "experience": *[_type == "experience"] | order(orderRank) { _id, role, startDate, endDate, "location": select(workMode == "remote" => "Remote", workMode == "hybrid" => "Hybrid", workMode == "onsite" => "On-site"), technologies, highlights, "organization": organization-> { _id, name, url } },\n  "projects": *[_type == "project" && status != "discontinued" && visibility != "unlisted"] | order(orderRank) {\n    _id, name, "slug": slug.current, role, status, kind, featured, url, tagline, summary, technologies, startDate, "repoUrl": select(count(repositories) > 0 => "https://github.com/" + repositories[0]), "metrics": { "github": repositories, "npm": packages[registry == "npm"].name, "vscode": packages[registry == "vscode"].name }, "organization": organization-> { _id, name, url }\n  },\n  "involvement": *[_type == "involvement"] | order(orderRank) { _id, role, startDate, endDate, summary, highlights, "url": coalesce(url, organization->url), "organization": organization-> { _id, name, url } },\n  "talks": *[_type == "talk"] | order(date desc) { _id, title, kind, event, date, summary, url },\n  "education": *[_type == "education"] | order(orderRank) { _id, degree, field, startDate, endDate, highlights, "organization": organization-> { _id, name, url } }\n}': WORK_QUERY_RESULT
     '{\n  "profile": *[_id == "profile"][0]{ name, "shortName": coalesce(givenName + " " + familyName, name), headline },\n  "portraits": *[_type == "portrait" && defined(image.asset)] | order(orderRank asc){\n    _id,\n    title,\n    alt,\n    caption,\n    kind,\n    credit,\n    creditUrl,\n    "image": image{\n      crop,\n      hotspot,\n      asset->{\n        _id,\n        url,\n        extension,\n        "width": metadata.dimensions.width,\n        "height": metadata.dimensions.height,\n        "lqip": metadata.lqip,\n        "opaque": metadata.isOpaque\n      }\n    }\n  }\n}': MEDIA_PAGE_QUERY_RESULT

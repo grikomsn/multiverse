@@ -40,7 +40,7 @@ A link in rich text points at a post or page by reference (`internal`) or at a U
 Sanity has no redirect type. Each address has one owner:
 
 - **Old addresses of a post or page** are its `aliases`. `apps/web/src/pages/[file].ts` writes one `_redirects` rule for each, so a redirect follows a later slug change.
-- **Paths that no document owns** (old feeds, `/articles`, `/projects`, pages that live only in the archive) are rules in the same file. `/schedule` goes to `profile.scheduleUrl`.
+- **Paths that no document owns** (old feeds, `/articles`, `/projects`, pages that live only in the archive) are rules in the same file.
 - **nbr.st short links** live in the KV namespace that the nbr.st Worker reads (`apps/links`, see [apps/links.md](apps/links.md)), and nowhere else. Sanity held a copy until 2026-11-22; no code read it, and the public dataset let anyone list it.
 
 ## Migration sources

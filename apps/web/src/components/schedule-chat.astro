@@ -1,0 +1,62 @@
+---
+/**
+ * Books a call in a chat, in the look of Messages. Gri asks one thing at a time. A question with
+ * fixed answers has them on the reader's side, and the field at the bottom is for the rest. The reader's
+ * own bubble is a button: it goes back to that question. The last bubble opens Cal.com with
+ * everything filled in. The chat itself sends nothing (`scripts/schedule-chat.ts`).
+ */
+import "../styles/schedule.css"
+
+import Gri from "@multiverse/ui/gri.astro"
+
+interface Props {
+  /** The lengths of a call, in minutes. */
+  lengths: number[]
+  /** The calendar, for a reader who wants no chat. */
+  calendarUrl: string
+}
+
+const { lengths, calendarUrl } = Astro.props
+---
+
+<section
+  class="l-section ch"
+  aria-label="Book a call in a chat"
+  data-chat
+  data-lengths={lengths.join()}
+  data-calendar={calendarUrl}
+>
+  <header class="ch-who">
+    <span class="ch-face">
+      <Gri moods={["smile", "think", "oops", "sad", "laugh"]} marks={false} />
+    </span>
+    <span>Gri</span>
+  </header>
+  <div class="ch-thread" role="log" aria-label="Messages" tabindex="0" data-thread>
+    <p class="ch-when" data-when></p>
+    <div class="ch-turn">
+      <p class="ch-in is-last">Hey, I am Gri. I find a time for you and Griko.</p>
+    </div>
+    <noscript>
+      <p class="ch-in is-last">This chat needs JavaScript. The calendar below does not.</p>
+    </noscript>
+  </div>
+  <form class="ch-write" novalidate data-write>
+    <input aria-label="Your message" enterkeyhint="send" disabled />
+    <button type="submit" aria-label="Send" disabled>
+      <svg viewBox="0 0 16 16" aria-hidden="true">
+        <path d="M8 13V3.5M3.8 7.4 8 3.2l4.2 4.2"></path>
+      </svg>
+    </button>
+  </form>
+  <p class="ch-other">
+    No chat?{" "}
+    <a class="l-link" href={calendarUrl}>
+      Open the calendar
+    </a>
+  </p>
+</section>
+
+<script>
+  import "../scripts/schedule-chat"
+</script>

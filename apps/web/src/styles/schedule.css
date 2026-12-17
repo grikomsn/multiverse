@@ -1,0 +1,411 @@
+/*
+ * The chat on /schedule (`components/schedule-chat.astro`), in the look of Messages: grey
+ * bubbles for Gri at the left, blue ones for the reader at the right. The blue is a
+ * little darker than Apple's #007aff, so white text on it has a contrast of 4.5.
+ */
+.ch {
+  --in: light-dark(#e9e9eb, #2c2c2e);
+  --out: #0071ec;
+  --out-ink: light-dark(#0064d1, #5aa9ff);
+
+  margin-top: 1.75rem;
+}
+
+.ch-who {
+  display: grid;
+  justify-items: center;
+  gap: 0.25rem;
+  font-size: 0.75rem;
+  color: var(--color-soft);
+}
+
+.ch-face {
+  width: 3rem;
+  overflow: hidden;
+  border-radius: 50%;
+}
+
+.ch-thread {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  height: clamp(22rem, 100svh - 25rem, 34rem);
+  padding: 1rem 0.5rem 1.25rem;
+  margin-inline: -0.5rem;
+  overflow: hidden auto;
+  scrollbar-width: none;
+  mask-image: linear-gradient(transparent, #000 1.25rem calc(100% - 0.75rem), transparent);
+  font-size: 0.9375rem;
+  line-height: 1.4;
+}
+
+.ch-when {
+  min-height: 1rem;
+  text-align: center;
+  font-size: 0.6875rem;
+  color: var(--color-soft);
+}
+
+.ch-turn {
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  gap: 0.2rem;
+}
+
+.ch-in,
+.ch-out > span {
+  position: relative;
+  max-width: min(78%, 26rem);
+  padding: 0.45rem 0.85rem;
+  border-radius: 1.15rem;
+  background: var(--in);
+  overflow-wrap: anywhere;
+}
+
+/* The tail: it starts on the side of the bubble, turns out, and comes back under its corner. */
+.ch-in.is-last::after,
+.ch-out > span::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  width: 14px;
+  height: 16px;
+  background: inherit;
+  clip-path: path("M9 0C9 8 10 13 14 16C9 16.4 5 15 1 12L0 0Z");
+}
+
+.ch-in.is-last::after {
+  left: -5px;
+  scale: -1 1;
+}
+
+.ch-out {
+  position: relative;
+  display: flex;
+  align-self: end;
+  align-items: center;
+  justify-content: end;
+  gap: 0.6rem;
+  max-width: 100%;
+  margin-top: 0.5rem;
+  text-align: left;
+  cursor: pointer;
+
+  & > span {
+    max-width: min(20rem, 70vw);
+    background: var(--out);
+    color: #fff;
+    transition: filter 150ms;
+  }
+
+  & > span::after {
+    right: -5px;
+  }
+
+  & small {
+    font-size: 0.6875rem;
+    color: var(--color-soft);
+    opacity: 0;
+    transition: opacity 150ms;
+  }
+
+  &:is(:hover, :focus-visible) small,
+  .ch-turn:nth-last-child(2) & small {
+    opacity: 1;
+  }
+
+  &:hover > span {
+    filter: brightness(1.05);
+  }
+}
+
+@media (hover: none) {
+  .ch-out small {
+    opacity: 1;
+  }
+}
+
+/*
+ * The answers that Gri offers stand on the reader's side: each one is a reply that is not sent
+ * yet. It has the size of a bubble, fills with blue under the pointer, and then moves to its place.
+ */
+.ch-choices {
+  display: flex;
+  flex-wrap: wrap;
+  align-self: end;
+  justify-content: end;
+  gap: 0.35rem;
+  max-width: 23.5rem;
+  margin-top: 0.5rem;
+
+  & :is(a, button) {
+    min-width: var(--column);
+    padding: calc(0.45rem - 1px) 0.8rem;
+    border: 1px solid color-mix(in oklab, var(--out) 45%, transparent);
+    border-radius: 1.15rem;
+    background: color-mix(in oklab, var(--out) 7%, var(--color-bg));
+    color: var(--out-ink);
+    cursor: pointer;
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+    white-space: nowrap;
+    transition:
+      color 150ms,
+      background-color 150ms,
+      border-color 150ms,
+      scale 150ms var(--ease-out-quart);
+
+    &:hover {
+      border-color: var(--out);
+      background: var(--out);
+      color: #fff;
+    }
+
+    &:active {
+      scale: 0.96;
+    }
+  }
+
+  &[style*="--column"] button {
+    padding-inline: 0.25rem;
+  }
+
+  & .is-more:not(:hover) {
+    border-color: transparent;
+    background: none;
+  }
+}
+
+/*
+ * Gri writes: three dots in a bubble with two small ones under it. The bubble then grows into the
+ * message (`message()` in `scripts/schedule-chat.ts`), so it has the same padding and height.
+ */
+.ch-dots {
+  & > span {
+    display: flex;
+    align-items: center;
+    gap: 0.28rem;
+    height: 1.4em;
+  }
+
+  & i {
+    width: 0.5rem;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--color-soft);
+    opacity: 0.4;
+  }
+
+  &::before,
+  &::after {
+    content: "";
+    position: absolute;
+    border-radius: 50%;
+    background: inherit;
+  }
+
+  &::before {
+    bottom: -0.05rem;
+    left: -0.1rem;
+    width: 0.7rem;
+    height: 0.7rem;
+  }
+
+  &::after {
+    bottom: -0.25rem;
+    left: -0.4rem;
+    width: 0.32rem;
+    height: 0.32rem;
+  }
+}
+
+/* While a message grows, it shows only the part that fits. */
+.ch-grow,
+.ch-grow > span {
+  display: block;
+}
+
+.ch-card {
+  display: grid;
+  gap: 0.15rem;
+  width: min(88%, 19rem);
+  padding: 0.75rem 0.5rem 0.5rem;
+
+  & > :not(a) {
+    padding-inline: 0.45rem;
+  }
+
+  & b {
+    font-weight: 600;
+  }
+
+  & span {
+    font-size: 0.8125rem;
+    color: var(--color-soft);
+  }
+
+  & a {
+    margin-top: 0.6rem;
+    padding: 0.5rem;
+    border-radius: 0.8rem;
+    background: var(--out);
+    color: #fff;
+    font-weight: 500;
+    text-align: center;
+
+    #main &:focus-visible {
+      outline-offset: 2px;
+      border-radius: 0.8rem;
+    }
+  }
+}
+
+#main .ch-choices :is(a, button):focus-visible {
+  outline-offset: 2px;
+  border-radius: 1.15rem;
+}
+
+#main .ch-out:focus-visible {
+  border-radius: 1.15rem;
+}
+
+.ch-write {
+  position: relative;
+
+  & input {
+    width: 100%;
+    height: 2.5rem;
+    padding: 0 2.75rem 0 1rem;
+    border: 1px solid var(--color-line);
+    border-radius: 1.25rem;
+    background: var(--color-card);
+    /* Safari on a phone zooms in on a field with smaller text. */
+    font-size: 1rem;
+    transition: border-color 150ms;
+
+    &::placeholder {
+      color: var(--color-soft);
+      opacity: 0.8;
+    }
+
+    &:focus-visible {
+      border-color: var(--out);
+      outline: none;
+    }
+
+    &:disabled {
+      background: none;
+    }
+  }
+
+  & button {
+    position: absolute;
+    top: 0.3rem;
+    right: 0.3rem;
+    display: grid;
+    place-items: center;
+    width: 1.9rem;
+    height: 1.9rem;
+    border-radius: 50%;
+    background: var(--out);
+    color: #fff;
+    cursor: pointer;
+    transition:
+      scale 220ms cubic-bezier(0.3, 1.5, 0.5, 1),
+      opacity 150ms;
+
+    &:disabled {
+      scale: 0.4;
+      opacity: 0;
+      cursor: default;
+    }
+  }
+
+  & svg {
+    width: 1rem;
+    fill: none;
+    stroke: currentcolor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ch-turn > .ch-in {
+    transform-origin: 0 100%;
+    animation: ch-in 320ms var(--ease-out-quart) backwards;
+  }
+
+  .ch-choices button {
+    animation: l-fade 320ms var(--ease-out-quart) calc(80ms + var(--at, 0) * 28ms) backwards;
+  }
+
+  .ch-turn > .ch-in:has(> .ch-grow) {
+    animation: none;
+  }
+
+  /* The bubble pops out of its two small ones, and then breathes while Gri writes. */
+  .ch-turn > .ch-dots {
+    animation:
+      ch-pop 360ms cubic-bezier(0.3, 1.5, 0.5, 1) backwards,
+      ch-breathe 1.4s 360ms ease-in-out infinite alternate;
+
+    &::after {
+      animation: ch-pop 200ms ease-out backwards;
+    }
+
+    & i {
+      animation: ch-dot 1.15s ease-in-out infinite;
+
+      &:nth-child(2) {
+        animation-delay: 150ms;
+      }
+
+      &:nth-child(3) {
+        animation-delay: 300ms;
+      }
+    }
+  }
+}
+
+@keyframes ch-in {
+  from {
+    opacity: 0;
+    scale: 0.85;
+  }
+}
+
+@keyframes ch-pop {
+  from {
+    opacity: 0;
+    scale: 0.3;
+  }
+}
+
+@keyframes ch-breathe {
+  to {
+    scale: 1.035;
+  }
+}
+
+/* A wave: each dot comes up and gets darker, one after the other. */
+@keyframes ch-dot {
+  0%,
+  60%,
+  100% {
+    translate: 0 0;
+  }
+
+  30% {
+    translate: 0 -0.22rem;
+    opacity: 0.95;
+  }
+}
+
+.ch-other {
+  margin-top: 0.9rem;
+  text-align: center;
+  color: var(--color-soft);
+}

@@ -28,7 +28,6 @@ export interface CommandIndex {
   /** Outside profiles: GitHub, LinkedIn… */
   profiles: { label: string; url: string }[]
   email?: string
-  scheduleUrl?: string
   repository: string
 }
 

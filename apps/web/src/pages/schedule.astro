@@ -1,0 +1,20 @@
+---
+import ScheduleChat from "../components/schedule-chat.astro"
+import BaseLayout from "../layouts/base.astro"
+import { callLengths } from "../lib/calendar"
+import { SITE_SHELL_QUERY } from "../lib/queries"
+import { sanity } from "../lib/sanity"
+
+const [lengths, { profile }] = await Promise.all([callLengths(), sanity.fetch(SITE_SHELL_QUERY)])
+---
+
+<BaseLayout
+  title="Schedule"
+  description="Book a call with me. Choose a time, and I confirm it by email."
+>
+  <header class="l-head">
+    <h1>Schedule</h1>
+    <p>Book a call with me. Choose a time, and I confirm it by email.</p>
+  </header>
+  <ScheduleChat lengths={lengths} calendarUrl={profile?.scheduleUrl ?? "https://cal.com/griko"} />
+</BaseLayout>

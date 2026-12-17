@@ -19,6 +19,7 @@ const FIRST: CommandItem[] = [
   { kind: "page", title: "Work", path: "/work", keywords: "experience projects talks" },
 ]
 const LAST: CommandItem[] = [
+  { kind: "page", title: "Schedule", path: "/schedule", keywords: "book call meeting calendar" },
   { kind: "page", title: "Resume", path: "/resume", keywords: "cv" },
   { kind: "page", title: "Media", path: "/media", keywords: "photos avatars pictures" },
   { kind: "page", title: "For AI tools", path: "/ai", keywords: "mcp llms markdown" },
@@ -90,7 +91,6 @@ export async function getCommandIndex(): Promise<CommandIndex> {
         : [],
     ),
     email: shell.profile?.email ?? undefined,
-    scheduleUrl: shell.profile?.scheduleUrl ?? undefined,
     repository: REPOSITORY_URL,
   }
 }

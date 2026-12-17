@@ -47,15 +47,11 @@ const withSlashForm = (rule: string) => {
 }
 
 export const GET: APIRoute = async () => {
-  const { aliases, scheduleUrl } = await sanity.fetch(REDIRECTS_QUERY)
+  const routes = await sanity.fetch(REDIRECTS_QUERY)
   // Each post and page lists its earlier addresses, so an alias follows a later slug change.
-  const moved = aliases.flatMap((route) =>
+  const moved = routes.flatMap((route) =>
     (route.aliases ?? []).map((alias) => `/${alias} /${route.slug} 301`),
   )
-  // Bear Blog had a /schedule page. The calendar's address lives on Profile and can change.
-  const schedule = scheduleUrl ? [`/schedule ${scheduleUrl} 302`] : []
-  const lines = [...STATIC_RULES, ...moved, ...schedule]
-    .flatMap(withSlashForm)
-    .concat(DYNAMIC_RULES)
+  const lines = [...STATIC_RULES, ...moved].flatMap(withSlashForm).concat(DYNAMIC_RULES)
   return new Response(lines.join("\n") + "\n")
 }

@@ -299,7 +299,7 @@ Decided on 2026-12-10, after trials of several looks on real pages: the owner ch
 - The home page has the headline, the intro, Projects and Blog. Experience and Talks are on Work.
 - Projects on the home page is one row of app icons, as wide as the column (`list/project-row.astro`). It shows every project that has a slug, in Studio's order. One line under the row names the chosen project, with its tagline and its numbers.
 - The pointer or the focus chooses an icon. On a touch screen the first tap chooses, and the second opens the page. The row scrolls sideways where the icons do not fit, and the arrows in the heading move it. It never moves by itself. The owner asked for this row, so the rule against horizontal scroll does not cover it.
-- The intro of the home page ends with the next steps in one sentence, worded as on About: "View my resume, book a call, or email me at …" (`profile.scheduleUrl` and `profile.email`, each when it exists). It replaces the two buttons of the earlier home page.
+- The intro of the home page ends with the next steps in one sentence, worded as on About: "View my resume, book a call, or email me at …" (`/schedule` and `profile.email`). It replaces the two buttons of the earlier home page.
 - The Blog rows on the home page give a post's age in words ("3 years ago"), in whole units, so a post never reads older than it is (`components/list/ago.astro`). The pointer or the focus on a row shows the date. The page is built once, so the browser writes the words; without JavaScript the date shows. The line under the title of a post or a page says it the same way; with no pointer, as on a phone, the date follows the words there. `/blog` keeps the dates, because its posts are in groups by year.
 - The home page shows each project as an app icon: a file in `apps/web/public/icons/projects/`, by slug (`appIconOf()` in `apps/web/src/lib/projects.ts`). A project with its own icon has a copy of it there. `scripts/make-app-icons.ts` draws the others: the project's line icon on a ground of colors. The page cuts the round corners. The icons in the row are grey and a little faded, and the chosen project (the pointer or the focus chooses it too) shows its colors. The line about the chosen project sits in one cell with the lines of the others, so the cell is as tall as the longest one and the page below does not move. The owner chose the grey icons on 2026-12-17 over line icons on grey squares, line icons alone, and an amber square for the chosen one. The owner did not want the dot icons in this look. `project.icon` in Sanity still holds them, and nibras.co does not draw them.
 - On Work, the roles at one company sit under its name, on a thin line down from its icon. An amber line fills it while the page scrolls (see [Motion and dither](#motion-and-dither)).
@@ -318,6 +318,20 @@ Decided on 2026-12-10, after trials of several looks on real pages: the owner ch
 - The archive index has a row for each version: its name, one line of facts, a summary, and a small screenshot at the right. The header and the footer take the address of nibras.co (`origin`), so their links go there.
 - A range that starts and ends in the same year shows one year: `2019`, not `2019 – 2019`.
 - The resume has no frame on the screen, and its headings are quiet. These rules are in `@media screen` (`styles/resume.css`), so paper and `/resume.pdf` do not change.
+
+### Schedule
+
+Decided on 2026-12-17, from five working options: a chat, a list of free times, a week of dots, a letter with gaps, and Cal.com's own calendar. The owner asked for the chat, in the look of Messages.
+
+- `/schedule` asks for a call in a chat (`components/schedule-chat.astro`, `scripts/schedule-chat.ts`, `styles/schedule.css`). Gri writes, not Griko, so nobody thinks that a person types.
+- There are six questions: the topic, the length, the day, the time, the name and the email. Fixed answers stand on the reader's side as replies that are not sent yet, with a blue outline. The one that the reader chooses fills with blue and moves to its place. The length is the only answer that the reader cannot write in the field.
+- The bubbles are grey and blue as in Messages, not amber: the owner asked for it. This blue is only in the chat.
+- The free times come from the public API of Cal.com, in the reader's own time zone (`lib/calendar.ts`). The build reads the lengths of a call from it too.
+- The chat sends nothing and needs no key. Its last bubble opens Cal.com with everything filled in, and the reader presses Confirm there. Each call needs the owner's approval, so the page says that the confirmation comes by email.
+- The reader can also write the day and the time: "next friday", "20 dec at 8 pm", "in 3 days". [chrono](https://github.com/wanasit/chrono) reads the words, and `lib/read-date.ts` corrects what it gets wrong for a booking. Gri says the date that the words stand for, so a wrong guess shows. A free time skips the next question. For a day that is over, full or more than 3 months away, Gri says so and offers free days. chrono loads only for a written answer. It reads English only.
+- The reader's own bubble goes back to that question. The answers after it go too.
+- While Gri writes, three dots move in a bubble, and the bubble grows into the message. A chosen answer moves from its button to its place. With reduced motion, nothing moves.
+- When Cal.com does not answer, the chat offers to try again. A link to the calendar is always under the chat, also for a reader with no JavaScript.
 
 ## Command bar
 

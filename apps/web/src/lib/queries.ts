@@ -62,15 +62,10 @@ export const FEED_QUERY =
   title, "slug": slug.current, publishedAt, _updatedAt, excerpt, "image": cover.asset->url
 }`)
 
-/**
- * What `_redirects` is built from: the earlier addresses that posts and pages list, and the
- * calendar that /schedule opens.
- */
-export const REDIRECTS_QUERY = defineQuery(`{
-  "aliases": *[_type in ["post", "page"] && defined(slug.current) && count(aliases) > 0] {
-    "slug": slug.current, aliases
-  },
-  "scheduleUrl": *[_id == "profile"][0].scheduleUrl
+/** What `_redirects` is built from: the earlier addresses that posts and pages list. */
+export const REDIRECTS_QUERY =
+  defineQuery(`*[_type in ["post", "page"] && defined(slug.current) && count(aliases) > 0] {
+  "slug": slug.current, aliases
 }`)
 
 /**

@@ -116,6 +116,7 @@ const PAGE_ICON: Record<string, string> = {
   "/": ICON.home,
   "/blog": ICON.pen,
   "/work": ICON.briefcase,
+  "/schedule": ICON.calendar,
   "/media": ICON.image,
   "/ai": ICON.bot,
 }
@@ -266,13 +267,14 @@ function createBar(dialog: HTMLDialogElement) {
   }
 
   function callRow(): Row | undefined {
-    if (!index?.scheduleUrl) return
+    const page = index?.items.find((item) => item.path === "/schedule")
+    if (!page) return
     return {
       group: "Actions",
       title: "Book a call",
       icon: ICON.calendar,
       keywords: "schedule meeting contact",
-      href: index.scheduleUrl,
+      href: at(page.path),
     }
   }
 

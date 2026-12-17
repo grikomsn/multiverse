@@ -96,14 +96,10 @@ const structuredData = profile?.name && {
         {agentsUrl ? <a href={agentsUrl}>AI agents</a> : "AI agents"} too.
       </p>
       <p>
-        {/* The same sentence as About: the resume, a call and an email, each when it exists. */}
+        {/* The same sentence as About: the resume, a call and an email. */}
         View my <a href="/resume">resume</a>
-        {profile?.scheduleUrl && (
-          <>
-            {profile.email ? ", " : ", or "}
-            <a href={profile.scheduleUrl}>book a call</a>
-          </>
-        )}
+        {profile?.email ? ", " : ", or "}
+        <a href="/schedule">book a call</a>
         {profile?.email && (
           <>
             , or email me at <a href={`mailto:${profile.email}`}>{profile.email}</a>
