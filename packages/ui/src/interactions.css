@@ -179,14 +179,31 @@ body.list .prose a:has(> code):is(:hover, :focus-visible) {
     }
   }
 
-  /* Half dark, half light: it turns over when the theme changes. */
-  [data-theme-toggle] svg {
-    transition: rotate 500ms cubic-bezier(0.3, 1.3, 0.5, 1);
+  /* The icon of the new theme turns in while the old one turns out. */
+  .theme-icon {
+    transition:
+      opacity 200ms var(--ease-out-quart),
+      rotate 500ms cubic-bezier(0.3, 1.3, 0.5, 1),
+      scale 500ms cubic-bezier(0.3, 1.3, 0.5, 1);
   }
+}
 
-  [data-theme-toggle][aria-pressed="true"] svg {
-    rotate: 180deg;
-  }
+/* The three icons of the theme button lie on one another. The one in use shows. */
+.theme-icon {
+  grid-area: 1 / 1;
+  width: 1.125rem;
+  height: 1.125rem;
+  opacity: 0;
+  rotate: -90deg;
+  scale: 0.5;
+}
+
+:root:not([data-theme]) .theme-icon.is-system,
+:root[data-theme="light"] .theme-icon.is-light,
+:root[data-theme="dark"] .theme-icon.is-dark {
+  opacity: 1;
+  rotate: none;
+  scale: none;
 }
 
 @keyframes l-draw {
