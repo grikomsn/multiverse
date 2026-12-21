@@ -12,7 +12,6 @@ import {
   formatDate,
   href,
   isPlaceholder,
-  pageOf,
   postEntries,
   type PostEntry,
 } from "../../../editions/v9/paths"
@@ -22,8 +21,7 @@ export const getStaticPaths = (async () => {
   const edition = await getEdition("v9")
   return postEntries(edition).map((entry) => ({
     params: { slug: entry.slug },
-    // The favicons-compiled post only exists in this edition, so its body is an edition page.
-    props: { entry, body: entry.post?.body ?? pageOf(edition, `blog/${entry.slug}`)?.body },
+    props: { entry, body: entry.post?.body },
   }))
 }) satisfies GetStaticPaths
 

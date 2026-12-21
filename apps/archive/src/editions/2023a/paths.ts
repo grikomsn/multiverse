@@ -1,4 +1,4 @@
-export { assetUrl, assetSize } from "../_kit/assets"
+export { assetUrl } from "../_kit/assets"
 
 export const BASE = `${import.meta.env.BASE_URL.replace(/\/$/, "")}/2023a`
 

@@ -1,8 +1,4 @@
-/** "/v4b" or "/v5", whichever edition is rendering (both share these components). */
-export const baseOf = (url: URL) => {
-  const root = import.meta.env.BASE_URL.replace(/\/$/, "")
-  return `${root}/${url.pathname.slice(root.length).split("/")[1] ?? ""}`
-}
+export const BASE = `${import.meta.env.BASE_URL.replace(/\/$/, "")}/v5`
 
 export const postDate = (date: string | null | undefined) =>
   date

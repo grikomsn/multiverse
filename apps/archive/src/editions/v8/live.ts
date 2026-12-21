@@ -1,10 +1,9 @@
 import { type LiveSettings, block, link, list } from "../../lib/live"
 
-/** 2022: the headline is the full name; the last intro paragraph underlines what follows "based on ". */
+/** 2022: the last intro paragraph underlines what follows "based on ". */
 export const live: LiveSettings = {
   postUrl: (slug) => `https://griko.id/blog/${slug}`,
   pages: [
-    { slug: "about", title: "About Me", description: "Get to know more about myself" },
     {
       slug: "blog",
       title: "Writings",
@@ -23,7 +22,6 @@ export const live: LiveSettings = {
       description: "A friend asked how to make a seat selector UI, soooo yeah",
     },
   ],
-  headline: (f) => f.fullName,
   description: (f) => f.headline,
   intro: (f) => [
     block([`${f.headline}.`]),

@@ -9,8 +9,6 @@ export const BASE = `${import.meta.env.BASE_URL.replace(/\/$/, "")}/v7`
 /** Site-relative links from the 2021 copy live under /v7 now. */
 export const href = (value: string) => (value.startsWith("/") ? `${BASE}${value}` : value)
 
-export const isExternal = (value: string) => /^https?:/.test(value)
-
 /** "Saturday, October 24th, 2020", date-fns `PPPP`. */
 export function formatDate(value: string | null | undefined) {
   if (!value) return ""

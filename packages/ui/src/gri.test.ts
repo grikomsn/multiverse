@@ -2,7 +2,8 @@ import assert from "node:assert/strict"
 import { readFileSync } from "node:fs"
 import { describe, it } from "node:test"
 
-import { griFile, griLayers, griSvg, LAYERS, MIX, MOODS } from "./gri"
+import { faceLayers, faceMix, layersOf } from "./face"
+import { GRI, griFile, griSvg, MOODS } from "./gri"
 
 describe("the drawing", () => {
   it("is the committed mascot file", () => {
@@ -23,8 +24,9 @@ describe("the drawing", () => {
 describe("a mixed face", () => {
   it("has one mood for each different part", () => {
     // Smile and laugh share their eyes; the smile's eyes stand for both.
-    assert.ok(MIX.eyes.includes("smile") && !MIX.eyes.includes("laugh"))
-    for (const moods of Object.values(MIX)) {
+    const mix = faceMix(GRI)
+    assert.ok(mix.eyes.includes("smile") && !mix.eyes.includes("laugh"))
+    for (const moods of Object.values(mix)) {
       assert.equal(new Set(moods).size, moods.length)
       assert.ok(moods.every((mood) => MOODS.includes(mood)))
     }
@@ -41,9 +43,9 @@ describe("a mixed face", () => {
 
 describe("the layers", () => {
   it("gives a drawing for each layer that the mood uses", () => {
-    assert.deepEqual(Object.keys(griLayers("love")), [...LAYERS])
+    assert.deepEqual(Object.keys(faceLayers(GRI, "love")), layersOf(GRI))
     // The smile has no marks around the head, and a sad face has no blush.
-    assert.equal(griLayers("smile").marks, undefined)
-    assert.equal(griLayers("sad").blush, undefined)
+    assert.equal(faceLayers(GRI, "smile").marks, undefined)
+    assert.equal(faceLayers(GRI, "sad").blush, undefined)
   })
 })

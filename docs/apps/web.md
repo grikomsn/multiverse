@@ -44,7 +44,7 @@ Live, Cloudflare follows the rules in `_redirects`, which `pages/[file].ts` writ
 
 ## Resume data
 
-`RESUME_QUERY` reads everything with `onResume != false`, in `orderRank` order. `src/lib/resume/resume.ts` maps it to flat entries that the page, the PDF, Markdown and MCP share. Experience uses `highlights`, or the `body` text when there are none. Projects with VS Code extensions get a usage line from the Marketplace (`src/lib/resume/usage.ts`).
+`RESUME_QUERY` reads everything with `onResume != false`, in `orderRank` order. `src/lib/resume/resume.ts` maps it to flat entries that the page, the PDF, Markdown and MCP share. Experience uses `highlights`. Projects with VS Code extensions get a usage line from the Marketplace (`src/lib/resume/usage.ts`).
 
 ## Resume PDF
 

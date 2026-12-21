@@ -11,8 +11,6 @@ import {
   ASLEEP_GROUND,
   BLUSH,
   faceFile,
-  faceLayers,
-  faceMix,
   faceSvg,
   GROUND,
   HEART,
@@ -117,12 +115,6 @@ export const GRI: Face = {
   parts: PARTS,
 }
 
-/**
- * The parts of a mixed face: eyes from one mood, the mouth from a second, and the blush and
- * the marks from a third (`faceMix` in `face.ts`).
- */
-export const MIX = faceMix(GRI)
-
 /** The drawing, as SVG markup, with every mood in `moods` (`faceSvg` in `face.ts`). */
 export const griSvg = (options: FaceOptions) => faceSvg(GRI, options)
 
@@ -131,15 +123,3 @@ export const griFile = (
   mood: Mood = "smile",
   options: Omit<FaceOptions, "moods" | "attrs" | "rules" | "mix"> = {},
 ) => faceFile(GRI, mood, options)
-
-/** The layers of the drawing, from the back to the front. */
-export const LAYERS = ["ground", "head", "blush", "hair", "face", "glasses", "marks"] as const
-
-export type Layer = (typeof LAYERS)[number]
-
-/**
- * One mood as separate drawings, one for each layer, all in the same box. For a view that
- * pulls the layers apart. A layer that the mood leaves empty has no drawing.
- */
-export const griLayers = (mood: Mood = "smile"): Partial<Record<Layer, string>> =>
-  faceLayers(GRI, mood)

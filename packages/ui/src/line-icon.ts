@@ -3,12 +3,12 @@
  * stroke of this design, and hidden from screen readers. `icon.astro` uses it at build time,
  * and the command bar uses it in the browser.
  */
-export function lineIcon(svg: string, className = "size-4", stroke = 1.75) {
+export function lineIcon(svg: string, className = "size-4") {
   return svg
     .replace(/\s*\n\s*/g, " ")
     .trim()
     .replace(/\s*class="[^"]*"/, "")
     .replace(/\s*width="24"\s*height="24"/, "")
-    .replace('stroke-width="2"', `stroke-width="${stroke}"`)
+    .replace('stroke-width="2"', 'stroke-width="1.75"')
     .replace("<svg", `<svg aria-hidden="true" focusable="false" class="shrink-0 ${className}"`)
 }

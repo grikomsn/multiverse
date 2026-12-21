@@ -45,5 +45,4 @@ export const live: LiveSettings = {
     },
   ],
   description: (f) => f.headline,
-  intro: (f) => [block([`${f.role} at ${f.organization?.name}.`])],
 }

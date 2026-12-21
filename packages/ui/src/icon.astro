@@ -3,81 +3,19 @@
  * Line icons from Lucide, inlined at build time. Decorative: always pair one with text.
  * Add a name to ICONS before using it, so only the icons in use reach the bundle.
  */
-import {
-  AppWindow,
-  ArrowRight,
-  ArrowUpRight,
-  Bot,
-  Briefcase,
-  Building2,
-  CalendarDays,
-  Copy,
-  Dices,
-  Download,
-  FileText,
-  GraduationCap,
-  Image,
-  Layers,
-  Mail,
-  MapPin,
-  MicVocal,
-  Package,
-  Palette,
-  PenLine,
-  Plug,
-  Puzzle,
-  Rss,
-  Search,
-  Smile,
-  Sparkles,
-  SwatchBook,
-  Users,
-  X,
-} from "lucide-static"
+import { Mail, Search, X } from "lucide-static"
 
 import { lineIcon } from "./line-icon"
 
-const ICONS = {
-  "app-window": AppWindow,
-  "arrow-right": ArrowRight,
-  "arrow-up-right": ArrowUpRight,
-  bot: Bot,
-  briefcase: Briefcase,
-  building: Building2,
-  calendar: CalendarDays,
-  copy: Copy,
-  dices: Dices,
-  download: Download,
-  "file-text": FileText,
-  "graduation-cap": GraduationCap,
-  image: Image,
-  layers: Layers,
-  mail: Mail,
-  "map-pin": MapPin,
-  mic: MicVocal,
-  package: Package,
-  palette: Palette,
-  pen: PenLine,
-  plug: Plug,
-  puzzle: Puzzle,
-  rss: Rss,
-  search: Search,
-  smile: Smile,
-  sparkles: Sparkles,
-  swatch: SwatchBook,
-  users: Users,
-  x: X,
-}
+const ICONS = { mail: Mail, search: Search, x: X }
 
 interface Props {
   name: keyof typeof ICONS
   class?: string
-  /** Stroke width; Lucide's default is 2. */
-  stroke?: number
 }
 
-const { name, class: className = "size-4", stroke = 1.75 } = Astro.props
-const svg = lineIcon(ICONS[name], className, stroke)
+const { name, class: className = "size-4" } = Astro.props
+const svg = lineIcon(ICONS[name], className)
 ---
 
 <Fragment set:html={svg} />

@@ -27,129 +27,24 @@ A scratch mockup with current CMS data was reviewed on 2026-11-16 in light, dark
 
 ## Design tokens
 
-`packages/theme` becomes `packages/ui` (see "Code layout" below). The tokens:
+The tokens are in `packages/ui/src/styles.css`:
 
-| Token          | Light                         | Dark                          |
-| -------------- | ----------------------------- | ----------------------------- |
-| `bg`           | `#fbfaf7`                     | `#17181c`                     |
-| `fg`           | `#18181b`                     | `#ececf1`                     |
-| `soft`         | `#5b5b66`                     | `#a1a1ad`                     |
-| `line`         | `#e7e5e0`                     | `#2b2d34`                     |
-| `card`         | `#ffffff`                     | `#1e2025`                     |
-| `accent`       | `#eab308` (underlines)        | `#facc15`                     |
-| `accent-ink`   | `#8a5a00` (text, 4.5:1)       | `#facc15`                     |
-| `mark-{r,g,b}` | `#fde2e1` `#dcf3e4` `#dde9fb` | `#5b2422` `#1f4a33` `#1f3a63` |
+| Token            | Light                   | Dark      |
+| ---------------- | ----------------------- | --------- |
+| `bg`             | `#fbfaf7`               | `#17181c` |
+| `fg`             | `#18181b`               | `#ececf1` |
+| `soft`           | `#5b5b66`               | `#a1a1ad` |
+| `line`           | `#e7e5e0`               | `#2b2d34` |
+| `card`           | `#ffffff`               | `#1e2025` |
+| `accent`         | `#eab308` (underlines)  | `#facc15` |
+| `accent-ink`     | `#8a5a00` (text, 4.5:1) | `#facc15` |
+| `mark-green-ink` | `#16a34a` ("now" dot)   | `#4ade80` |
 
-Type: Timeless Sans 400–700 (already subset by `scripts/subset-fonts.sh`). Remove Timeless Serif and Neue Regrade from the build.
-
-## Scope per app
-
-| App                | Change                                                                                    |
-| ------------------ | ----------------------------------------------------------------------------------------- |
-| `web`              | Full redesign: home, blog, post, work, pages (about, now, uses), 404                      |
-| `media`            | Same shell as `web`; the portrait grid keeps square tiles; lightbox in the new tokens     |
-| `resume`           | Keep its layout (it is already plain and print-first); swap in the shared tokens and font |
-| `archive` index    | Same shell as `web`; one row per version with a screenshot; no tilts                      |
-| `archive` editions | No change to their design                                                                 |
-
-## Code layout (breaking changes, no backward compatibility)
-
-Today each app has its own copy of the Sanity client, date and image helpers, the rich-text renderer, and the header and footer. The redesign moves the shared parts into two packages:
-
-| Package            | Holds                                                                                                                                                                                                                                         | Replaces                                                                                                    |
-| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| `packages/ui`      | `tokens.css` (Tailwind `@theme`), base and prose CSS, the Astro Fonts config helper, and the shell components: `SiteHeader`, `SiteFooter`, `ThemeToggle`, `RichText` with figure, code and embed blocks                                       | `packages/theme`, `apps/web/src/components/*`, the media header and footer                                  |
-| `packages/content` | `createSanityClient()`, shared GROQ fragments, view models (`Person`, `Stop`, `PostSummary`, `ProjectCard`, `Talk`, `SiteLinks`), format helpers (`formatDate`, `formatRange`, `imageUrl`, `srcset`, `groupByOrganization`, `readingMinutes`) | the four `src/lib/sanity.ts` files, `apps/web/src/lib/format.ts`, `apps/media/src/lib/portraits.ts` helpers |
-
-Rules:
-
-- An app keeps only its routes, the queries for those routes, and components that no other app uses.
-- Queries stay next to their consumer: one `queries.ts` per app, plus `packages/content/src/fragments.ts`. Typegen also scans `packages/content/src`.
-- Components live next to the feature that uses them (`src/components/<feature>/`), not in one flat folder.
-- Each archive edition stays self-contained in `src/editions/<key>/`. It gets its data through the adapter described below, not through its own GROQ.
-
-## Archive on current data
-
-Goal: each older version keeps its design but shows today's profile, posts, projects, talks and links.
-
-### Finding
-
-Changing the query is not enough. Every edition reads one `edition` document through `getEdition(key)`, and many layouts depend on the shape of that document's period content. For example:
-
-- v4b and v5 need an intro of exactly two blocks, with framework names as colored links.
-- v8 splits the intro at "based on ".
-- v9 needs the `!@…@!` lead syntax.
-- Most editions list posts from `extras` rows, not from `posts`.
-
-The full field map is in [legacy/data-map.md](legacy/data-map.md).
-
-### Design: one current-data layer, one adapter, per-edition settings
-
-```
-apps/archive      LIVE_SITE_QUERY    profile, home, posts, projects, talks, experience, skills, pages
-                        │                (the same fragments as apps/web, so both sites read the same data)
-apps/archive      toEdition(live, edition, settings)  →  the existing `Edition` shape
-                        │
-src/editions/<key>/settings.ts       label for each platform, talk icon for each kind, intro template,
-                                     list limits, which period-only items to keep
-```
-
-- `getEdition(key)` returns `toEdition(…)`. Edition code does not change, except where noted below. (Superseded: see "How the archive shows current content".)
-- The adapter builds the rows that editions expect from current documents:
-  - `extras` "post" rows and `posts` references come from `post`;
-  - `projects` come from `project`, and `featured` sets the "featured" category;
-  - `talks` come from `talk`;
-  - `links` come from `profile.socialLinks`, `site.navigation`, `email` and `scheduleUrl`;
-  - `skills` come from `skillGroup`;
-- Intro and bio: each edition's `settings.ts` has an `intro(live)` function. It writes the edition's own sentence pattern with current facts. For example, v4b gives "Hey there. I make TypeScript, React, and Tauri things." with marks colored from a shared map of framework colors. If an edition has no template, it keeps its period intro.
-- Period-only items stay in the `edition` document and are merged in: v2 wordmark, signatures, the 2023c polaroid, 2023a textures, v5 now playing, and the v8/v9 playground pages.
-- The archive banner says the page shows today's content.
-
-### Rollout
-
-| Phase | Editions                   | Work                                                                                                                                    |
-| ----- | -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| 1     | 2024, 2023c, v6, v9        | Adapter and settings; post `cover` in the query; embeds with only a `url`                                                               |
-| 2     | v7, v8, 2022b              | Stop blurring real covers (v7, v9); label lookups by platform                                                                           |
-| 3     | v4, v4b, v5, v2, v3, 2023a | Intro templates, talk-kind icon maps, project covers in the CMS (v4/v4b/v5 hide projects without one), 2023a media page from `portrait` |
-
-Schema additions in current documents, and only where an edition needs them:
-
-- `post.tags`: needed by 2022b tag pages and v6/v7 tags.
-- Covers on `project`: content work, not schema.
-- `talk.kind` already exists; each edition maps it to its own icons.
-
-### Archive code cleanup
-
-The editions repeat the same helpers. The duplicates move to `apps/archive/src/editions/_kit/`:
-
-- the PortableText wrapper (8 copies);
-- `embed` (2 sets of identical copies);
-- `link-mark`;
-- `assetUrl` and `assetSize` (10 copies);
-- `postEntries` (7 copies);
-- the ordinal date format;
-- `trimProtocol`;
-- `pageOf`.
-
-Each edition keeps its own visual components.
-
-### Decided: today's content only (2026-11-21)
-
-`/original/<key>/` served each version's period copy from 2026-11-17 to 2026-11-21. It is gone: every version shows today's content, and `/original/*` redirects to the same page. The period copy is deleted from Sanity; the dataset export in `tmp/` and the git history keep it. The Wayback links and screenshots on the index show each version as it was.
-
-## Order of work
-
-All steps done on 2026-11-16, one commit each:
-
-1. `packages/content`: shared client and format helpers.
-2. `packages/ui` and the new tokens; redesign of `web` (home, blog, post, work, pages, 404).
-3. `media` and the archive index on the shared shell. `resume` gets the tokens and font, and stays light because it is a printed document.
-4. `getLiveSite()` and `LIVE_SITE_QUERY` in `packages/content` (moved to `apps/archive/src/lib` on 2026-11-28, the only app that reads them). `web` keeps its own per-page queries. They fetch only what each page shows; the live query loads every post body for the archive.
-5. Archive adapter (`apps/archive/src/lib/live.ts`), with a `live.ts` for all 14 editions.
-6. `src/editions/_kit`: shared asset helpers, dates and the embed component.
+Type: Timeless Sans 400–700 (already subset by `scripts/subset-fonts.sh`).
 
 ## How the archive shows current content
+
+Every version shows only today's content (decided on 2026-11-21). The period copy is deleted from Sanity; the dataset export in `tmp/` and the git history keep it. `/original/<key>/` served that copy from 2026-11-17 to 2026-11-21, and now redirects to the same page. The Wayback links and screenshots on the index show each version as it was.
 
 - `bun run --filter archive build` builds every version with today's content at `/<key>/`. Then `scripts/check-period-facts.ts` fails the build if a page states a period fact: an old host, a dead profile or a period address.
 - `getEdition(key)` (`src/lib/editions.ts`) returns `toEdition(meta, live, settings)` from `src/lib/live.ts`. `meta` is the `edition` document: dates, status and design `assets` (the v2 wordmark and plug images, the v3 signature and 404 GIF, the 2023a textures, favicons, the v3 mascot and v5/v7 animojis, the v7/v8 about cover).
@@ -253,7 +148,7 @@ Changed on 2026-12-17: the page has the List look. The faces stand on the page w
 | Stage           | A large face that looks at the pointer. A press shows the next mood. A pull moves the face, and a spring takes it back: laugh after a short pull, dizzy after a long or fast one. Dotted rings spread from the face (a canvas), with one ripple for each change of mood |
 | Moods           | One tile for each mood, with its name. The faces pop in when the list enters the view, and each plays its move. A press puts that mood in the tab icon of the page                                                                                                      |
 | Layers          | `faceLayers()` gives the drawing as seven layers. A view timeline moves them apart in 3D while the part scrolls into view. A row of the list makes the other layers faint                                                                                               |
-| Mix a face      | `MIX` in `gri.ts` lists the moods whose eyes, mouths and marks differ: 15, 11 and 11, so 1,815 faces. Three reels spin and stop one after another. The address holds the face (`/gri#wink.laugh.love`)                                                                  |
+| Mix a face      | `faceMix()` in `face.ts` lists the moods whose eyes, mouths and marks differ: 15, 11 and 11, so 1,815 faces. Three reels spin and stop one after another. The address holds the face (`/gri#wink.laugh.love`)                                                           |
 | Gri in dots     | The drawing as dots on a dark plate: dots in the colors of the drawing for the head, amber dots for the ground, and the plate where the drawing is ink. The pointer is a light. A new mood develops from coarse dots to fine ones                                       |
 | Where Gri lives | Small live copies: the header face, the theme change, two browser tabs, the 404 number, the console and the terminal, which types `npx grikomsn`                                                                                                                        |
 | The family      | Three cards, one for each face, with a link to its page. A face looks at the pointer and plays one mood under it                                                                                                                                                        |

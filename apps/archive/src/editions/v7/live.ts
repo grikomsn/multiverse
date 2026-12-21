@@ -1,4 +1,4 @@
-import { type LiveSettings, article, block, capitalize, link, list } from "../../lib/live"
+import { type LiveSettings, article, capitalize } from "../../lib/live"
 
 /** 2021: the h1 is a greeting; the paragraph under it is the description. */
 export const live: LiveSettings = {
@@ -32,8 +32,4 @@ export const live: LiveSettings = {
   headline: (f) => `Hey! I'm ${f.name}.`,
   description: (f) =>
     `${capitalize(article(f.role))} ${f.role?.toLowerCase()} at ${f.organization?.name}. Currently based in ${f.location}.`,
-  intro: (f) => [
-    block(["Previously at ", ...list(f.previous), "."]),
-    block([link(f.organization)]),
-  ],
 }

@@ -6,10 +6,25 @@
 @import "@fontsource/jetbrains-mono/latin-400.css";
 @import "@fontsource/jetbrains-mono/latin-700.css";
 @import "./casper.css";
-@import "./cards.css";
 
 :root {
   --ghost-accent-color: #3a4865;
+}
+
+/*
+ * The image card of Ghost's card styles (MIT, cards.min.css?v=247fc45cf9): the only card that
+ * today's posts use.
+ */
+.kg-image-card {
+  --gap: 1.2rem;
+}
+.kg-image-card:not(.kg-card-hascaption) + .kg-image-card {
+  margin-top: var(--gap);
+}
+@media (max-width: 600px) {
+  .kg-image-card {
+    --gap: 0.6rem;
+  }
 }
 
 .gh-content pre {

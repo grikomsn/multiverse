@@ -30,18 +30,15 @@ export const EDITIONS_QUERY = defineQuery(`*[_type == "edition"] | order(startDa
 export const EDITION_QUERY = defineQuery(`*[_type == "edition" && key.current == $key][0] {
   title,
   "key": key.current,
-  status,
-  domain,
   startDate,
   endDate,
-  sourceUrl,
   assets[] { _key, name, url, "image": image ${IMAGE} }
 }`)
 
 /** Header and footer of the archive index (the editions themselves never read this). */
 export const ARCHIVE_SHELL_QUERY = defineQuery(`{
   "profile": *[_id == "profile"][0] {
-    name, ${SHORT_NAME}, email, scheduleUrl, socialLinks[] { platform, label, url, featured }
+    ${SHORT_NAME}, socialLinks[] { platform, label, url, featured }
   },
   "avatar": ${ICON} { _id, "url": image.asset->url }
 }`)
@@ -55,7 +52,7 @@ export const LIVE_SITE_QUERY = defineQuery(`{
   "avatar": ${ICON} ${PORTRAIT_IMAGE},
   "portrait": *[_id == "profile"][0].avatar-> ${PORTRAIT_IMAGE},
   "portraits": *[_type == "portrait"] | order(orderRank) {
-    _id, title, kind, caption, credit, creditUrl, "image": @ ${PORTRAIT_IMAGE}
+    _id, kind, "image": @ ${PORTRAIT_IMAGE}
   },
   "experience": *[_type == "experience"] | order(orderRank) { ${EXPERIENCE} },
   "posts": *[_type == "post" && visibility == "listed"] | order(publishedAt desc) {
@@ -69,6 +66,6 @@ export const LIVE_SITE_QUERY = defineQuery(`{
   "talks": *[_type == "talk"] | order(date desc) { ${TALK}, "cover": cover ${IMAGE} },
   "skills": *[_type == "skillGroup"] | order(orderRank) { _id, name, skills },
   "pages": *[_type == "page" && visibility == "listed"] {
-    _id, title, "slug": slug.current, updatedAt, ${BODY_ABSOLUTE}
+    _id, "slug": slug.current, updatedAt, ${BODY_ABSOLUTE}
   }
 }`)

@@ -9,12 +9,13 @@ import {
   textOf,
 } from "../../lib/live"
 
+/** The 2022 tagline: how the site described the work, not a job title. */
+const TAGLINE = "Creating delightful web experiences using frontend technologies"
+
 /**
  * 2022: a `!@…@!` paragraph is the small lead above the h2, both in the intro and the about page;
  * the footer shows the featured profiles.
  */
-const TAGLINE = "Creating delightful web experiences using frontend technologies"
-
 export const live: LiveSettings = {
   postUrl: (slug) => `https://griko.id/blog/${slug}`,
   // The button under the intro of the home page.
@@ -64,8 +65,6 @@ export const live: LiveSettings = {
     const text = lead && "children" in lead ? lead.children?.map((c) => c.text).join("") : ""
     return [block([`!@${text}@!`]), block(["About Myself"], "h2"), ...rest]
   },
-  // The 2022 tagline: how the site described the work, not a job title.
-  headline: () => TAGLINE,
   intro: (f) => [
     block([`!@${f.name}@!`]),
     block([TAGLINE], "h2"),

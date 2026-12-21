@@ -12,4 +12,4 @@ export const formatDate = (date: string) =>
     timeZone: "Asia/Jakarta",
   })
 
-export { assetSize, assetUrl } from "../_kit/assets"
+export { assetUrl } from "../_kit/assets"

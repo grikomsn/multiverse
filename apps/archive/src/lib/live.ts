@@ -117,8 +117,6 @@ export interface LiveSettings {
   group?: (platform: string, featured: boolean) => string | null
   /** Show only the featured profiles. Default: all of them. */
   featuredOnly?: boolean
-  /** How the edition labels a platform. Default: the profile's label. */
-  labels?: Record<string, string>
   /** For designs that show a project only with an image: drop projects without one. */
   requireProjectImages?: boolean
   /** The URL the edition used for a post, for example `/blog/<slug>`. */
@@ -286,7 +284,7 @@ export function toEdition(meta: Meta, live: LiveSite, settings: LiveSettings): E
 
   const socials: Link[] = profiles(live, settings.featuredOnly).map((social) => ({
     _key: `live-${social.key}`,
-    label: settings.labels?.[social.platform] ?? social.label,
+    label: social.label,
     url: social.url,
     description: null,
     group: settings.group?.(social.platform, social.featured) ?? null,
@@ -388,11 +386,8 @@ export function toEdition(meta: Meta, live: LiveSite, settings: LiveSettings): E
   const edition: Edition = {
     title: meta.title,
     key: meta.key,
-    status: meta.status,
-    domain: meta.domain,
     startDate: meta.startDate,
     endDate: meta.endDate,
-    sourceUrl: meta.sourceUrl,
     name: f.name,
     headline: settings.headline ? (settings.headline(f, live) ?? null) : f.headline,
     description: settings.description
