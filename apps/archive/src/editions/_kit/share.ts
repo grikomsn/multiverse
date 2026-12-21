@@ -1,7 +1,7 @@
 import type { Edition } from "../../lib/editions"
 
 /** Where a post lives today, for share links. */
-export const postAddress = (slug: string) => `https://nibras.co/blog/${slug}`
+export const postAddress = (slug: string) => `https://nibras.co/${slug}`
 
 /** Today's X handle without the "@", from the profile link. */
 export const xHandle = (edition: Edition) => {

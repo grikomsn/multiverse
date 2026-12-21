@@ -17,6 +17,9 @@ const TAGLINE = "Creating delightful web experiences using frontend technologies
 
 export const live: LiveSettings = {
   postUrl: (slug) => `https://griko.id/blog/${slug}`,
+  // The button under the intro of the home page.
+  links: (f) =>
+    f.scheduleUrl ? [{ label: "Schedule Meeting", url: f.scheduleUrl, group: "schedule" }] : [],
   pages: [
     { slug: "about", title: "About Me", description: "Get to know more about myself" },
     {

@@ -166,7 +166,7 @@ All steps done on 2026-11-16, one commit each:
   - Photos: v7 and v8 keep their about-page cover as a design asset. The 2023c polaroid is gone, and that about page shows only text.
   - Covers: every project and post cover sits in a fixed frame, because today's covers come in a few ratios.
   - Footers: "Made with" names Astro and the version's own CSS framework, "Hosted on" names Cloudflare, and copyright years run from 2018 to the build year (`_kit/colophon.ts`).
-  - Post pages share `nibras.co/blog/<slug>` on X with today's handle (`_kit/share.ts`).
+  - Post pages share `nibras.co/<slug>` on X with today's handle (`_kit/share.ts`).
 - Kept as 2018 copy because it is still true: v2's specialty cards and "Shameless plug" cards, which link to today's DEV, Medium and DeviantArt profiles. v9 keeps its tagline as its headline.
 - Removed because no current fact stands behind them: v5's now-playing page and ticker, v8's thanks page, v9's sponsors page and its unfinished post, v3's hello-world post and `griko.dev` links, 2022b's Unsplash credits.
 - Removed editions (2026-11-21): v4b, folded into v5 because they share one design (`/v4b/*` redirects to `/v5/`), and 2023b, which was never rebuilt.

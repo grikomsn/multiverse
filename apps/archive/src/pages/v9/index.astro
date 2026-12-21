@@ -16,22 +16,24 @@ const projects = (edition.projects ?? [])
   .slice(0, 4)
 const talks = (edition.talks ?? []).slice(0, 4)
 const posts = postEntries(edition).slice(0, 4)
+const schedule = edition.links?.find((link) => link.group === "schedule")
 ---
 
 <Layout>
   <section class="space-y-8">
     <div class="prose prose-invert py-[10vh] md:py-[20vh]">
       <Portable value={edition.intro} h2AsH1 />
-      <div class="not-prose pt-4">
-        <!-- /schedule was a DatoCMS-managed rewrite; its target is lost. -->
-        <span
-          class="inline-flex cursor-not-allowed items-center gap-3 rounded-lg bg-neutral-800/80 px-4 py-2 font-medium opacity-80 shadow-sm"
-          title="The scheduling link is no longer available"
-        >
-          <Icon name="calendar" class="h-5 w-5" />
-          <span>Schedule Meeting</span>
-        </span>
-      </div>
+      {schedule && (
+        <div class="not-prose pt-4">
+          <A
+            href={schedule.url}
+            class="inline-flex items-center gap-3 rounded-lg bg-neutral-800/80 px-4 py-2 font-medium shadow-sm transition-all hover:-translate-y-px hover:bg-neutral-700/80"
+          >
+            <Icon name="calendar" class="h-5 w-5" />
+            <span>{schedule.label}</span>
+          </A>
+        </div>
+      )}
     </div>
     <h3 class="text-lg text-gray-400">Recent projects</h3>
     <ul class="not-prose -mx-4 grid grid-cols-1 md:grid-cols-2">
