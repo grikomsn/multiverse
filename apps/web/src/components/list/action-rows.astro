@@ -36,6 +36,7 @@ const { actions, label } = Astro.props
             class="l-button"
             aria-label={`${action.label}: ${action.title}`}
             data-copy={action.copy}
+            data-cue="none"
           >
             {action.label}
           </button>
@@ -64,6 +65,7 @@ const { actions, label } = Astro.props
 
 <script>
   import { popText } from "@multiverse/ui/pop"
+  import { playSound } from "@multiverse/ui/sound"
 
   for (const rows of document.querySelectorAll<HTMLElement>("[data-action-rows]")) {
     const status = rows.querySelector<HTMLElement>("[data-copy-status]")
@@ -76,6 +78,7 @@ const { actions, label } = Astro.props
         } catch {
           text = "Copy failed"
         }
+        playSound(text === "Copied" ? "success" : "error")
         popText(button, text)
         if (status) status.textContent = text
         setTimeout(() => popText(button, original), 2000)

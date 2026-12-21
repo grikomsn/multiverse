@@ -44,10 +44,10 @@ const items = projects.map((project) => ({
   <div class="l-label pc-label">
     <h2 id={labelId}>{label}</h2>
     <span>
-      <button type="button" data-pc-prev aria-label="Show the project before">
+      <button type="button" data-pc-prev data-cue="select" aria-label="Show the project before">
         ←
       </button>
-      <button type="button" data-pc-next aria-label="Show the next project">
+      <button type="button" data-pc-next data-cue="select" aria-label="Show the next project">
         →
       </button>
       {more && <a href={more.href}>{more.text}</a>}

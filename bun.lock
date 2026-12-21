@@ -281,6 +281,7 @@
       "name": "@multiverse/ui",
       "version": "0.0.0",
       "dependencies": {
+        "@anaarsonist/ruido": "catalog:",
         "@multiverse/content": "workspace:*",
         "@multiverse/sanity": "workspace:*",
         "lucide-static": "catalog:",
@@ -304,6 +305,7 @@
     "workerd",
   ],
   "catalog": {
+    "@anaarsonist/ruido": "0.2.0",
     "@astrojs/check": "0.9.12",
     "@astrojs/sitemap": "3.7.4",
     "@changesets/cli": "3.0.3",
@@ -430,6 +432,8 @@
     "@algorithm.ts/lcs": ["@algorithm.ts/lcs@4.0.6", "", {}, "sha512-uu6TgA77++klfI1kM3q9LotWsTrzOzsnot8CmICzdNSG7GWxKvVb+IMMUVILrTbUKoLVfv2Js33PqfXnvkusag=="],
 
     "@alloc/quick-lru": ["@alloc/quick-lru@5.3.0", "", {}, "sha512-U4+70Pc5ZS9osnCBCE5Jha/ciHM+Yp+CNMNC/7HvYbNRk1Ldd+f7qO65W5qfhu/TCv+/ozljlXXe9Nj8419DMA=="],
+
+    "@anaarsonist/ruido": ["@anaarsonist/ruido@0.2.0", "", { "peerDependencies": { "react": ">=18", "vue": ">=3" }, "optionalPeers": ["react", "vue"] }, "sha512-eDS8ZhpgL1dSSNkQeDwmL3I192T4AdXXkC9HMDMuzLPhP1BNFz744Tj9Uh68LUW1HaWw2gq5WSRacbCPe6s2hg=="],
 
     "@architect/asap": ["@architect/asap@7.0.10", "", { "dependencies": { "@aws-lite/client": "~0.21.1", "@aws-lite/s3": "^0.1.21" } }, "sha512-oJjYDranGTCkp21bziF/fIxJfLTucitqg/ar5mmLPHyroNG3XF3SUIMvuNd1GNIe4oy40wvGEXvTToKYvUeOLA=="],
 

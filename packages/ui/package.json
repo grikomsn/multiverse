@@ -30,7 +30,9 @@
     "./nia": "./src/nia.ts",
     "./gri-moods": "./src/gri-moods.ts",
     "./command-bar.astro": "./src/command-bar.astro",
-    "./command-index": "./src/command-index.ts"
+    "./command-index": "./src/command-index.ts",
+    "./sound": "./src/sound.ts",
+    "./sound-toggle.astro": "./src/sound-toggle.astro"
   },
   "scripts": {
     "lint": "eslint .",
@@ -45,6 +47,7 @@
     "typescript": "catalog:"
   },
   "dependencies": {
+    "@anaarsonist/ruido": "catalog:",
     "@multiverse/content": "workspace:*",
     "@multiverse/sanity": "workspace:*",
     "lucide-static": "catalog:",

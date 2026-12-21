@@ -39,6 +39,7 @@
       "packages/*"
     ],
     "catalog": {
+      "@anaarsonist/ruido": "0.2.0",
       "@astrojs/check": "0.9.12",
       "@astrojs/sitemap": "3.7.4",
       "@changesets/cli": "3.0.3",

@@ -333,6 +333,28 @@ Decided on 2026-12-17, from five working options: a chat, a list of free times, 
 - While Gri writes, three dots move in a bubble, and the bubble grows into the message. A chosen answer moves from its button to its place. With reduced motion, nothing moves.
 - When Cal.com does not answer, the chat offers to try again. A link to the calendar is always under the chat, also for a reader with no JavaScript.
 
+## Sound
+
+Added on 2026-12-21, when the owner asked for sound effects in the whole site. nibras.co and the archive index have them. The older versions keep their original behavior and have none.
+
+- The sounds come from [ruido](https://ruido.ana.sh): code makes them in the browser, with no audio files. The theme is its "wood" (marimba and wood blocks in a small room), at half volume. Version 0.2.0 was two days old when it was added, so its code was read first. It has no dependencies and makes no requests.
+- A sound answers a press, a key or a message in the chat. Nothing plays when a page opens or under a pointer that only moves.
+- Sound is on until a reader turns it off, with the button next to the theme button or with "Turn the sound off" in the command bar. The browser keeps the choice (`sound` in `localStorage`), for each site on its own. `data-muted` on `<html>` says that it is off.
+- `packages/ui/src/sound.ts` has one listener for the page. A link or a button plays "tap", a button with `aria-pressed` plays "select", a `<summary>` plays "open" or "close", and a text field plays "type". `data-cue="toggle"` on an element names another cue.
+- `data-cue="none"` is for a press whose end is not known yet, such as a copy. The code of that part calls `playSound("success")` or `playSound("error")`.
+- A mouse plays a link when the button goes down, so the sound is heard before the next page opens.
+- `sound-engine.ts` holds ruido: 7 KB (Brotli), loaded when the reader first moves the pointer, touches the page or presses a key. It gives a cue a head start of 50 ms after a silence, because the audio clock jumps when it wakes and cuts the start of a sound.
+
+| Cue             | Where                                                                                |
+| --------------- | ------------------------------------------------------------------------------------ |
+| tap             | Links (softer) and buttons                                                           |
+| type            | Letters in the command bar and the chat; the reels of the face mixer                 |
+| select          | Rows of the command bar, projects, portraits, layers. Each mood of a face has a note |
+| toggle          | Theme, sound, and a face that springs back after a pull                              |
+| open, close     | The command bar, the portrait viewer, folded text                                    |
+| success, error  | A copy, the end of the chat, a calendar that does not answer                         |
+| notify, warning | A message from Gri; an answer that Gri cannot use                                    |
+
 ## Command bar
 
 Decided on 2026-11-23, from a board with five choices. The owner chose a dialog in the centre, an icon in the header, the dither veil, the mascot in the field and the full depth.

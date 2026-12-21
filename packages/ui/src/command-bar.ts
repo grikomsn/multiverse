@@ -32,6 +32,7 @@ import {
   Sun,
   SunMoon,
   TextSearch,
+  Volume2,
 } from "lucide-static"
 
 import {
@@ -46,6 +47,7 @@ import { onThemeChange } from "./dither"
 import { griSvg, type Mood } from "./gri"
 import { showMood } from "./gri-moods"
 import { lineIcon } from "./line-icon"
+import { playSound, setSound, soundOn } from "./sound"
 
 type SubKey = "versions" | "ai" | "theme"
 
@@ -101,6 +103,7 @@ const ICON = {
   dark: icon(Moon),
   system: icon(Monitor),
   text: icon(TextSearch),
+  sound: icon(Volume2),
 }
 
 /** `words` also find every row of the kind: "talk" lists the talks. */
@@ -175,6 +178,8 @@ function createBar(dialog: HTMLDialogElement) {
   let active = 0
   let sub: SubKey | undefined
   let closing = 0
+  /** The bar closes because of a row, and the row has its own sound. */
+  let answered = false
 
   // The face in the field, for a site whose icon is the mascot.
   let face: SVGSVGElement | null = null
@@ -254,6 +259,20 @@ function createBar(dialog: HTMLDialogElement) {
     }))
   }
 
+  function soundRow(): Row {
+    return {
+      group: "Actions",
+      title: soundOn() ? "Turn the sound off" : "Turn the sound on",
+      icon: ICON.sound,
+      meta: soundOn() ? "On" : "Off",
+      keywords: "mute unmute volume audio sounds",
+      run: () => {
+        setSound(!soundOn())
+        render(true)
+      },
+    }
+  }
+
   function mailRow(): Row | undefined {
     const email = index?.email
     if (!email) return
@@ -284,6 +303,7 @@ function createBar(dialog: HTMLDialogElement) {
   function otherActions(): Row[] {
     const group = "Actions"
     const found: Row[] = [
+      soundRow(),
       {
         group,
         title: "Download the resume",
@@ -567,6 +587,12 @@ function createBar(dialog: HTMLDialogElement) {
     input.focus()
   }
 
+  /** Goes to a second list, or back to the first one. */
+  function into(key: SubKey | undefined) {
+    playSound("select", { pitch: key ? 0 : -5 })
+    open(key)
+  }
+
   function close() {
     if (dialog.open) dialog.close()
   }
@@ -583,6 +609,7 @@ function createBar(dialog: HTMLDialogElement) {
     status.textContent = message
     if (!done) return
     feel("wink", 900)
+    answered = true
     clearTimeout(closing)
     closing = window.setTimeout(close, 700)
   }
@@ -598,8 +625,10 @@ function createBar(dialog: HTMLDialogElement) {
         await navigator.clipboard.writeText(await value)
       }
       report(element, "Copied", true)
+      playSound("success")
     } catch {
       report(element, "Copy failed", false)
+      playSound("error")
     }
   }
 
@@ -610,13 +639,17 @@ function createBar(dialog: HTMLDialogElement) {
     if (!row || !element) return
     if (row.href) {
       feel("wink", 900)
+      answered = true
       close()
       return
     }
     event?.preventDefault()
-    if (row.sub) open(row.sub)
+    if (row.sub) into(row.sub)
     else if (row.copy) void copy(row, element)
-    else row.run?.()
+    else {
+      playSound("toggle")
+      row.run?.()
+    }
   }
 
   input.addEventListener("input", () => {
@@ -639,6 +672,7 @@ function createBar(dialog: HTMLDialogElement) {
       event.preventDefault()
       if (rows.length === 0) return
       select((active + (event.key === "ArrowDown" ? 1 : rows.length - 1)) % rows.length)
+      playSound("select", { emphasis: "subtle" })
     } else if (event.key === "Enter") {
       event.preventDefault()
       const row = rows[active]
@@ -651,10 +685,10 @@ function createBar(dialog: HTMLDialogElement) {
       } else act(active)
     } else if (event.key === "Escape" && sub) {
       event.preventDefault()
-      open(undefined)
+      into(undefined)
     } else if (event.key === "Backspace" && sub && !input.value) {
       event.preventDefault()
-      open(undefined)
+      into(undefined)
     }
   })
 
@@ -670,7 +704,7 @@ function createBar(dialog: HTMLDialogElement) {
   list.addEventListener("pointerdown", (event) => {
     if (event.pointerType === "mouse") event.preventDefault()
   })
-  chip.addEventListener("click", () => open(undefined))
+  chip.addEventListener("click", () => into(undefined))
   part("close").addEventListener("click", close)
   // A click on the veil lands on the dialog itself: the panel is a child that covers it.
   dialog.addEventListener("click", (event) => {
@@ -683,6 +717,8 @@ function createBar(dialog: HTMLDialogElement) {
   view?.addEventListener("resize", fit)
 
   dialog.addEventListener("close", () => {
+    if (!answered) playSound("close", { emphasis: "subtle" })
+    answered = false
     clearTimeout(closing)
     clearTimeout(settle)
     sub = undefined
@@ -698,6 +734,7 @@ function createBar(dialog: HTMLDialogElement) {
     show() {
       fit()
       dialog.showModal()
+      playSound("open", { emphasis: "subtle" })
       render()
       input.focus()
     },

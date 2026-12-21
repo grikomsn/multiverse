@@ -17,6 +17,7 @@ import {
 } from "@multiverse/ui/dither"
 import { faces, look, showMood } from "@multiverse/ui/gri-moods"
 import { popText } from "@multiverse/ui/pop"
+import { playSound } from "@multiverse/ui/sound"
 
 const still = reducedMotion()
 const SPRING = "cubic-bezier(0.3, 1.45, 0.5, 1)"
@@ -32,6 +33,13 @@ const all = <T extends HTMLElement = HTMLElement>(
 const seconds = () => performance.now() / 1000
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
 const two = (value: number) => String(value).padStart(2, "0")
+
+/** The note of the mood at `index`: up a scale of five notes, which has no wrong step. */
+const SCALE = [0, 2, 4, 7, 9]
+const playMood = (index: number) =>
+  playSound("select", {
+    pitch: SCALE[index % 5]! + 12 * (Math.floor(index / 5) % 2) - 12,
+  })
 
 /** Call `run` once, when `element` comes near the view. */
 function near(element: Element, run: () => void, rootMargin = "0px 0px -10% 0px") {
@@ -135,6 +143,7 @@ function stage() {
     const mood = names[rest] ?? "smile"
     face.dataset.rest = mood
     showMood(face, mood)
+    playMood(rest)
   }
 
   // "Play all moods" shows every mood in turn, and stops at the smile.
@@ -244,6 +253,7 @@ function stage() {
         const hard =
           Math.hypot(vel.x, vel.y) > 1100 || Math.hypot(pos.x, pos.y) > root.clientWidth * 0.28
         showMood(face, hard ? "dizzy" : "laugh", hard ? 1900 : 1000)
+        playSound("toggle", hard ? { emphasis: "strong", pitch: -5 } : {})
         // The click that follows this release is not a press.
         pulled = true
         window.setTimeout(() => (pulled = false), 60)
@@ -347,6 +357,7 @@ function moodTiles() {
     })
     tile.addEventListener("click", () => {
       play()
+      playMood(tiles.indexOf(tile))
       for (const other of tiles) other.setAttribute("aria-pressed", String(other === tile))
       const file = fileOf(face, { round: true })
       for (const icon of icons) {
@@ -479,15 +490,18 @@ function mixer() {
         reels.map(async (reel, index) => {
           for (let step = 0; step < 6 + index * 5; step++) {
             set(reel, reel.at + 1, 1, false)
+            playSound("type", { emphasis: "subtle", pitch: index * 3 })
             await wait(70)
           }
           set(reel, ends[index] ?? 0)
+          playSound("select", { pitch: SCALE[index] })
           bob()
         }),
       )
       for (const button of buttons) button.disabled = false
     }
     sync()
+    playSound("success")
     spinning = false
   })
 
@@ -497,7 +511,10 @@ function mixer() {
   share?.addEventListener("click", async () => {
     touched = true
     sync()
-    if (!shareText || !(await copy(location.href))) return
+    if (!shareText) return
+    const copied = await copy(location.href)
+    playSound(copied ? "success" : "error")
+    if (!copied) return
     shareText.textContent = share.dataset.done ?? shareLabel
     window.setTimeout(() => (shareText.textContent = shareLabel), 1400)
   })
@@ -651,7 +668,10 @@ function dots() {
     redraw()
   })
   find("[data-dots-next]", root)?.addEventListener("click", () => void show(at + 1))
-  plate.addEventListener("click", () => void show(at + 1))
+  plate.addEventListener("click", () => {
+    playSound("select")
+    void show(at + 1)
+  })
 }
 
 /** The family, and where Gri lives: the small live copies of each face and place. */
@@ -737,7 +757,10 @@ function colors() {
     const value = button.dataset.color ?? ""
     const code = find("[data-color-value]", button)
     button.addEventListener("click", async () => {
-      if (!code || !(await copy(value))) return
+      if (!code) return
+      const copied = await copy(value)
+      playSound(copied ? "success" : "error")
+      if (!copied) return
       popText(code, "Copied")
       window.setTimeout(() => (code.textContent = value), 1300)
     })

@@ -33,7 +33,7 @@ const { origin = "", mascot } = Astro.props
       <span class="command-lead" data-command-lead>
         <Icon name="search" class="size-5" />
       </span>
-      <button type="button" class="command-chip" data-command-chip hidden></button>
+      <button type="button" class="command-chip" data-command-chip data-cue="none" hidden></button>
       <input
         type="text"
         role="combobox"
@@ -50,7 +50,13 @@ const { origin = "", mascot } = Astro.props
         autofocus
         data-command-input
       />
-      <button type="button" class="command-close" aria-label="Close" data-command-close>
+      <button
+        type="button"
+        class="command-close"
+        aria-label="Close"
+        data-command-close
+        data-cue="none"
+      >
         <kbd>esc</kbd>
         <Icon name="x" class="size-5" />
       </button>

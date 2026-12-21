@@ -1,0 +1,36 @@
+---
+/**
+ * The sound button, next to the theme button: on or off. Its icon and its name say which one
+ * is in use. It also starts the sounds of the page (`sound.ts`). Without JavaScript there is no
+ * sound, and the button stays hidden. The icon that shows follows `data-muted` on <html>
+ * (`interactions.css`).
+ */
+import { Volume2, VolumeOff } from "lucide-static"
+
+import { lineIcon } from "./line-icon"
+
+const ICONS = { on: Volume2, off: VolumeOff }
+---
+
+<button
+  type="button"
+  class="grid size-9 cursor-pointer place-items-center rounded-full text-soft transition-colors hover:bg-sunk hover:text-fg"
+  data-sound-toggle
+  data-cue="none"
+  hidden
+>
+  {Object.entries(ICONS).map(([state, icon]) => (
+    <Fragment set:html={lineIcon(icon, `sound-icon is-${state}`)} />
+  ))}
+</button>
+
+<script is:inline>
+  try {
+    document.documentElement.toggleAttribute("data-muted", localStorage.getItem("sound") === "off")
+  } catch {}
+</script>
+<script>
+  import { startSound } from "./sound"
+
+  startSound()
+</script>

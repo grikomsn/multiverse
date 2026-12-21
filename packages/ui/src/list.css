@@ -729,6 +729,10 @@ body.list .prose .l-rows li {
   justify-content: space-between;
 }
 
+.lf-icons {
+  display: flex;
+}
+
 .l-footer button {
   min-height: 1.5rem;
   cursor: pointer;

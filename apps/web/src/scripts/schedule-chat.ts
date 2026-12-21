@@ -5,6 +5,7 @@
  */
 import { reducedMotion } from "@multiverse/ui/dither"
 import { faces, showMood } from "@multiverse/ui/gri-moods"
+import { playSound } from "@multiverse/ui/sound"
 
 import {
   addDays,
@@ -321,6 +322,8 @@ async function ask(step: Step, ready = question(step), focus = true) {
       if (index) ({ dots } = await writing(turn, says))
       if (now !== round) return
       message(dots, says, index === next.says.length - 1)
+      // "oops" is the face for an answer that Gri cannot use.
+      playSound(next.mood === "oops" ? "warning" : "notify", { emphasis: "subtle" })
     }
   } catch {
     if (now === round) fail(turn, step)
@@ -342,6 +345,7 @@ async function ask(step: Step, ready = question(step), focus = true) {
 
 function fail(turn: HTMLElement, step: Step) {
   mood("sad")
+  playSound("error")
   add(turn, element("p", "ch-in is-last", "The calendar does not answer."))
   const box = element("div", "ch-choices")
   const again = element("button", "", "Try again")
@@ -420,6 +424,7 @@ async function finish() {
   add(turn, card)
   input.placeholder = "Press a message to change it"
   mood("laugh")
+  playSound("success")
   open.focus({ preventScroll: true })
 }
 

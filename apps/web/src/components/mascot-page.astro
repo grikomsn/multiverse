@@ -89,6 +89,7 @@ const FAMILY_COPY: Record<Who, { text: string; mood: Mood }> = {
         class="gri-stage-face"
         aria-label={`${name}, a cartoon face. Press it to show the next mood.`}
         data-stage-face
+        data-cue="none"
       >
         <Face who={who} moods={MOODS} />
       </button>
@@ -104,10 +105,10 @@ const FAMILY_COPY: Record<Who, { text: string; mood: Mood }> = {
     </p>
   </div>
   <p class="l-links gri-center">
-    <button type="button" class="l-button" data-stage-next>
+    <button type="button" class="l-button" data-stage-next data-cue="none">
       Next mood
     </button>
-    <button type="button" class="l-button" data-stage-play data-stop="Stop">
+    <button type="button" class="l-button" data-stage-play data-stop="Stop" data-cue="none">
       Play all moods
     </button>
   </p>
@@ -129,6 +130,7 @@ const FAMILY_COPY: Record<Who, { text: string; mood: Mood }> = {
             style={`--i: ${index}`}
             aria-pressed="false"
             data-mood-tile={mood}
+            data-cue="none"
           >
             <span class="gri-mood-face">
               <Face who={who} moods={[mood]} />
@@ -205,6 +207,7 @@ const FAMILY_COPY: Record<Who, { text: string; mood: Mood }> = {
                 class="gri-step"
                 aria-label={`Previous ${reel.title.toLowerCase()}`}
                 data-reel-step="-1"
+                data-cue="select"
               >
                 ←
               </button>
@@ -213,6 +216,7 @@ const FAMILY_COPY: Record<Who, { text: string; mood: Mood }> = {
                 class="gri-step"
                 aria-label={`Next ${reel.title.toLowerCase()}`}
                 data-reel-step="1"
+                data-cue="select"
               >
                 →
               </button>
@@ -220,10 +224,10 @@ const FAMILY_COPY: Record<Who, { text: string; mood: Mood }> = {
           ))}
         </ul>
         <p class="l-links mt-4">
-          <button type="button" class="l-button" data-mix>
+          <button type="button" class="l-button" data-mix data-cue="none">
             Mix a face
           </button>
-          <button type="button" class="l-button" data-mix-copy data-done="Copied">
+          <button type="button" class="l-button" data-mix-copy data-done="Copied" data-cue="none">
             <span>Copy the link</span>
           </button>
         </p>
@@ -255,7 +259,7 @@ const FAMILY_COPY: Record<Who, { text: string; mood: Mood }> = {
           <span>Dot size</span>
           <input type="range" min="2" max="9" step="1" value="3" data-dots-size />
         </label>
-        <button type="button" class="l-button" data-dots-next>
+        <button type="button" class="l-button" data-dots-next data-cue="select">
           Next mood
         </button>
       </div>
@@ -303,6 +307,7 @@ const FAMILY_COPY: Record<Who, { text: string; mood: Mood }> = {
             class="gri-color"
             style={`--swatch: ${palette[color.key]}; --i: ${index}`}
             data-color={palette[color.key]}
+            data-cue="none"
           >
             <span class="gri-color-dot" aria-hidden="true"></span>
             <b class="gri-name">{color.title}</b>

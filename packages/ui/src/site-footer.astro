@@ -1,12 +1,13 @@
 ---
 /**
  * The footer of nibras.co and the archive index: two short lists (the profiles and the feed, then the pages that
- * the header leaves out), and a last line with the name, the search and the theme.
+ * the header leaves out), and a last line with the name, the search, the sound and the theme.
  *
  * The heading of a list is its `data-group`, which the styles draw (`list.css`).
  */
 import { KEY_PAGES } from "@multiverse/sanity/constants"
 
+import SoundToggle from "./sound-toggle.astro"
 import ThemeToggle from "./theme-toggle.astro"
 
 interface Props {
@@ -60,10 +61,13 @@ const pages = sorted([
       © {new Date().getFullYear()} {name}
     </span>
     <span class="lf-tools">
-      <button type="button" data-command-open>
+      <button type="button" data-command-open data-cue="none">
         Search
       </button>
-      <ThemeToggle />
+      <span class="lf-icons">
+        <SoundToggle />
+        <ThemeToggle />
+      </span>
     </span>
   </p>
 </footer>
