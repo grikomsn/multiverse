@@ -29,10 +29,7 @@ export const VERSIONS_QUERY = defineQuery(`*[_type == "edition"] | order(startDa
 
 export const HOME_QUERY = defineQuery(`{
   "site": *[_id == "site"][0] { tagline },
-  "experience": *[_type == "experience"] | order(orderRank) { ${EXPERIENCE} },
-  "posts": *[_type == "post" && visibility == "listed"] | order(publishedAt desc) [0...5] {
-    _id, title, "slug": slug.current, publishedAt, excerpt
-  }
+  "experience": *[_type == "experience"] | order(orderRank) { ${EXPERIENCE} }
 }`)
 
 export const POSTS_QUERY =

@@ -2,7 +2,6 @@
 import { groupByOrganization } from "@multiverse/content/format"
 import { FALLBACK_GIVEN_NAME } from "@multiverse/sanity/constants"
 
-import Ago from "../components/list/ago.astro"
 import ProjectRow from "../components/list/project-row.astro"
 import BaseLayout from "../layouts/base.astro"
 import { getMetrics } from "../lib/metrics"
@@ -10,7 +9,7 @@ import { HOME_QUERY, PROJECT_PAGES_QUERY, SITE_SHELL_QUERY } from "../lib/querie
 import { sanity } from "../lib/sanity"
 
 // The row of icons shows every listed project that has a page, in Studio's order.
-const [{ profile, avatar }, { experience, posts }, pages] = await Promise.all([
+const [{ profile, avatar }, { experience }, pages] = await Promise.all([
   sanity.fetch(SITE_SHELL_QUERY),
   sanity.fetch(HOME_QUERY),
   sanity.fetch(PROJECT_PAGES_QUERY),
@@ -121,22 +120,4 @@ const structuredData = profile?.name && {
       />
     </section>
   )}
-
-  <section class="l-section" aria-labelledby="blog-label">
-    <h2 class="l-label" id="blog-label">
-      Blog <a href="/blog">All posts</a>
-    </h2>
-    <ul class="l-rows">
-      {posts.map((post) => (
-        <li>
-          <div>
-            <a href={`/${post.slug}`} style={`view-transition-name: post-${post.slug}`}>
-              {post.title}
-            </a>
-          </div>
-          <Ago date={post.publishedAt} />
-        </li>
-      ))}
-    </ul>
-  </section>
 </BaseLayout>
