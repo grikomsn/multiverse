@@ -21,6 +21,7 @@
     "./theme": "./src/theme.ts",
     "./og": "./src/og.ts",
     "./dither": "./src/dither.ts",
+    "./dither-trail": "./src/dither-trail.ts",
     "./dither-trail.astro": "./src/dither-trail.astro",
     "./face": "./src/face.ts",
     "./face.astro": "./src/face.astro",

@@ -13,6 +13,13 @@
  * shows while it is stronger than its gate: its place in the Bayer matrix, as everywhere in
  * `dither.ts`, with some noise, so the pattern is loose.
  *
+ * The dots belong to the page, not to the window: they stay with the text when the page scrolls.
+ * The canvas is a little taller than the window and moves along the page in steps (`shift`), so
+ * a long page costs the same as a short one.
+ *
+ * Other code can add pointers and waves (`ditherTrail()`): nibras.co draws the pointers of its
+ * other visitors (`apps/web/src/scripts/live.ts`).
+ *
  * It draws only while a dot is awake: nothing runs when the pointer rests. With reduced motion
  * it does nothing.
  */
@@ -45,6 +52,32 @@ const WAVE = {
 const NOISE = 0.45
 /** Life: the seconds between two generations, and how far the trail goes to drop a cluster. */
 const LIFE = { step: 0.1, every: [70, 170] } as const
+/** A pointer that moves further than this in one step, in dots, starts a new trail there. */
+const JUMP = 160
+/** The pointer of this window. Other pointers have other names. */
+const SELF = "self"
+
+/** A pointer, in dots of the page: where it is, and where its trail is, a little behind. */
+interface Pointer {
+  target: { x: number; y: number }
+  head: { x: number; y: number }
+  /** How far the trail still goes before it drops a cluster. */
+  left: number
+}
+
+/** What other code can do with the dots. Places are CSS pixels of the page. */
+export interface DitherTrail {
+  /** Moves the pointer with this name, and makes it if it is new. */
+  move: (name: string, x: number, y: number) => void
+  /** Removes the pointer with this name. Its dots end by themselves. */
+  leave: (name: string) => void
+  /** Sends a wave from a place. */
+  wave: (x: number, y: number) => void
+}
+
+let trail: DitherTrail | undefined
+/** The dots of this page, when the page has them. */
+export const ditherTrail = () => trail
 
 interface Box {
   left: number
@@ -62,10 +95,14 @@ const around = (a: Box, b: Box): Box => ({
   bottom: Math.max(a.bottom, b.bottom),
 })
 
-export function startDitherTrail(canvas: HTMLCanvasElement) {
+export function startDitherTrail(canvas: HTMLCanvasElement): DitherTrail {
   const context = canvas.getContext("2d")!
   let columns = 0
+  /** The rows of the canvas, and of the window. */
   let rows = 0
+  let view = 0
+  /** The row of the page at the top of the canvas. */
+  let origin = 0
   /** For each dot: how strong it is, when it shows (in seconds), and for how long. */
   let strength = new Float32Array(0)
   let shows = new Float64Array(0)
@@ -77,25 +114,29 @@ export function startDitherTrail(canvas: HTMLCanvasElement) {
   let ink = 0
   let frame = 0
   let last = 0
-  /** Where the pointer is, and where the trail is: it follows a little behind. In dots. */
-  let target: { x: number; y: number } | undefined
-  let head: { x: number; y: number } | undefined
+  const pointers = new Map<string, Pointer>()
   /** The part of the grid that has dots awake, so a frame does not read the others. */
   let box = EMPTY
   let colony: Colony = new Map()
   /** What a wave will drop, and when. */
   let drops: { shape: Shape; x: number; y: number; at: number }[] = []
   let born = 0
-  /** How far the trail still goes before it drops a cluster. */
-  let left = 100
+
+  /** The canvas is on the page at its `origin`. */
+  const place = () => (canvas.style.top = `${origin * PX}px`)
 
   const resize = () => {
-    columns = Math.ceil(innerWidth / PX)
-    rows = Math.ceil(innerHeight / PX)
+    columns = Math.ceil(document.documentElement.clientWidth / PX)
+    view = Math.ceil(innerHeight / PX)
+    // A third of a window above and below: the page can scroll that far before the canvas moves.
+    const spare = Math.ceil(view / 3)
+    rows = view + spare * 2
+    origin = Math.floor(scrollY / PX) - spare
     canvas.width = columns
     canvas.height = rows
     canvas.style.width = `${columns * PX}px`
     canvas.style.height = `${rows * PX}px`
+    place()
     const count = columns * rows
     strength = new Float32Array(count)
     shows = new Float64Array(count)
@@ -111,6 +152,53 @@ export function startDitherTrail(canvas: HTMLCanvasElement) {
     drops = []
   }
 
+  /** Move the canvas down the page by some rows. Dots that are awake stay where they are on the page. */
+  const shift = (by: number) => {
+    origin += by
+    place()
+    // Nothing is awake, so every dot is clear.
+    if (!frame) return
+    const cells = by * columns
+    if (Math.abs(by) >= rows) {
+      strength.fill(0)
+      dots.fill(0)
+      colony = new Map()
+      drops = []
+      box = EMPTY
+    } else {
+      // The gates move too, so a dot keeps its gate. The rows that come in take old gates.
+      for (const part of [strength, shows, lasts, gates, dots]) {
+        if (cells > 0) part.copyWithin(0, cells)
+        else part.copyWithin(-cells, 0, part.length + cells)
+      }
+      for (const part of [strength, dots]) {
+        if (cells > 0) part.fill(0, part.length - cells)
+        else part.fill(0, 0, -cells)
+      }
+      const moved: Colony = new Map()
+      for (const [at, energy] of colony) {
+        if (at - cells >= 0 && at - cells < strength.length) moved.set(at - cells, energy)
+      }
+      colony = moved
+      for (const drop of drops) drop.y -= by
+      const top = Math.max(0, box.top - by)
+      const bottom = Math.min(rows - 1, box.bottom - by)
+      box = top > bottom ? EMPTY : { ...box, top, bottom }
+    }
+    context.putImageData(image, 0, 0)
+  }
+
+  /** The page scrolled: keep the canvas around the window. */
+  const follow = () => {
+    if (!columns) return
+    // The pointer is at a new place on the page, with no line from the old one.
+    pointers.delete(SELF)
+    const top = Math.floor(scrollY / PX)
+    const least = (rows - view) >> 3
+    if (top - origin >= least && origin + rows - top - view >= least) return
+    shift(top - ((rows - view) >> 1) - origin)
+  }
+
   const readInk = () => {
     const [red, green, blue, alpha] = inkOf(canvas)
     ink = ((alpha << 24) | (blue << 16) | (green << 8) | red) >>> 0
@@ -124,6 +212,7 @@ export function startDitherTrail(canvas: HTMLCanvasElement) {
     bottom: Math.min(rows - 1, Math.ceil(y + reach)),
   })
 
+  /** Wake the dots around a place on the canvas. */
   const wake = (x: number, y: number, reach: number, now: number) => {
     const part = square(x, y, reach)
     if (part.left > part.right || part.top > part.bottom) return
@@ -222,24 +311,34 @@ export function startDitherTrail(canvas: HTMLCanvasElement) {
     const seconds = Math.max(0, Math.min(0.05, now - last))
     last = now
     let moving = false
-    if (target && head) {
-      const ease = 1 - Math.exp(-seconds * 14)
+    const ease = 1 - Math.exp(-seconds * 14)
+    for (const pointer of pointers.values()) {
+      const { target, head } = pointer
+      const gap = Math.hypot(target.x - head.x, target.y - head.y)
+      if (gap <= 0.3) continue
+      if (gap > JUMP) {
+        pointer.head = { ...target }
+        continue
+      }
+      moving = true
       const dx = (target.x - head.x) * ease
       const dy = (target.y - head.y) * ease
       const distance = Math.hypot(dx, dy)
-      moving = Math.hypot(target.x - head.x, target.y - head.y) > 0.3
-      if (moving && distance > 0) {
-        const speed = Math.min(1, distance / Math.max(seconds, 0.001) / 400)
-        const reach = REACH[0] + (REACH[1] - REACH[0]) * speed
-        const steps = Math.ceil(distance / (reach / 3))
-        for (let step = 1; step <= steps; step++)
-          wake(head.x + (dx * step) / steps, head.y + (dy * step) / steps, reach, now)
-        head = { x: head.x + dx, y: head.y + dy }
-        left -= distance
-        if (left < 0) {
-          left = between(...LIFE.every)
-          settle(cluster(), head.x + between(-8, 8), head.y + between(-8, 8))
-        }
+      if (distance === 0) continue
+      const speed = Math.min(1, distance / Math.max(seconds, 0.001) / 400)
+      const reach = REACH[0] + (REACH[1] - REACH[0]) * speed
+      const steps = Math.ceil(distance / (reach / 3))
+      for (let step = 1; step <= steps; step++) {
+        const x = head.x + (dx * step) / steps
+        const y = head.y + (dy * step) / steps
+        wake(x, y - origin, reach, now)
+      }
+      pointer.head = { x: head.x + dx, y: head.y + dy }
+      pointer.left -= distance
+      if (pointer.left < 0) {
+        pointer.left = between(...LIFE.every)
+        const { x, y } = pointer.head
+        settle(cluster(), x + between(-8, 8), y - origin + between(-8, 8))
       }
     }
     draw(now)
@@ -280,14 +379,18 @@ export function startDitherTrail(canvas: HTMLCanvasElement) {
     }
   }
 
-  /** A click: choose when each dot of the wave shows. The frames after it only draw. */
-  const send = (event: MouseEvent) => {
+  /**
+   * A click at a place on the page: choose when each dot of the wave shows. The frames after it
+   * only draw.
+   */
+  const send = (pageX: number, pageY: number) => {
     if (reducedMotion()) return
     run()
     const start = performance.now() / 1000
-    const x = event.clientX / PX
-    const y = event.clientY / PX
-    const long = Math.max(columns, rows)
+    const x = pageX / PX
+    const y = pageY / PX - origin
+    // A wave is as large as the window, not as the canvas.
+    const long = Math.max(columns, view)
     const reach = between(...WAVE.reach) * long
     const time = between(...WAVE.time)
     const slows = between(...WAVE.slows)
@@ -300,8 +403,16 @@ export function startDitherTrail(canvas: HTMLCanvasElement) {
     /** The seconds until the wave is there: it starts fast and slows down. */
     const arrives = (part: number) => time * (1 - (1 - part) ** (1 / slows))
 
-    for (let row = 0; row < rows; row++) {
-      for (let column = 0; column < columns; column++) {
+    // The wave can reach this far where its edge bends out. It stops a little outside the
+    // window: the rest of the canvas is spare room for the scroll, and nobody sees it now.
+    const area = square(x, y, reach / Math.max(0.2, 1 - bend * 1.4))
+    const top = Math.floor(scrollY / PX) - origin
+    const spare = (rows - view) >> 2
+    area.top = Math.max(area.top, top - spare)
+    area.bottom = Math.min(area.bottom, top + view + spare)
+    if (area.left > area.right || area.top > area.bottom) return
+    for (let row = area.top; row <= area.bottom; row++) {
+      for (let column = area.left; column <= area.right; column++) {
         // Half of the dots take part, and a high gate never opens: most of the page costs nothing.
         const at = row * columns + column
         if (gates[at]! > WAVE.peak || strength[at]! > 0 || Math.random() < 0.5) continue
@@ -315,7 +426,7 @@ export function startDitherTrail(canvas: HTMLCanvasElement) {
         lasts[at] = 0.18 + Math.random() ** 4 * 1.6
       }
     }
-    box = around(box, square(x, y, reach / Math.max(0.2, 1 - bend * 1.4)))
+    box = around(box, area)
 
     settle(SPROUT, x, y)
     const count = Math.round(between(...WAVE.drops))
@@ -335,15 +446,30 @@ export function startDitherTrail(canvas: HTMLCanvasElement) {
     }
   }
 
-  addEventListener("resize", () => columns && resize())
+  /** A pointer is at a place on the page, in CSS pixels. */
+  const move = (name: string, x: number, y: number) => {
+    if (reducedMotion()) return
+    const target = { x: x / PX, y: y / PX }
+    const pointer = pointers.get(name)
+    if (pointer) pointer.target = target
+    else pointers.set(name, { target, head: { ...target }, left: 100 })
+    run()
+  }
+
+  // A phone changes the height of its window while the page scrolls, when its address bar
+  // goes. The canvas has room for that, so only a real change of size starts it again.
+  addEventListener("resize", () => {
+    if (!columns) return
+    const wide = Math.ceil(document.documentElement.clientWidth / PX)
+    const high = Math.ceil(innerHeight / PX)
+    if (wide !== columns || high > view * 1.3 || high < view * 0.6) resize()
+  })
+  addEventListener("scroll", follow, { passive: true })
   onThemeChange(readInk)
   addEventListener(
     "pointermove",
     (event) => {
-      if (event.pointerType === "touch" || reducedMotion()) return
-      target = { x: event.clientX / PX, y: event.clientY / PX }
-      head ??= target
-      run()
+      if (event.pointerType !== "touch") move(SELF, event.pageX, event.pageY)
     },
     { passive: true },
   )
@@ -354,13 +480,20 @@ export function startDitherTrail(canvas: HTMLCanvasElement) {
     "pointerdown",
     (event) => {
       touch = event.pointerType === "touch"
-      if (!touch && event.button === 0) send(event)
+      if (!touch && event.button === 0) send(event.pageX, event.pageY)
     },
     { passive: true },
   )
   addEventListener("click", (event) => {
-    if (touch && event.detail > 0) send(event)
+    if (touch && event.detail > 0) send(event.pageX, event.pageY)
   })
   // The trail starts again where the pointer comes back, with no line across the page.
-  document.documentElement.addEventListener("pointerleave", () => (target = head = undefined))
+  document.documentElement.addEventListener("pointerleave", () => pointers.delete(SELF))
+
+  trail = {
+    move: (name, x, y) => name !== SELF && move(name, x, y),
+    leave: (name) => name !== SELF && pointers.delete(name),
+    wave: send,
+  }
+  return trail
 }

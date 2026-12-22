@@ -119,15 +119,24 @@
  * each dot, so it must scale without smoothing.
  */
 
-/* The dots that answer the pointer (dither-trail.ts), behind the whole page. */
+/*
+ * The dots that answer the pointer (dither-trail.ts), behind the whole page. The layer is as
+ * large as the page and scrolls with it. Its canvas is smaller, and the script moves it.
+ */
 .dither-trail {
-  position: fixed;
-  top: 0;
-  left: 0;
+  position: absolute;
+  inset: 0;
   z-index: -1;
+  overflow: clip;
   pointer-events: none;
   color: var(--color-trail);
-  image-rendering: pixelated;
+
+  & canvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+    image-rendering: pixelated;
+  }
 }
 
 :is(.dither-mark, .develop) canvas,

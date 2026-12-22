@@ -1,12 +1,15 @@
 ---
 /**
  * Faint dither dots behind a page that answer the pointer: a trail, a wave on a click, and a
- * little life (`dither-trail.ts`). Put it once in the <body>, with `isolation: isolate` on the
- * body, so it shows over the ground of the page and under its content.
+ * little life (`dither-trail.ts`). The dots stay on the page when it scrolls. Put it once in the
+ * <body>, with `position: relative` and `isolation: isolate` on the body: the layer covers the
+ * whole page, over its ground and under its content.
  */
 ---
 
-<canvas class="dither-trail" data-dither-trail data-print="hide" aria-hidden="true"></canvas>
+<div class="dither-trail" data-print="hide" aria-hidden="true">
+  <canvas data-dither-trail></canvas>
+</div>
 
 <script>
   import { startDitherTrail } from "./dither-trail"
