@@ -1,7 +1,9 @@
 ---
 /**
- * The command bar: one field that searches the site and runs its actions. ⌘K, Ctrl K or `/`
- * opens it, and so does a button marked `data-command-open` (the header has one).
+ * The command bar: one field that searches the site and runs its actions. ⌘K or Ctrl K opens
+ * it, and so does a button marked `data-command-open` (the footer has one). `/` opened it too
+ * until 2026-12-22: that key is now for the live visitors of nibras.co
+ * (`apps/web/src/scripts/live.ts`), and no site opens the bar with it.
  *
  * This file is only the dialog. The first request for the bar loads `command-bar.ts`, which
  * fills the list, so a page pays about 1 KB for a bar that most readers never open. Without
@@ -94,15 +96,9 @@ const { origin = "", mascot } = Astro.props
         button.addEventListener(hint, prepare, { once: true, passive: true })
       }
     }
-    const typing = (target: EventTarget | null) =>
-      target instanceof HTMLElement &&
-      (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName))
     addEventListener("keydown", (event) => {
-      if (event.defaultPrevented || event.isComposing || event.altKey) return
-      const modifier = event.metaKey || event.ctrlKey
-      const keys = modifier && !event.shiftKey && event.key.toLowerCase() === "k"
-      const slash = event.key === "/" && !modifier && !typing(event.target)
-      if (!keys && !slash) return
+      if (event.defaultPrevented || event.isComposing || event.altKey || event.shiftKey) return
+      if (!(event.metaKey || event.ctrlKey) || event.key.toLowerCase() !== "k") return
       event.preventDefault()
       toggle()
     })

@@ -257,7 +257,7 @@ Added on 2026-12-21, when the owner asked for sound effects in the whole site. n
 
 Decided on 2026-11-23, from a board with five choices. The owner chose a dialog in the centre, an icon in the header, the dither veil, the mascot in the field and the full depth.
 
-- ⌘K, Ctrl K or `/` opens the bar, and so does the search button in the footer. nibras.co and the archive index have it. The older versions keep their original look and have no bar.
+- ⌘K or Ctrl K opens the bar, and so does the search button in the footer. `/` opened it too until 2026-12-22 (owner's choice): that key now opens the field of the live visitors ([apps/web.md](apps/web.md#live-visitors)). nibras.co and the archive index have it. The older versions keep their original look and have no bar.
 - `packages/ui/src/command-bar.astro` is the dialog: a native `<dialog>`, so the browser keeps the focus inside and Escape closes it. `command-bar.ts` loads the first time someone asks for the bar. A page carries about 1.5 KB for it (gzip); the script is 8 KB (Brotli) and most readers never load it.
 - No library. `cmdk` needs React, and these sites send none.
 - The bar reads two files from nibras.co. `/commands.json` (2 KB) has the title and the address of every page, post, role, project and talk, the older versions and the profile links. `/llms.json` (42 KB) has the text of every page; it loads at the second letter of a search.
