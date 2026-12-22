@@ -6,7 +6,7 @@ Monorepo for Griko Nibras's sites and the Sanity CMS that feeds them. Becomes th
 
 | Path                           | What                                                                                       |
 | ------------------------------ | ------------------------------------------------------------------------------------------ |
-| `apps/web`                     | nibras.co — Astro 7, static; Worker for `/mcp`, `/resume.pdf`, Markdown answers            |
+| `apps/web`                     | nibras.co — Astro 7, static; Worker for `/mcp`, `/live`, `/resume.pdf`, Markdown answers   |
 | `apps/archive`                 | archive.nibras.co — every past version, rebuilt, under `/<edition>/`                       |
 | `apps/links`                   | nbr.st — short links; one Worker that reads KV, with caching and pattern rules             |
 | `apps/studio`                  | Sanity Studio (project `lboasusv`, dataset `production`); one-off `scripts/`               |
@@ -31,6 +31,7 @@ bun install
 bun scripts/make-app-icons.ts     # the drawn app icons of projects, into apps/web/public/icons/projects/
 bun run dev                      # all apps via Turbo
 bun run --filter web dev         # http://localhost:4321
+bun run --filter web dev:worker  # the Worker on :8787, next to the dev server: the live visitors need it
 GITHUB_TOKEN=$(gh auth token) bun run --filter web dev  # project stars without GitHub's 60/hour limit
 ./scripts/fetch-allo.sh && SITE_FONT=allo bun run --filter web dev  # Allo (OFL) instead of Timeless Sans, for checkouts without the licensed fonts
 bun run --filter archive dev     # http://localhost:4322 (Astro 7 daemonizes; `astro dev stop`)

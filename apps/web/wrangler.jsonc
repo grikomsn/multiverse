@@ -18,6 +18,7 @@
       "/resume/",
       "/mcp",
       "/mcp/*",
+      "/live",
       "/resume.pdf",
       "/og/*",
       "/resume.png",
@@ -26,6 +27,9 @@
   "browser": { "binding": "BROWSER", "remote": true },
   "r2_buckets": [{ "binding": "BLOB", "bucket_name": "blob1", "remote": true }],
   "version_metadata": { "binding": "CF_VERSION_METADATA" },
+  // The live visitors: one Durable Object with a WebSocket for each (`src/worker/live.ts`).
+  "durable_objects": { "bindings": [{ "name": "LIVE", "class_name": "Live" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Live"] }],
   // Logs, Issues and traces. Traces show the slow calls: Browser Rendering, R2, Sanity.
   // See docs/deploy.md#observability.
   "observability": {

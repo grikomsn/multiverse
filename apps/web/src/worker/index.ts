@@ -1,11 +1,17 @@
 import { withRange } from "@multiverse/content/range"
 
+import { LIVE_PATH } from "../lib/live"
+import { handleLive } from "./live"
 import { mcpHandler } from "./mcp"
 import { handleResumePdf } from "./pdf"
 
+// The Durable Object of the live visitors. Wrangler finds its class in this file.
+export { Live } from "./live"
+
 /*
  * Static assets are served without the Worker, except the paths in `run_worker_first`
- * (wrangler.jsonc): `/`, `/resume`, `/mcp`, `/resume.pdf` and the pictures of the social cards.
+ * (wrangler.jsonc): `/`, `/resume`, `/mcp`, `/live`, `/resume.pdf` and the pictures of the
+ * social cards.
  */
 export default {
   async fetch(request, env, ctx) {
@@ -14,6 +20,7 @@ export default {
 
     if (path === "/mcp" || path.startsWith("/mcp/")) return mcpHandler(request, env, ctx)
     if (path === "/resume.pdf") return handleResumePdf(request, env)
+    if (path === LIVE_PATH) return handleLive(request, env)
     // Signal reads a link's picture in parts. The assets answer with the whole file, so the
     // Worker cuts the part (`withRange`).
     if (path.startsWith("/og/") || path === "/resume.png") {

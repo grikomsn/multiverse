@@ -33,6 +33,10 @@ A rule runs only for a proxied name. Names without a Worker have a placeholder r
 
 The workflow does nothing until the repository variable `DEPLOY` is `true`. Set it to `false` to stop deploys without a commit.
 
+### Durable Object
+
+`multiverse-web` has one Durable Object class, `Live`, for the live visitors ([apps/web.md](apps/web.md#live-visitors)). `migrations` in `apps/web/wrangler.jsonc` names it, and the first deploy with that entry makes it. It is a SQLite class, which the Workers Free plan allows, and it stores nothing. Its WebSockets hibernate: an open socket that sends nothing costs nothing, and 20 messages from browsers count as one request. To remove the class, add a migration with `deleted_classes`; do not only delete the entry.
+
 ### Fonts
 
 The build needs `assets/fonts/web/timeless-sans.woff2` and the three files of the resume PDF (`timeless-sans-400.woff2`, `-600` and `-700`), which must not enter git. A copy is in the private R2 bucket `multiverse-build` (no public access). The workflow downloads them with `./scripts/r2-fonts.sh get`. After `./scripts/subset-fonts.sh` writes new files, upload them with `./scripts/r2-fonts.sh put`.
