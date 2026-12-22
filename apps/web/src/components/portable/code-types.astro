@@ -1,0 +1,14 @@
+---
+/**
+ * The script and the styles of the type tooltips, once for a page that has a code block with
+ * types (`rich-text.astro`). Other pages get neither.
+ */
+import css from "../../styles/code-types.css?inline"
+---
+
+<style is:inline set:html={css}></style>
+<script>
+  import { register } from "shiki-twoslash-renderer/elements"
+
+  register()
+</script>

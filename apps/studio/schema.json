@@ -123,6 +123,20 @@
             "type": "string"
           },
           "optional": false
+        },
+        "showTypes": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "boolean"
+          },
+          "optional": true
+        },
+        "typesSetup": {
+          "type": "objectAttribute",
+          "value": {
+            "type": "string"
+          },
+          "optional": true
         }
       }
     }

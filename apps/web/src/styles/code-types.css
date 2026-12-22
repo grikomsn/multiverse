@@ -1,0 +1,100 @@
+/*
+ * The types in a code block (`components/portable/code-types.astro`). The elements come from
+ * shiki-twoslash-renderer; the look is the site's own. The popup sits in the top layer (a
+ * popover), so the block's scroll box does not cut it.
+ */
+twoslash-root,
+twoslash-trigger {
+  display: inline;
+}
+
+/* Without the script there is no tooltip, and the types stay out of the code. */
+twoslash-positioner:not(:defined),
+twoslash-popup:not(:defined) {
+  display: none;
+}
+
+/* A block with types shows it: its names get a dotted line while the pointer is on the block. */
+.twoslash-hover {
+  text-decoration: underline dotted transparent;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.3em;
+  transition: text-decoration-color 200ms var(--ease-out-quart);
+}
+
+.twoslash:hover .twoslash-hover {
+  text-decoration-color: color-mix(in oklab, currentColor 45%, transparent);
+}
+
+.twoslash twoslash-positioner {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: visible;
+  background: none;
+  pointer-events: none;
+}
+
+.twoslash twoslash-popup[data-state] {
+  display: flex;
+  flex-direction: column;
+  width: max-content;
+  max-width: min(34rem, calc(100vw - 2rem));
+  max-height: 18rem;
+  overflow: hidden;
+  border: 1px solid var(--color-line);
+  border-radius: 0.5rem;
+  background-color: var(--color-card);
+  box-shadow: 0 4px 16px rgb(0 0 0 / 0.1);
+  color: var(--color-fg);
+  font-size: 0.75rem;
+  line-height: 1.55;
+  text-align: left;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  user-select: none;
+  transition: opacity 120ms var(--ease-out-quart);
+}
+
+.twoslash twoslash-popup[data-state="closed"] {
+  opacity: 0;
+}
+
+.twoslash :is(.twoslash-popup-code, .twoslash-popup-docs) {
+  display: block;
+  padding: 0.5rem 0.75rem;
+}
+
+/* The code in a popup has no box of its own: the prose gives one to `pre` and to `code`. */
+.twoslash twoslash-popup :is(pre, code) {
+  overflow: visible;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  font-size: inherit;
+  line-height: inherit;
+  white-space: inherit;
+}
+
+.twoslash twoslash-popup :is(pre, pre code) {
+  padding: 0;
+}
+
+.twoslash .twoslash-popup-docs {
+  border-top: 1px solid var(--color-line);
+  color: var(--color-soft);
+  font-family: var(--font-sans);
+  white-space: normal;
+}
+
+@media print {
+  .twoslash twoslash-positioner {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .twoslash :is(.twoslash-hover, twoslash-popup) {
+    transition: none;
+  }
+}

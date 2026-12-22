@@ -2,7 +2,9 @@
 import { PortableText } from "astro-portabletext"
 import type { PortableTextProps } from "astro-portabletext/types"
 
+import { showsTypes, type TypedBlock } from "../lib/typed-block"
 import CodeBlock from "./portable/code-block.astro"
+import CodeTypes from "./portable/code-types.astro"
 import Embed from "./portable/embed.astro"
 import Figure from "./portable/figure.astro"
 import ProfileLinks from "./portable/profile-links.astro"
@@ -10,6 +12,9 @@ import ProfileLinks from "./portable/profile-links.astro"
 type Props = { value: PortableTextProps["value"] | null | undefined }
 
 const { value } = Astro.props
+const hasTypes = [value ?? []]
+  .flat()
+  .some((node) => node._type === "codeBlock" && showsTypes(node as TypedBlock))
 ---
 
 {value && (
@@ -20,3 +25,4 @@ const { value } = Astro.props
     }}
   />
 )}
+{hasTypes && <CodeTypes />}

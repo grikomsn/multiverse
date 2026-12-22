@@ -66,6 +66,18 @@ The "Community" section of Work has the heading "Volunteering" on the resume, wh
 
 To test a change, print `/resume/ats` to a PDF and read its text with two tools, for example pdfminer and pypdf. The lines must come out in the order of the page, and each date on the line of its title.
 
+## Types in code blocks
+
+A code block in TypeScript can show the type of each name in a tooltip, under the pointer or after a tap. Turn on "Show Types" on the block in Studio.
+
+- TypeScript reads the block during the build ([Twoslash](https://twoslash.netlify.app/), `src/lib/code-types.ts`). The browser gets the finished text.
+- The code must pass a strict type check. **A type error stops the build**, so a tooltip is never a guess. Run `bun run --filter web dev` and open the post before you publish it.
+- "Types Setup" holds what the code needs and the post does not show. It goes before the code. For a package, copy its declarations from the version that the post is about, and name the version in a comment. Start each file with `// @filename: name.d.ts`, and end with the name of the file for the code, such as `// @filename: index.tsx`. The types of Node and React are there already.
+- The post `exploring-undocumented-get-initial-props-properties-on-next-js` is an example.
+- The elements come from `shiki-twoslash-renderer`, and `src/styles/code-types.css` gives them the look of the site. Only a page with such a block loads the script (13 KB with Brotli) and the styles (`components/portable/code-types.astro`).
+- A name in the code does not take the focus of the keyboard: a block can have 60 of them, and each would be a stop for the Tab key.
+- The feeds, the Markdown pages and the archive show the code with no types.
+
 ## Performance
 
 Measured on 2026-11-22 with mobile Lighthouse 13.6.0: a slow 4G network and a slow phone, both simulated. The build was served from a local server with Brotli. 14 pages, three runs each, the middle value.

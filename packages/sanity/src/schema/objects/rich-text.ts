@@ -5,6 +5,8 @@ import { LinkIcon } from "@sanity/icons/Link"
 import { UsersIcon } from "@sanity/icons/Users"
 import { defineArrayMember, defineField, defineType } from "sanity"
 
+import { TYPED_LANGUAGES } from "../../constants"
+
 export const codeBlock = defineType({
   name: "codeBlock",
   type: "object",
@@ -17,6 +19,21 @@ export const codeBlock = defineType({
       type: "text",
       rows: 12,
       validation: (rule) => rule.required(),
+    }),
+    defineField({
+      name: "showTypes",
+      type: "boolean",
+      description:
+        "nibras.co shows the type of each name in a tooltip. The code must pass a type check, or the site does not build.",
+      hidden: ({ parent }) => !TYPED_LANGUAGES.includes(parent?.language),
+    }),
+    defineField({
+      name: "typesSetup",
+      type: "text",
+      rows: 8,
+      description:
+        "TypeScript that the code needs but the post does not show, such as the types of a package. It goes before the code.",
+      hidden: ({ parent }) => !parent?.showTypes || !TYPED_LANGUAGES.includes(parent?.language),
     }),
   ],
   preview: {

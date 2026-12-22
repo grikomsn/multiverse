@@ -388,6 +388,9 @@ canvas.develop {
   .astro-code,
   .astro-code span {
     color: light-dark(var(--shiki-light), var(--shiki-dark)) !important;
+  }
+
+  .astro-code {
     background-color: light-dark(var(--shiki-light-bg), var(--shiki-dark-bg)) !important;
   }
 }

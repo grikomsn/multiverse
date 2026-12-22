@@ -112,3 +112,6 @@ export const KEY_PAGES = [
   { slug: "now", label: "Now", nav: false },
   { slug: "uses", label: "Uses", nav: false },
 ] as const
+
+/** The languages of a code block that can show types (`showTypes`), because TypeScript reads them. */
+export const TYPED_LANGUAGES: readonly string[] = ["ts", "tsx", "typescript"]

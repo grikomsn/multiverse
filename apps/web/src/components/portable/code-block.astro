@@ -2,9 +2,11 @@
 import { Code } from "astro:components"
 import type { ComponentProps } from "astro/types"
 
-type Props = { node: { code?: string; language?: string | null; filename?: string | null } }
+import { showsTypes, type TypedBlock } from "../../lib/typed-block"
 
-const { code = "", language, filename } = Astro.props.node
+type Props = { node: TypedBlock & { code?: string; filename?: string | null } }
+
+const { code = "", language, filename, typesSetup } = Astro.props.node
 const LANGS: Record<string, string> = {
   sh: "bash",
   shell: "bash",
@@ -19,22 +21,23 @@ const CLEARER: [RegExp, string][] = [
   [/--shiki-light:#E36209/gi, "--shiki-light:#BC4C00"],
   [/--shiki-dark:#768390/gi, "--shiki-dark:#909DAB"],
 ]
-const contrast: NonNullable<ComponentProps<typeof Code>["transformers"]>[number] = {
-  span(node) {
-    const style = node.properties.style
-    if (typeof style !== "string") return
-    node.properties.style = CLEARER.reduce((text, [from, to]) => text.replace(from, to), style)
-  },
+type Transformer = NonNullable<ComponentProps<typeof Code>["transformers"]>[number]
+// On the finished HTML, so the code in a type tooltip gets the clearer colors too.
+const contrast: Transformer = {
+  postprocess: (html) => CLEARER.reduce((text, [from, to]) => text.replace(from, to), html),
 }
+
+// TypeScript loads only for a block that shows its types.
+const types = showsTypes(Astro.props.node) ? await import("../../lib/code-types") : undefined
 ---
 
 <div>
   {filename && <p class="mb-1 font-mono text-xs text-soft">{filename}</p>}
   <Code
-    code={code}
+    code={types ? types.withSetup(code, typesSetup) : code}
     lang={lang as never}
     themes={{ light: "github-light", dark: "github-dark-dimmed" }}
     defaultColor={false}
-    transformers={[contrast]}
+    transformers={types ? [types.codeTypes, contrast] : [contrast]}
   />
 </div>

@@ -33,6 +33,8 @@ Sanity project `lboasusv`, dataset `production` (public; see the privacy note in
 
 Objects: `partialDate`, `figure` (image + alt/caption), `socialLink`, `richText` (blocks, figure, `codeBlock`, `embed`, `profileLinks`), `editionAsset`, `package`.
 
+A `codeBlock` in TypeScript can show the type of each name (`showTypes`). Its `typesSetup` holds the declarations that the code needs and the post does not show, so `code` is always only what a reader sees. Only nibras.co reads the two fields. See [apps/web.md](apps/web.md#types-in-code-blocks).
+
 A link in rich text points at a post or page by reference (`internal`) or at a URL (`href`). Queries turn a reference into `/<slug>` (`https://nibras.co/<slug>` in the archive), so renderers only see `href`.
 
 ## Redirects
@@ -66,6 +68,7 @@ Imported 2026-11-15 by `apps/studio/scripts/migrate-zp0drmxt.ts` (148 documents,
 | Apps list (2026-11-28)         | No script. `project` gained `tagline` and the statuses `waitlist` and `beta`. Written in one transaction: `project-notnow` and `project-mascotify`, a tagline and a dot icon for the six featured projects, and r8ro moved up in the order. Backup: `tmp/backup-production-2026-11-28.tar.gz`                                                                                                                                                                                                    |
 | Work icons (2026-11-30)        | No script. A dot icon on a grid of 12 for the 13 projects that are not featured, published together. The old icons stay as assets. Backup of the old references: `tmp/backup-project-icons-2026-11-30.json`; full export after the change: `tmp/backup-production-2026-11-30.tar.gz`                                                                                                                                                                                                             |
 | Unlisted projects (2026-12-17) | No script. `project` gained `visibility`, the field that posts and pages have. Written in one transaction: `project-universe` and `project-stickers` set to unlisted. The other projects have no value, which means listed                                                                                                                                                                                                                                                                       |
+| Code types (2026-12-22)        | No script. `codeBlock` gained `showTypes` and `typesSetup`. Written in one transaction: the six TypeScript blocks of four posts. The code and the text did not change. Backup: `tmp/backup-code-types-2026-12-22.json`                                                                                                                                                                                                                                                                           |
 
 The first migration dropped the Deno registry post's figures. `cleanup-model.ts` put its 13 figures back from 2023b's copy of the article.
 

@@ -38,6 +38,8 @@ export type CodeBlock = {
   language?: string
   filename?: string
   code: string
+  showTypes?: boolean
+  typesSetup?: string
 }
 
 export type PostReference = {
@@ -848,6 +850,8 @@ export type LIVE_SITE_QUERY_RESULT = {
           language?: string
           filename?: string
           code: string
+          showTypes?: boolean
+          typesSetup?: string
           markDefs: null
         }
       | {
@@ -998,6 +1002,8 @@ export type LIVE_SITE_QUERY_RESULT = {
           language?: string
           filename?: string
           code: string
+          showTypes?: boolean
+          typesSetup?: string
           markDefs: null
         }
       | {
@@ -1268,6 +1274,8 @@ export type ROUTES_QUERY_RESULT = Array<
             language?: string
             filename?: string
             code: string
+            showTypes?: boolean
+            typesSetup?: string
             markDefs: null
           }
         | {
@@ -1379,6 +1387,8 @@ export type ROUTES_QUERY_RESULT = Array<
             language?: string
             filename?: string
             code: string
+            showTypes?: boolean
+            typesSetup?: string
             markDefs: null
           }
         | {
@@ -1853,6 +1863,8 @@ export type COVER_LETTERS_QUERY_RESULT = Array<{
         language?: string
         filename?: string
         code: string
+        showTypes?: boolean
+        typesSetup?: string
         markDefs: null
       }
     | {
