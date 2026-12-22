@@ -74,9 +74,9 @@ Decided on 2026-11-22, after a look at Framer portfolio sites and [Paper Shaders
 ### Rules
 
 - Dither is the one visual motif: dots in a 4×4 Bayer pattern, in the accent color or the text color. Use it for decoration, never for text.
-- The page keeps the browser's own scrolling. No smooth-scroll library, custom cursor, loading screen, ticker or horizontal scroll.
+- The page keeps the browser's own scrolling. No smooth-scroll library, custom cursor, loading screen, ticker or horizontal scroll. The reader's pointer is always the browser's own. The pointers of other visitors are extra (see "Live visitors" below).
 - Motion that follows the scroll position uses CSS scroll timelines. It needs no script, and nothing plays by itself.
-- Motion that plays by itself runs once (the fade of a page, a chart that draws) or stays in a decorative canvas (the 404 number). The dots behind a page move only after the pointer.
+- Motion that plays by itself runs once (the fade of a page, a chart that draws) or stays in a decorative canvas (the 404 number). The dots behind a page move only after a pointer: the reader's, or another visitor's.
 - Text is transparent only while a block fades in, once, for 600 ms (owner's choice, 2026-12-17; before that, text never was). A script hides only what the reader cannot see yet, so a page whose script does not run shows everything.
 - `prefers-reduced-motion` stops all of it, and pictures load as usual.
 - Every effect is optional. Without JavaScript or scroll timelines the page shows the same content.
@@ -95,6 +95,7 @@ Decided on 2026-11-22, after a look at Framer portfolio sites and [Paper Shaders
 | The mascot's page   | `/gri`                                 | A face to pull, the moods, the layers, a face mixer, the drawing in dots, and small copies of the places below. See "The mascot's page"                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
 | Reading line        | Work                                   | CSS in `@multiverse/ui/list.css`: the roles at one company hang from a thin grey line under its icon. While the page scrolls, an amber line fills it down to the middle of the window (`animation-timeline: view()`). Without scroll timelines, or with reduced motion, only the grey line shows                                                                                                                                                                                                                                                                                                                                                                |
 | Progressive blur    | Every List page, and the archive index | `progressive-blur.astro` at the lower edge of the window: five backdrop blurs, each masked to its own band, so no line shows where the blur starts. It is always on, and the footer has a space of the same height under its last line                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| Live visitors       | Every listed page of nibras.co         | `apps/web/src/components/live.astro`: the pointer of each other visitor on the page, as the head of an arrow with a soft shadow and a tag with the visitor's country, in one of six colors. The arrow has the color of the page inside and the visitor's color as its line (the owner's choice from six drawings), and sways a little around its tip while it moves. A line that a visitor says comes up in the tag. The pointers wake the dots behind the page. A small count in the lower left corner shows only while there is another visitor. With reduced motion a pointer jumps to its place. See [apps/web.md](apps/web.md#live-visitors)               |
 
 ### Costs
 
@@ -243,15 +244,15 @@ Added on 2026-12-21, when the owner asked for sound effects in the whole site. n
 - A mouse plays a link when the button goes down, so the sound is heard before the next page opens.
 - `sound-engine.ts` holds ruido: 7 KB (Brotli), loaded when the reader first moves the pointer, touches the page or presses a key. It gives a cue a head start of 50 ms after a silence, because the audio clock jumps when it wakes and cuts the start of a sound.
 
-| Cue             | Where                                                                                |
-| --------------- | ------------------------------------------------------------------------------------ |
-| tap             | Links (softer) and buttons                                                           |
-| type            | Letters in the command bar and the chat; the reels of the face mixer                 |
-| select          | Rows of the command bar, projects, portraits, layers. Each mood of a face has a note |
-| toggle          | Theme, sound, and a face that springs back after a pull                              |
-| open, close     | The command bar, the portrait viewer, folded text                                    |
-| success, error  | A copy, the end of the chat, a calendar that does not answer                         |
-| notify, warning | A message from Gri; an answer that Gri cannot use                                    |
+| Cue             | Where                                                                                       |
+| --------------- | ------------------------------------------------------------------------------------------- |
+| tap             | Links (softer) and buttons                                                                  |
+| type            | Letters in the command bar and the chat; the reels of the face mixer                        |
+| select          | Rows of the command bar, projects, portraits, layers. Each mood of a face has a note        |
+| toggle          | Theme, sound, and a face that springs back after a pull                                     |
+| open, close     | The command bar, the portrait viewer, folded text                                           |
+| success, error  | A copy, the end of the chat, a calendar that does not answer                                |
+| notify, warning | A message from Gri, or the first letters of a visitor's line; an answer that Gri cannot use |
 
 ## Command bar
 

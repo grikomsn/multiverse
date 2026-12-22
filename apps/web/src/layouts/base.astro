@@ -10,6 +10,7 @@ import SiteFooter from "@multiverse/ui/site-footer.astro"
 import SiteHeader from "@multiverse/ui/site-header.astro"
 import ThemeHead from "@multiverse/ui/theme-head.astro"
 
+import Live from "../components/live.astro"
 import { SITE_SHELL_QUERY } from "../lib/queries"
 import { sanity } from "../lib/sanity"
 import { MASCOT_ID, platformLabel } from "@multiverse/sanity/constants"
@@ -158,6 +159,8 @@ const profiles = (shell.profile?.socialLinks ?? [])
       archiveUrl={ARCHIVE_ORIGIN}
     />
     <DitherTrail />
+    {/* Not on a page that is not listed: the other visitors see which page a visitor is on. */}
+    {!noIndex && <Live />}
     <CommandBar mascot={shell.avatar?._id === MASCOT_ID} />
     <script>
       import { startReveal } from "@multiverse/ui/reveal"

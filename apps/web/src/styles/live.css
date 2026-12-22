@@ -1,0 +1,491 @@
+/*
+ * Live visitors (`components/live.astro`, `scripts/live.ts`): the pointers of the other
+ * visitors on this page, the line that a visitor says, and the count in the corner.
+ *
+ * A visitor has one of six colors. White text on each has a contrast of 4.3 or more, and each
+ * shows on the light ground and on the dark one.
+ */
+.live {
+  --live-1: #d9480f;
+  --live-2: #c2255c;
+  --live-3: #6741d9;
+  --live-4: #1971c2;
+  --live-5: #0b7285;
+  --live-6: #2b8a3e;
+}
+
+/* As large as the page, and it scrolls with it. Over the content and the blur at the lower edge. */
+.live-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 35;
+  overflow: clip;
+  pointer-events: none;
+}
+
+/* A pointer: the head of an arrow, and a tag with the place of its visitor. */
+.live-cursor {
+  position: absolute;
+  top: 0;
+  left: 0;
+  color: var(--live-color);
+  /* A place comes 20 times in a second. The move to it takes a little longer, so it never stops. */
+  transition:
+    translate 90ms linear,
+    opacity 300ms;
+
+  &.is-new {
+    opacity: 0;
+    transition: none;
+  }
+
+  &.is-idle {
+    opacity: 0.4;
+  }
+
+  &.is-away {
+    opacity: 0;
+  }
+}
+
+.live-arrow {
+  display: block;
+  /* The tip of the arrow is two pixels into the drawing: put it at the corner of the pointer. */
+  margin: -2px 0 0 -2px;
+  overflow: visible;
+  filter: drop-shadow(0 1px 1.5px rgb(0 0 0 / 0.22));
+  /* The arrow sways around its tip while it moves (`sway()` in live.ts), and swings back. */
+  transform-origin: 2px 2px;
+  transition: rotate 420ms cubic-bezier(0.3, 1.5, 0.5, 1);
+
+  & .ink {
+    transform-origin: 0 0;
+    transition: scale 120ms var(--ease-snap);
+  }
+
+  .is-pressed & .ink {
+    scale: 0.8;
+  }
+}
+
+.live-tag,
+.live-say {
+  width: max-content;
+  /* Half of a narrow page at most, so a tag has room at one side of its pointer. */
+  max-width: min(15rem, 50vw - 1.75rem);
+  padding: 0.15rem 0.5rem 0.2rem;
+  border-radius: 0.2rem 0.75rem 0.75rem 0.75rem;
+  background-color: var(--live-color);
+  color: #fff;
+  font-size: 0.6875rem;
+  font-weight: 500;
+  line-height: 1.3;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.16);
+}
+
+/* The tag starts a little away from the arrow. */
+.live-tag {
+  position: absolute;
+  top: 1.2rem;
+  left: 1.15rem;
+
+  /* Near the right edge of the page the tag is at the other side of the arrow. */
+  .is-flipped & {
+    right: 0.5rem;
+    left: auto;
+    border-radius: 0.75rem 0.2rem 0.75rem 0.75rem;
+  }
+}
+
+.live-place {
+  display: block;
+  white-space: nowrap;
+}
+
+.live-text {
+  display: block;
+  font-size: 0.8125rem;
+  overflow-wrap: anywhere;
+
+  &:empty {
+    display: none;
+  }
+}
+
+/* With a line, the place is the small name above it. */
+.live-tag:has(.live-text:not(:empty)) .live-place {
+  font-size: 0.625rem;
+  opacity: 0.8;
+}
+
+/* The reader's own line: the same tag, at the reader's pointer, with a field. */
+.live-say {
+  position: absolute;
+  top: 0;
+  left: 0;
+  margin: 1.5rem 0 0 1.1rem;
+  pointer-events: auto;
+  transition: opacity 300ms;
+
+  &.is-flipped {
+    margin-left: -0.5rem;
+    border-radius: 0.75rem 0.2rem 0.75rem 0.75rem;
+    translate: -100% 0;
+  }
+
+  &.is-sent,
+  &.is-leaving {
+    pointer-events: none;
+  }
+
+  & input {
+    display: block;
+    max-width: 100%;
+    font-size: 0.8125rem;
+    color: inherit;
+    background: none;
+    outline: none;
+
+    &::placeholder {
+      color: rgb(255 255 255 / 0.7);
+    }
+  }
+}
+
+/*
+ * The count: a small pill in the lower left corner of the window, over the blur. It answers
+ * the reader as the rest of the page does (`@multiverse/ui/interactions.css`): a press goes in
+ * by one pixel, the dots hop under the pointer, and a number that changes comes up from below.
+ */
+.live-here {
+  position: fixed;
+  bottom: max(1rem, env(safe-area-inset-bottom));
+  left: 1rem;
+  z-index: 36;
+  font-size: 0.8125rem;
+  color: var(--color-soft);
+
+  & summary {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 1.75rem;
+    padding: 0.2rem 0.75rem 0.2rem 0.65rem;
+    border: 1px solid var(--color-line);
+    border-radius: 999px;
+    background-color: var(--color-card);
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.05);
+    font-variant-numeric: tabular-nums;
+    list-style: none;
+    cursor: pointer;
+    user-select: none;
+
+    &::-webkit-details-marker {
+      display: none;
+    }
+
+    &:is(:hover, :focus-visible),
+    [open] > & {
+      border-color: color-mix(in oklab, var(--color-soft) 45%, var(--color-line));
+      color: var(--color-fg);
+    }
+
+    /* The shared rule for the focus makes corners of 4 px. */
+    &:focus-visible {
+      border-radius: 999px;
+    }
+  }
+
+  &.is-leaving {
+    opacity: 0;
+    translate: 0 0.25rem;
+    pointer-events: none;
+  }
+}
+
+.live-dots {
+  display: flex;
+  align-items: center;
+}
+
+/* A square dot in the visitor's color, as the dots of the dither. */
+.live-dot {
+  flex: none;
+  width: 0.5rem;
+  height: 0.5rem;
+  background-color: var(--live-color);
+
+  .live-dots & + & {
+    margin-left: 0.2rem;
+  }
+
+  /* A visitor who goes: the dot gets smaller, and the others close the space. */
+  .live-dots &.is-leaving {
+    width: 0;
+    margin-left: 0;
+    scale: 0;
+  }
+}
+
+.live-panel {
+  position: absolute;
+  bottom: calc(100% + 0.5rem);
+  left: 0;
+  display: grid;
+  gap: 0.65rem;
+  width: max-content;
+  min-width: 13rem;
+  max-width: min(19rem, 100vw - 2rem);
+  padding: 0.8rem 0.9rem 0.7rem;
+  border: 1px solid var(--color-line);
+  border-radius: 0.75rem;
+  background-color: var(--color-card);
+  box-shadow:
+    0 1px 2px rgb(0 0 0 / 0.05),
+    0 0.6rem 1.75rem rgb(0 0 0 / 0.1);
+  transform-origin: 1.5rem 100%;
+
+  & ul {
+    display: grid;
+    gap: 0.3rem;
+    max-height: 40vh;
+    overflow-y: auto;
+  }
+
+  /* A dot, the place, and the page at the right. */
+  & li {
+    display: grid;
+    grid-template-columns: auto auto 1fr;
+    align-items: baseline;
+    gap: 0.55rem;
+    color: var(--color-fg);
+  }
+
+  & li .live-dot {
+    align-self: center;
+  }
+
+  & li :last-child {
+    justify-self: end;
+    min-width: 0;
+    max-width: 100%;
+    overflow: hidden;
+    color: var(--color-soft);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  & li a:is(:hover, :focus-visible) {
+    color: var(--color-fg);
+  }
+
+  /* The hint and the button, under a line. */
+  & p,
+  & ul + button {
+    padding-top: 0.6rem;
+    border-top: 1px solid var(--color-line);
+  }
+
+  /* The same key as in the command bar. */
+  & kbd {
+    margin-inline: 0.1rem;
+    padding: 0.1rem 0.3rem;
+    border: 1px solid var(--color-line);
+    border-bottom-width: 2px;
+    border-radius: 0.3125rem;
+    background-color: var(--color-bg);
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    font-weight: 500;
+  }
+
+  & button {
+    justify-self: start;
+    color: var(--color-soft);
+
+    &:is(:hover, :focus-visible) {
+      color: var(--color-fg);
+    }
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .live-here {
+    transition:
+      opacity 200ms var(--ease-out-quart),
+      translate 200ms var(--ease-out-quart);
+
+    &:not([hidden]) {
+      animation: live-here 400ms var(--ease-out-quart) backwards;
+    }
+
+    & summary {
+      transition:
+        color 150ms var(--ease-out-quart),
+        border-color 150ms var(--ease-out-quart),
+        translate 120ms var(--ease-out-quart);
+    }
+
+    /* A press goes in by one pixel, as a key does. */
+    & summary:active {
+      translate: 0 1px;
+    }
+
+    /* The dots hop under the pointer, one after the other. */
+    & summary:hover .live-dot {
+      animation: live-hop 420ms var(--ease-out-quart);
+
+      &:nth-child(2) {
+        animation-delay: 50ms;
+      }
+
+      &:nth-child(3) {
+        animation-delay: 100ms;
+      }
+
+      &:nth-child(4) {
+        animation-delay: 150ms;
+      }
+
+      &:nth-child(5) {
+        animation-delay: 200ms;
+      }
+    }
+  }
+
+  .live-dots .live-dot {
+    transition:
+      width 200ms var(--ease-out-quart),
+      margin 200ms var(--ease-out-quart),
+      scale 200ms var(--ease-out-quart);
+
+    &.is-new {
+      animation: live-dot 360ms cubic-bezier(0.3, 1.6, 0.5, 1) backwards;
+    }
+  }
+
+  /* The panel comes up from the pill, and its lines come in one after the other. */
+  .live-here[open] .live-panel {
+    animation: live-panel 220ms var(--ease-snap) backwards;
+
+    & > *,
+    & li {
+      animation: l-fade 320ms var(--ease-out-quart) backwards;
+    }
+
+    & li:nth-child(2),
+    & > :nth-child(2) {
+      animation-delay: 40ms;
+    }
+
+    & li:nth-child(n + 3),
+    & > :nth-child(n + 3) {
+      animation-delay: 80ms;
+    }
+  }
+
+  .live-here.is-closing .live-panel {
+    animation: live-panel-out 150ms var(--ease-snap) forwards;
+  }
+
+  /* The dot of a visitor on another page grows with its link, as the picture before a name does. */
+  .live-panel li .live-dot {
+    transition: scale 300ms cubic-bezier(0.3, 1.6, 0.5, 1);
+  }
+
+  .live-panel li:has(a:is(:hover, :focus-visible)) .live-dot {
+    scale: 1.4;
+  }
+}
+
+@keyframes live-here {
+  from {
+    opacity: 0;
+    translate: 0 0.25rem;
+  }
+}
+
+@keyframes live-hop {
+  40% {
+    translate: 0 -0.15rem;
+  }
+}
+
+@keyframes live-dot {
+  from {
+    width: 0;
+    margin-left: 0;
+    scale: 0;
+  }
+}
+
+@keyframes live-panel {
+  from {
+    opacity: 0;
+    scale: 0.96;
+    translate: 0 0.3rem;
+  }
+}
+
+@keyframes live-panel-out {
+  to {
+    opacity: 0;
+    scale: 0.97;
+    translate: 0 0.2rem;
+  }
+}
+
+/*
+ * A line comes up from the corner at its pointer, and goes out the same way: for the reader's
+ * field, and for a visitor's line. The tag with only the place fades in after a line.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  .live-tag {
+    transform-origin: 0 0;
+    animation: live-fade 200ms backwards;
+  }
+
+  .live-say:not([hidden]),
+  .live-cursor.is-saying .live-tag {
+    transform-origin: 0 0;
+    animation: live-pop 240ms var(--ease-snap) backwards;
+  }
+
+  .live-say.is-leaving,
+  .live-cursor.is-unsaying .live-tag {
+    animation: live-out 200ms var(--ease-snap) forwards;
+  }
+
+  .live-say.is-flipped,
+  .live-cursor.is-flipped .live-tag {
+    transform-origin: 100% 0;
+  }
+}
+
+@keyframes live-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes live-pop {
+  from {
+    opacity: 0;
+    scale: 0.8;
+  }
+}
+
+@keyframes live-out {
+  to {
+    opacity: 0;
+    scale: 0.85;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .live-cursor,
+  .live-arrow,
+  .live-arrow .ink {
+    transition: none;
+  }
+}

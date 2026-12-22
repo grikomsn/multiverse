@@ -1,0 +1,97 @@
+---
+/**
+ * Live visitors: the pointers of the other visitors on this page, a line that a visitor says
+ * next to their pointer (`/`), and a count in the corner of the window.
+ *
+ * This file is only the markup. `scripts/live.ts` loads at the first sign of a reader, and
+ * connects to the Worker (`/live`), so a page that nobody reads costs nothing. Without
+ * JavaScript, or when the reader hid the visitors, nothing shows. Put it once in a <body> with
+ * `position: relative`, and not in a page that is not listed: the others see which page a
+ * visitor is on.
+ */
+import "../styles/live.css"
+
+import { SAY_MAX } from "../lib/live"
+---
+
+<div class="live" data-live data-print="hide">
+  {/* As large as the page: the pointers are at places on the page, and scroll with it. */}
+  <div class="live-layer" data-live-layer>
+    <form class="live-say" data-live-say hidden>
+      <input
+        type="text"
+        aria-label="Say something to the visitors on this page"
+        placeholder="Say something"
+        maxlength={SAY_MAX}
+        size="14"
+        autocomplete="off"
+        autocapitalize="off"
+        spellcheck="false"
+        enterkeyhint="send"
+      />
+    </form>
+  </div>
+  <details class="live-here" data-live-here hidden>
+    <summary>
+      <span class="live-dots" data-live-dots aria-hidden="true"></span>
+      <span data-live-count></span>
+    </summary>
+    <div class="live-panel">
+      <ul data-live-list></ul>
+      <p data-live-hint hidden>
+        Press <kbd>/</kbd> to say something.
+      </p>
+      <button type="button" class="l-button" data-live-hide>
+        Hide other visitors
+      </button>
+    </div>
+  </details>
+  <p class="sr-only" role="status" data-live-status></p>
+</div>
+
+<script>
+  const root = document.querySelector<HTMLElement>("[data-live]")
+  if (root && "WebSocket" in window) {
+    const read = (store: () => Storage) => {
+      try {
+        return store().getItem("live")
+      } catch {
+        return null
+      }
+    }
+    const off = () => read(() => localStorage) === "off"
+    const mark = () => document.documentElement.toggleAttribute("data-live-off", off())
+    let loaded = false
+    const start = () => {
+      if (loaded || off()) return
+      loaded = true
+      void import("../scripts/live").then((live) => live.startLive(root))
+    }
+    mark()
+    // A tab that showed a reader before connects at once, so the others do not lose its visitor
+    // on each new page. A new tab waits for the first sign of a reader.
+    if (read(() => sessionStorage)) start()
+    else {
+      for (const hint of ["pointermove", "touchstart", "keydown", "scroll"]) {
+        addEventListener(hint, start, { once: true, passive: true })
+      }
+    }
+    // The command bar and the panel turn the visitors off and on.
+    document.addEventListener("live:set", (event) => {
+      try {
+        if ((event as CustomEvent<boolean>).detail) localStorage.removeItem("live")
+        else localStorage.setItem("live", "off")
+      } catch {
+        // Without storage the choice lasts as long as the page.
+      }
+      mark()
+      start()
+    })
+    // Another tab made the choice.
+    addEventListener("storage", (event) => {
+      if (event.key !== "live") return
+      mark()
+      start()
+    })
+  }
+</script>

@@ -26,6 +26,7 @@ import {
   MicVocal,
   Monitor,
   Moon,
+  MousePointer2,
   Package,
   PenLine,
   Rss,
@@ -104,6 +105,7 @@ const ICON = {
   system: icon(Monitor),
   text: icon(TextSearch),
   sound: icon(Volume2),
+  pointer: icon(MousePointer2),
 }
 
 /** `words` also find every row of the kind: "talk" lists the talks. */
@@ -273,6 +275,24 @@ function createBar(dialog: HTMLDialogElement) {
     }
   }
 
+  /** Only on a page that shows the other visitors (`apps/web/src/components/live.astro`). */
+  function liveRow(): Row | undefined {
+    if (!document.querySelector("[data-live]")) return
+    const on = !document.documentElement.hasAttribute("data-live-off")
+    return {
+      group: "Actions",
+      title: on ? "Hide other visitors" : "Show other visitors",
+      icon: ICON.pointer,
+      meta: on ? "Shown" : "Hidden",
+      keywords: "live pointers cursors chat presence people",
+      run: () => {
+        document.dispatchEvent(new CustomEvent("live:set", { detail: !on }))
+        playSound("toggle")
+        render(true)
+      },
+    }
+  }
+
   function mailRow(): Row | undefined {
     const email = index?.email
     if (!email) return
@@ -302,8 +322,10 @@ function createBar(dialog: HTMLDialogElement) {
   /** Actions that are not in "Suggested". */
   function otherActions(): Row[] {
     const group = "Actions"
+    const live = liveRow()
     const found: Row[] = [
       soundRow(),
+      ...(live ? [live] : []),
       {
         group,
         title: "Download the resume",

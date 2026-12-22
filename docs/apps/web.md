@@ -31,12 +31,32 @@ The resume and the gallery were separate sites (resume.nibras.co, media.nibras.c
 | `/commands.json`                                   | asset          | Titles and addresses for the command bar (`src/lib/commands.ts`). The archive reads it too, so `public/_headers` allows it                              |
 | `/feed.xml`, `/rss.xml`, `/atom.xml`, `/feed.json` | asset          | Listed posts as RSS 2.0, Atom and JSON Feed (`src/lib/feed.ts`). Version 9 served `/rss.xml`, `/atom.xml` and `/feed.json`                              |
 | `/mcp`                                             | Worker         | Stateless Streamable HTTP (`agents/mcp/server`, MCP SDK v2). No sign-in                                                                                 |
+| `/live`                                            | Worker         | A WebSocket to the Durable Object of the live visitors. See [Live visitors](#live-visitors)                                                             |
 
 ## Markdown and MCP
 
 `src/lib/llms.ts` builds one index of the site at build time: top-level documents (resume, Work, blog, media, each page and post) and one entry per role, project, talk, community role and school. Posts and pages go through `src/lib/markdown.ts` (Portable Text to Markdown). The resume text comes from `src/lib/resume/markdown.ts`, the same text as the page and the PDF.
 
 The MCP server (`src/worker/mcp.ts`) reads `/llms.json` from the deployed assets, so its answers match the pages. Tools: `search`, `get_document`, `list_documents`, `get_resume`. Prompt: `assess_fit`. Resources: `nibras://llms.txt`, `nibras://resume.md`. Search lives in `packages/content/src/site-index.ts`, which has no Astro or Sanity imports. The Worker uses it, and so does the command bar in the browser (see [redesign.md](../redesign.md#command-bar)), so both give the same results.
+
+## Live visitors
+
+Added on 2026-12-22. A visitor sees the pointers of the other visitors on the same page, as in Figma. `/` opens a field at the pointer, and the others see the line while the visitor types it. A small count in the lower left corner names every other visitor of the site, with the page each one is on. The count answers the reader as the rest of the page does: a press goes in by one pixel, its dots hop under the pointer, a number that changes comes up from below, and its panel comes up and goes out.
+
+- **Parts.** `src/lib/live.ts` is the protocol: the messages, the checks on them, and `toPage()`. It has no DOM and no Workers types, so the browser, the Worker and the tests read the same file. `src/worker/live.ts` is the Durable Object. `src/components/live.astro` is the markup, `src/scripts/live.ts` the browser code, and `src/styles/live.css` the look.
+- **One Durable Object** (`Live`, named `site`) holds a WebSocket for each visitor. The sockets hibernate, so the object sleeps while nobody sends anything. It stores nothing. What it knows about a visitor is the attachment of the socket: an id, a country, a page and the size of that page.
+- **Who sees what.** A pointer, a click and a line go to the visitors on the same page (a socket has a tag for its page). Who is on the site goes to everyone.
+- **A visitor has no name.** The tag of a pointer shows the country, from `request.cf.country`. The id comes from a key that the tab keeps in `sessionStorage`: the Worker hashes it, so nobody can take the place of another visitor. The color follows from the id.
+- **Places.** A pointer is sent as pixels from the middle of the column and from the top of the page. Between columns of the same width that is the same text. Between two widths, `toPage()` follows the width of the column and the height of the page, which is near the same text.
+- **The dots behind the page** answer the pointer of another visitor as they answer the reader's own: a trail, and a wave for a click (`ditherTrail()` in `@multiverse/ui/dither-trail`).
+- **The line.** 60 characters at most, as plain text. Enter keeps it for 4 seconds, and Escape takes it away. A line comes up with a small pop and fades out when it ends. A field without a key closes after 9 seconds. `/` opens the field only while another visitor is on the page; alone, the key does nothing. The command bar had `/` until this feature came, and now opens with ⌘K or Ctrl K only. A phone shows the pointers, and has no field.
+- **Cost.** The script loads at the first sign of a reader, so a crawler opens no connection. A page sends the pointer only while another visitor is on it, 20 times in a second at most. Alone, it sends a heartbeat every 30 seconds, which the object answers in its sleep. A tab that is hidden for 20 seconds closes its connection.
+- **Limits.** 100 visitors at a time, and 60 messages a second from one of them. The Worker takes a connection only from a page of the same host.
+- **Not on unlisted pages.** `layouts/base.astro` leaves the component out of a page with `noIndex`, because the others see which page a visitor is on. The count shows the name of a page only when `/commands.json` has its path.
+- **Off.** "Hide other visitors" in the count or in the command bar closes the connection and keeps the choice (`live` in `localStorage`). `data-live-off` on `<html>` says that it is off.
+- **Anyone can write a line**, and every visitor on the page reads it. Nothing filters the words. Turn the feature off for everyone by taking `<Live />` out of `layouts/base.astro`.
+
+In dev, `astro dev` does not run the Worker. Start it in a second terminal with `bun run --filter web dev:worker`; the dev server sends `/live` to it (`vite.server.proxy` in `astro.config.ts`). Without it the site works, and shows no visitors. To see a pointer, open the page in two windows: a tab in the background closes its connection.
 
 ## Redirects in dev
 
@@ -111,6 +131,7 @@ The live site needs no work on delivery: Cloudflare answers in about 50 ms, with
 
 ```bash
 bun run --filter web dev          # http://localhost:4321 (Astro only; no Worker routes)
+bun run --filter web dev:worker   # the Worker on :8787, for the live visitors in dev
 bun run --filter web build
 bun run --filter web preview      # wrangler dev on the build; Browser Run and R2 need Cloudflare auth
 bun run --filter web deploy
