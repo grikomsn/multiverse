@@ -7,6 +7,7 @@
  */
 import { KEY_PAGES } from "@multiverse/sanity/constants"
 
+import ProgressiveBlur from "./progressive-blur.astro"
 import SoundToggle from "./sound-toggle.astro"
 import ThemeToggle from "./theme-toggle.astro"
 
@@ -71,3 +72,4 @@ const pages = sorted([
     </span>
   </p>
 </footer>
+<ProgressiveBlur edge="bottom" class="page-end-blur" />

@@ -43,7 +43,15 @@
     background-color: var(--color-bg);
     color: var(--color-fg);
     -webkit-text-size-adjust: 100%;
+    /* The height of the blur at the lower edge of the window (progressive-blur.astro). */
+    --end-blur: 5rem;
     scroll-padding-top: 5rem;
+    /* A control that gets the focus stops above the blur. */
+    scroll-padding-bottom: var(--end-blur);
+
+    @media (min-width: 40rem) {
+      --end-blur: 6.5rem;
+    }
   }
 
   :root[data-theme="light"] {
@@ -126,6 +134,110 @@
 canvas.develop {
   display: block;
   image-rendering: pixelated;
+}
+
+/*
+ * Progressive blur (progressive-blur.astro): five backdrop blurs, each twice the last, each
+ * masked to its own band. Together they ease from no blur to the full blur at one edge, with no
+ * line where the blur starts. The tint is the page ground, strongest at the same edge.
+ */
+.progressive-blur {
+  --blur-to: to bottom;
+  --blur-tint: 50%;
+  --blur-step: 20%;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: linear-gradient(
+    var(--blur-to),
+    transparent,
+    color-mix(in oklab, var(--color-bg) var(--blur-tint), transparent) calc(var(--blur-step) * 5)
+  );
+
+  &[data-edge="top"] {
+    --blur-to: to top;
+  }
+
+  & > div {
+    position: absolute;
+    inset: 0;
+  }
+
+  & > div:nth-child(1) {
+    backdrop-filter: blur(1px);
+    mask-image: linear-gradient(
+      var(--blur-to),
+      transparent 0%,
+      #000 var(--blur-step),
+      #000 calc(var(--blur-step) * 2),
+      transparent calc(var(--blur-step) * 3)
+    );
+  }
+
+  & > div:nth-child(2) {
+    backdrop-filter: blur(2px);
+    mask-image: linear-gradient(
+      var(--blur-to),
+      transparent var(--blur-step),
+      #000 calc(var(--blur-step) * 2),
+      #000 calc(var(--blur-step) * 3),
+      transparent calc(var(--blur-step) * 4)
+    );
+  }
+
+  & > div:nth-child(3) {
+    backdrop-filter: blur(4px);
+    mask-image: linear-gradient(
+      var(--blur-to),
+      transparent calc(var(--blur-step) * 2),
+      #000 calc(var(--blur-step) * 3),
+      #000 calc(var(--blur-step) * 4),
+      transparent calc(var(--blur-step) * 5)
+    );
+  }
+
+  & > div:nth-child(4) {
+    backdrop-filter: blur(8px);
+    mask-image: linear-gradient(
+      var(--blur-to),
+      transparent calc(var(--blur-step) * 3),
+      #000 calc(var(--blur-step) * 4),
+      #000 calc(var(--blur-step) * 5),
+      transparent calc(var(--blur-step) * 5 + 1px)
+    );
+  }
+
+  & > div:nth-child(5) {
+    backdrop-filter: blur(16px);
+    mask-image: linear-gradient(
+      var(--blur-to),
+      transparent calc(var(--blur-step) * 4),
+      #000 calc(var(--blur-step) * 5)
+    );
+  }
+}
+
+/* People who ask for less transparency get the tint alone, a little stronger. */
+@media (prefers-reduced-transparency: reduce) {
+  .progressive-blur {
+    --blur-tint: 96%;
+
+    & > div {
+      display: none;
+    }
+  }
+}
+
+/*
+ * The lower edge of the window: content blurs out as it leaves. It is always on, so the footer
+ * keeps a space of the same height under its last line (list.css).
+ */
+.page-end-blur {
+  --blur-tint: 45%;
+  position: fixed;
+  inset: auto 0 0 0;
+  z-index: 30;
+  height: var(--end-blur);
 }
 
 /*

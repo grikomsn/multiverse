@@ -679,13 +679,22 @@ body.list .prose .l-rows li {
   color: var(--color-fg);
 }
 
+/*
+ * A short page, such as the home page: the header (3.3rem) and the content fill 80% of the
+ * window. With the space over the footer, only the top of the footer shows before a scroll.
+ */
+.l-fill {
+  min-height: calc(80svh - 3.3rem);
+}
+
 /* The footer: two lists of links with a heading each, then the name and the two controls. */
 .l-footer {
   display: grid;
   gap: 1.75rem;
   /* Clear of the last line of the page, and more so in a tall window. */
   margin-top: clamp(7rem, 16vh, 10rem);
-  padding-bottom: 4rem;
+  /* The last line stops above the blur at the lower edge of the window. */
+  padding-bottom: calc(var(--end-blur) + 0.5rem);
   font-size: 0.8125rem;
   color: var(--color-soft);
 }
