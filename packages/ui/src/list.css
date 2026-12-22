@@ -67,6 +67,7 @@
 .l-head p {
   margin-top: 0.5rem;
   color: var(--color-soft);
+  text-wrap: pretty;
 }
 
 .l-head p a,
@@ -88,6 +89,7 @@
 
 .l-intro p {
   margin: 0;
+  text-wrap: pretty;
 }
 
 /*
@@ -575,9 +577,12 @@
   line-height: 1.6;
 }
 
-/* A picture that is wider than the text where the window has room. */
+/*
+ * A picture or a code block that is wider than the text where the window has room. A small
+ * picture gives its own width (`--natural`), so it does not stretch past it.
+ */
 .l-bleed {
-  --bleed: min(46rem, 100vw - 3rem);
+  --bleed: min(46rem, 100vw - 3rem, max(100%, var(--natural, 46rem)));
 
   width: var(--bleed);
   max-width: none;
@@ -617,6 +622,12 @@ body.list .prose blockquote {
 
 body.list .prose :is(pre, figure img) {
   border-radius: 0.5rem;
+}
+
+/* Text is never wider than the column, and a caption is text. */
+body.list .prose .l-bleed figcaption {
+  max-width: 33rem;
+  margin-inline: auto;
 }
 
 /* Rows inside long text, such as the profiles on /links. */

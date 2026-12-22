@@ -210,7 +210,8 @@ Decided on 2026-12-10, after trials of several looks on real pages: the owner ch
 - Since 2026-12-17 every page has this look: Media, AI tools, Links, the resume, the cover letters and the three mascot pages took it last.
 - An action is text with a thin line under it, as a link is (`l-button`). There are no pill buttons. The two arrows over the large picture on `/media` are the exception, because text does not read on a photo.
 - A row with one action (`list/action-rows.astro`) has a title and a note, and the action at its end: the MCP setup on `/ai`, and the formats at the end of `/resume`.
-- A picture can be wider than the column (`l-bleed`, up to 46rem): a project's cover, the moods and the dots on a mascot's page. Text never is.
+- A picture can be wider than the column (`l-bleed`, up to 46rem): a project's cover, the moods and the dots on a mascot's page, and since 2026-12-22 the landscape pictures and the code blocks of a post or a page. A tall picture stays in the column, and a small one stops at its own width. Text never is wider, and a caption is text.
+- The browser breaks the lines: `text-wrap: balance` on titles, headings and captions, and `text-wrap: pretty` on running text, so a paragraph rarely ends in one short word. No script measures text.
 - `/media` is in the column too, with three pictures in a row and two on a phone. The size of a picture is the link that downloads it.
 - The archive index has a row for each version: its name, one line of facts, a summary, and a small screenshot at the right. The header and the footer take the address of nibras.co (`origin`), so their links go there.
 - A range that starts and ends in the same year shows one year: `2019`, not `2019 – 2019`.

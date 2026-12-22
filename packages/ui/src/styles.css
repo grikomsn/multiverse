@@ -294,6 +294,15 @@ canvas.develop {
       text-wrap: balance;
     }
 
+    /* No line with one short word at the end. A caption is short, so its lines are equal. */
+    & :is(p, li, blockquote) {
+      text-wrap: pretty;
+    }
+
+    & figcaption {
+      text-wrap: balance;
+    }
+
     & h2 {
       font-size: 1.5rem;
     }

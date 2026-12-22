@@ -20,6 +20,8 @@ type Props = {
 
 const { alt, caption, image } = Astro.props.node
 const eager = Astro.props.index < 3
+// A landscape picture is wider than the text. A tall one stays in the column.
+const wide = Boolean(image?.width && image.height && image.width > image.height)
 // The picture develops from this tiny copy (src/scripts/develop.ts). An SVG has no small copy.
 const tiny =
   image?.url && !image.url.endsWith(".svg")
@@ -28,12 +30,16 @@ const tiny =
 ---
 
 {image?.url && (
-  <figure>
+  <figure class:list={{ "l-bleed": wide }} style={wide ? `--natural: ${image.width}px` : undefined}>
     <span class="block rounded-xl" data-develop={tiny}>
       <img
         src={imageUrl(image.url, 1400)}
         srcset={srcset(image.url, [480, 800, 1400])}
-        sizes="(min-width: 48rem) 68ch, 100vw"
+        sizes={
+          wide
+            ? "(min-width: 49rem) 46rem, calc(100vw - 3rem)"
+            : "(min-width: 36rem) 33rem, calc(100vw - 3rem)"
+        }
         width={image.width ?? undefined}
         height={image.height ?? undefined}
         alt={alt ?? ""}

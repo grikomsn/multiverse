@@ -31,7 +31,7 @@ const contrast: Transformer = {
 const types = showsTypes(Astro.props.node) ? await import("../../lib/code-types") : undefined
 ---
 
-<div>
+<div class="l-bleed">
   {filename && <p class="mb-1 font-mono text-xs text-soft">{filename}</p>}
   <Code
     code={types ? types.withSetup(code, typesSetup) : code}
