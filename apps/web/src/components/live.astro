@@ -50,7 +50,7 @@ import { SAY_MAX } from "../lib/live"
 </div>
 
 <script>
-  const root = document.querySelector<HTMLElement>("[data-live]")
+  const root = document.querySelector<HTMLElement>(".live[data-live]")
   if (root && "WebSocket" in window) {
     const read = (store: () => Storage) => {
       try {
