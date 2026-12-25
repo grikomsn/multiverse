@@ -231,6 +231,11 @@ Decided on 2026-12-17, from five working options: a chat, a list of free times, 
 - The reader's own bubble goes back to that question. The answers after it go too.
 - While Gri writes, three dots move in a bubble, and the bubble grows into the message. A chosen answer moves from its button to its place. With reduced motion, nothing moves.
 - When Cal.com does not answer, the chat offers to try again. A link to the calendar is always under the chat, also for a reader with no JavaScript.
+- The head of the page is the head of the chat, in the middle as in Messages: Gri's face, the title "Book a call" and one line. The page has no second head, so nothing is said two times. The name of the page stays "Schedule" in the title of the tab and in the command bar.
+- The chat fills the window from the header of the site to the blur at the lower edge. The field and the link to the calendar are always above the blur, and the thread takes the room that is left. No `z-index` puts a part above the blur.
+- In a window of 720 px or less in height, the head becomes one small row after the first answer: the face and the title. The thread gets that room, and Gri's face stays in view. If the chat still does not fit, the page moves so that its end is above the blur.
+- The thread has `overflow-anchor: none`. Without it, the browser moves the page each time a new bubble moves the ones before it.
+- A fill under the pointer is only for a pointer that can hover (`@media (hover: hover)`), because a touch screen keeps the hover after a tap.
 
 ### Consulting
 

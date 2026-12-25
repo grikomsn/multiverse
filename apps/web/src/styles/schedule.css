@@ -8,35 +8,105 @@
   --out: #0071ec;
   --out-ink: light-dark(#0064d1, #5aa9ff);
 
-  margin-top: 1.75rem;
+  /*
+   * The chat fills the window from the header of the site (3.3rem) to the blur at its lower
+   * edge. So the field is always above the blur, and the thread takes the room that is left.
+   */
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100svh - 3.3rem - var(--end-blur));
 }
 
-.ch-who {
+/*
+ * The head of the page is the head of the chat, in the middle as in Messages: the face, the
+ * title and one line. It starts higher than the head of a List page, so the thread has room.
+ */
+.ch > .ch-head {
   display: grid;
   justify-items: center;
-  gap: 0.25rem;
-  font-size: 0.75rem;
-  color: var(--color-soft);
+  padding-top: clamp(1.75rem, 6vh, 3.5rem);
+  text-align: center;
+
+  & h1 {
+    margin-top: 0.85rem;
+  }
+
+  & p {
+    max-width: 22rem;
+    margin-top: 0.25rem;
+  }
 }
 
 .ch-face {
-  width: 3rem;
+  width: 3.5rem;
   overflow: hidden;
   border-radius: 50%;
 }
 
+/* A short window, such as a small phone with the bars of its browser: a smaller head. */
+@media (max-height: 37.5rem) {
+  .ch > .ch-head {
+    padding-top: 1rem;
+
+    & h1 {
+      margin-top: 0.5rem;
+    }
+  }
+
+  .ch-face {
+    width: 2.5rem;
+  }
+}
+
 .ch-thread {
   display: flex;
+  flex: 1 1 0;
   flex-direction: column;
   gap: 0.7rem;
-  height: clamp(22rem, 100svh - 25rem, 34rem);
-  padding: 1rem 0.5rem 1.25rem;
-  margin-inline: -0.5rem;
+  min-height: 12rem;
+  max-height: 34rem;
+  padding: 1.25rem 0.5rem 1.25rem;
+  margin: 0.5rem -0.5rem 0;
   overflow: hidden auto;
+  /* A new bubble moves the ones before it. The page must not move with them. */
+  overflow-anchor: none;
   scrollbar-width: none;
-  mask-image: linear-gradient(transparent, #000 1.25rem calc(100% - 0.75rem), transparent);
+  /* A bubble that leaves at the top fades out over its own height, so no cut edge shows. */
+  mask-image: linear-gradient(transparent, #000 2.25rem calc(100% - 0.75rem), transparent);
   font-size: 0.9375rem;
   line-height: 1.4;
+}
+
+/*
+ * A short window, such as a phone with the bars of its browser: after the first answer the head
+ * is one small row with the face and the title (`showEnd()`), and the thread gets its room.
+ */
+@media (max-height: 45rem) {
+  .ch.is-full > .ch-head {
+    grid-auto-flow: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.55rem;
+    padding-top: 0.75rem;
+
+    & h1 {
+      margin-top: 0;
+      font-size: 1rem;
+    }
+
+    & p {
+      display: none;
+    }
+  }
+
+  .ch.is-full .ch-face {
+    width: 2rem;
+  }
+
+  /* The bubbles stand at the end of the thread, so they do not move when it grows. */
+  .ch.is-full .ch-when {
+    margin-top: auto;
+  }
 }
 
 .ch-when {
@@ -110,13 +180,22 @@
     transition: opacity 150ms;
   }
 
-  &:is(:hover, :focus-visible) small,
+  &:focus-visible small,
   .ch-turn:nth-last-child(2) & small {
     opacity: 1;
   }
+}
 
-  &:hover > span {
-    filter: brightness(1.05);
+/* A touch screen keeps the hover after a tap, so only a pointer that can hover gets it. */
+@media (hover: hover) {
+  .ch-out:hover {
+    & small {
+      opacity: 1;
+    }
+
+    & > span {
+      filter: brightness(1.05);
+    }
   }
 }
 
@@ -156,12 +235,6 @@
       border-color 150ms,
       scale 150ms var(--ease-out-quart);
 
-    &:hover {
-      border-color: var(--out);
-      background: var(--out);
-      color: #fff;
-    }
-
     &:active {
       scale: 0.96;
     }
@@ -171,9 +244,17 @@
     padding-inline: 0.25rem;
   }
 
-  & .is-more:not(:hover) {
+  & .is-more {
     border-color: transparent;
     background: none;
+  }
+}
+
+@media (hover: hover) {
+  .ch-choices :is(a, button):hover {
+    border-color: var(--out);
+    background: var(--out);
+    color: #fff;
   }
 }
 
@@ -270,6 +351,15 @@
   border-radius: 1.15rem;
 }
 
+/* The thread takes the focus, so the arrow keys move it. */
+.ch-thread:focus-visible {
+  outline: 2px solid var(--color-accent-ink);
+  outline-offset: -2px;
+  border-radius: 0.75rem;
+  /* The fade at its ends would cut the ring. */
+  mask-image: none;
+}
+
 .ch-write {
   position: relative;
 
@@ -282,7 +372,9 @@
     background: var(--color-card);
     /* Safari on a phone zooms in on a field with smaller text. */
     font-size: 1rem;
-    transition: border-color 150ms;
+    transition:
+      border-color 150ms,
+      box-shadow 150ms;
 
     &::placeholder {
       color: var(--color-soft);
@@ -292,6 +384,7 @@
     &:focus-visible {
       border-color: var(--out);
       outline: none;
+      box-shadow: 0 0 0 3px color-mix(in oklab, var(--out) 22%, transparent);
     }
 
     &:disabled {
@@ -405,7 +498,14 @@
 }
 
 .ch-other {
-  margin-top: 0.9rem;
+  margin-top: 0.6rem;
   text-align: center;
+  font-size: 0.8125rem;
   color: var(--color-soft);
+
+  /* 24 px tall, so a finger can press it. */
+  & a {
+    display: inline-block;
+    padding-block: 0.1rem;
+  }
 }

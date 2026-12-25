@@ -6,15 +6,14 @@ import { SITE_SHELL_QUERY } from "../lib/queries"
 import { sanity } from "../lib/sanity"
 
 const [lengths, { profile }] = await Promise.all([callLengths(), sanity.fetch(SITE_SHELL_QUERY)])
+const about = "Answer a few questions, and I confirm the time by email."
 ---
 
-<BaseLayout
-  title="Schedule"
-  description="Book a call with me. Choose a time, and I confirm it by email."
->
-  <header class="l-head">
-    <h1>Schedule</h1>
-    <p>Book a call with me. Choose a time, and I confirm it by email.</p>
-  </header>
-  <ScheduleChat lengths={lengths} calendarUrl={profile?.scheduleUrl ?? "https://cal.com/griko"} />
+<BaseLayout title="Schedule" description={`Book a call with me. ${about}`}>
+  <ScheduleChat
+    title="Book a call"
+    description={about}
+    lengths={lengths}
+    calendarUrl={profile?.scheduleUrl ?? "https://cal.com/griko"}
+  />
 </BaseLayout>

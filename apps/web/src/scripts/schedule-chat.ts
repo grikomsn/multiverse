@@ -84,6 +84,37 @@ const add = <T extends HTMLElement>(turn: HTMLElement, bubble: T) => {
   toEnd()
   return bubble
 }
+/**
+ * After an answer, the end of the chat stands above the blur at the lower edge of the window
+ * (`scroll-padding-bottom` is its height). In a short window the head gets small first
+ * (`is-full` in `styles/schedule.css`): the face and the title move to their new places.
+ */
+function showEnd() {
+  if (!root.classList.contains("is-full")) {
+    const parts = [...root.querySelectorAll<HTMLElement>(".ch-face, .ch-head h1")]
+    const from = parts.map((part) => part.getBoundingClientRect())
+    root.classList.add("is-full")
+    thread.scrollTop = thread.scrollHeight
+    for (const [index, part] of parts.entries()) {
+      const [was, now] = [from[index]!, part.getBoundingClientRect()]
+      if (reducedMotion() || was.width === now.width) continue
+      part.animate(
+        [
+          {
+            transformOrigin: "0 0",
+            translate: `${was.left - now.left}px ${was.top - now.top}px`,
+            scale: was.width / now.width,
+          },
+          { transformOrigin: "0 0" },
+        ],
+        { duration: 360, easing: "cubic-bezier(0.25, 1, 0.5, 1)" },
+      )
+    }
+  }
+  const blur = parseFloat(getComputedStyle(document.documentElement).scrollPaddingBottom) || 0
+  const under = root.getBoundingClientRect().bottom - (innerHeight - blur)
+  if (under > 1) scrollBy({ top: under, behavior: reducedMotion() ? "instant" : "smooth" })
+}
 const minutes = () => Number(answers.length)
 const timeNow = () => new Date(answers.time!)
 
@@ -356,6 +387,9 @@ function fail(turn: HTMLElement, step: Step) {
   open.href = root.dataset.calendar!
   box.append(again, open)
   add(turn, box)
+  input.placeholder = "Choose an answer above"
+  // The answer that the reader pressed is gone, and the focus with it.
+  again.focus({ preventScroll: true })
 }
 
 /** The reader's bubble. It moves out of the choice, or up from the field. */
@@ -385,6 +419,7 @@ function answer(step: Step, value: string, text: string, from?: HTMLElement) {
   asked = null
   answers[step] = value
   say(step, text, from)
+  showEnd()
   openField(undefined)
   const next = STEPS[STEPS.indexOf(step) + 1]
   void (next ? ask(next) : finish())
@@ -438,6 +473,7 @@ write.addEventListener("submit", (event) => {
   if (step === "day" || step === "time" || (step === "email" && !input.validity.valid)) {
     asked = null
     say(step, text)
+    showEnd()
     void ask(step, step === "email" ? Promise.resolve(wrongEmail(text)) : understand(step, text))
   } else answer(step, text, text)
 })
