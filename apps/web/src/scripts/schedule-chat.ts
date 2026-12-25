@@ -41,6 +41,7 @@ interface Question {
   column?: string
 }
 
+const TOPIC = "What do you want to talk about?"
 const STEPS: Step[] = ["topic", "length", "day", "time", "name", "email"]
 /** The days in one bubble, and the days that the chat loads at first and at most. */
 const DAYS = 6
@@ -90,7 +91,7 @@ async function question(step: Step): Promise<Question> {
   switch (step) {
     case "topic":
       return {
-        says: ["What do you want to talk about?"],
+        says: [TOPIC],
         choices: ["A job or a project", "An idea", "Your work", "Just to say hi"].map((text) => ({
           text,
         })),
@@ -448,4 +449,16 @@ const wrongEmail = (text: string): Question => ({
 })
 
 root.querySelector("[data-when]")!.textContent = `Today ${timeOf(new Date())}`
-void ask("topic", undefined, false)
+
+// A link can bring the topic, such as /schedule?topic=A+review from /consulting. The first
+// question is then answered, and the reader can still press the bubble to change it.
+const topic = new URLSearchParams(location.search).get("topic")?.trim().replace(/\s+/g, " ")
+if (topic) {
+  const turn = element("div", "ch-turn")
+  turn.dataset.step = "topic"
+  turn.append(element("p", "ch-in is-last", TOPIC))
+  thread.append(turn)
+  answers.topic = topic.slice(0, 300)
+  say("topic", answers.topic)
+  void ask("length", undefined, false)
+} else void ask("topic", undefined, false)

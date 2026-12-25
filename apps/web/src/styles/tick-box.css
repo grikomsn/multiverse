@@ -1,0 +1,71 @@
+/*
+ * A box that the reader ticks by hand (`components/tick-box.astro`): a square in the line of the
+ * print, and a tick in ink that is larger than the box, as a tick by hand is.
+ */
+.tick-box {
+  position: relative;
+  display: inline-grid;
+  flex: none;
+  width: 1.125rem;
+  height: 1.125rem;
+  border: 1.5px solid light-dark(#8f8d87, #6b6e79);
+  border-radius: 0.2rem;
+  background: var(--color-card);
+
+  & svg {
+    position: absolute;
+    bottom: 0.05rem;
+    left: 0.05rem;
+    width: 1.5rem;
+    height: 1.5rem;
+    overflow: visible;
+    fill: none;
+    stroke: light-dark(#2747b8, #a9c1fb);
+    stroke-width: 3.2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    pointer-events: none;
+  }
+
+  /* A round end would show as a dot, so the line is clear until it draws. */
+  & path {
+    stroke-dasharray: 1 2;
+    stroke-dashoffset: 1.02;
+    opacity: 0;
+  }
+
+  & :checked + svg path {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+}
+
+label:hover > .tick-box,
+label:hover .tick-box:has(:checked),
+.tick-box:has(:checked) {
+  border-color: var(--color-fg);
+}
+
+label:has(.tick-box :focus-visible) .tick-box {
+  outline: 2px solid var(--color-accent-ink);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .tick-box {
+    transition: border-color 150ms ease-out;
+  }
+
+  .tick-box path {
+    transition:
+      stroke-dashoffset 320ms var(--ease-snap),
+      opacity 10ms;
+  }
+
+  /* Away is shorter than there. */
+  .tick-box :not(:checked) + svg path {
+    transition:
+      stroke-dashoffset 0s 120ms,
+      opacity 120ms ease-out;
+  }
+}

@@ -1,0 +1,91 @@
+/*
+ * A button in the manner of the drawings of /consulting: a line of ink around it, and dots under
+ * it as its shade, like the shade of the pencil. A press puts it down on its shade. `--face` is
+ * its color, and `--round` its corners.
+ */
+.ink-button {
+  --face: var(--color-card);
+  --up: 4px;
+
+  position: relative;
+  isolation: isolate;
+  color: var(--color-fg);
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+
+  &::before,
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: var(--round, 0.6rem);
+  }
+
+  /* The shade. */
+  &::before {
+    --dot: light-dark(rgb(24 24 27 / 0.6), rgb(0 0 0 / 0.9));
+
+    z-index: -2;
+    background: conic-gradient(var(--dot) 25%, transparent 0 50%, var(--dot) 0 75%, transparent 0) 0
+      0 / 4px 4px;
+    translate: var(--up) calc(var(--up) + 1px);
+  }
+
+  /* The face. */
+  &::after {
+    z-index: -1;
+    border: 2px solid var(--color-fg);
+    background: var(--face);
+  }
+
+  &[aria-disabled="true"] {
+    cursor: default;
+  }
+}
+
+/* The part of the drawing that matters is amber, and the ink on amber stays dark. */
+.ink-button[data-on] {
+  --face: var(--color-accent);
+
+  color: #18181b;
+}
+
+.ink-button:active:not([aria-disabled="true"]),
+a:active > .ink-button {
+  translate: var(--up) calc(var(--up) + 1px);
+
+  &::before {
+    translate: 0 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ink-button,
+  .ink-button::before {
+    transition: translate 90ms var(--ease-out-quart);
+  }
+
+  .ink-button::after {
+    transition: background-color 150ms ease-out;
+  }
+
+  .ink-button {
+    transition:
+      translate 90ms var(--ease-out-quart),
+      color 150ms ease-out;
+  }
+
+  /* It comes up a little to meet the pointer. */
+  @media (hover: hover) {
+    .ink-button:hover:not(:active, [aria-disabled="true"]),
+    a:hover:not(:active) > .ink-button {
+      translate: -1px -1px;
+
+      &::before {
+        translate: calc(var(--up) + 1px) calc(var(--up) + 2px);
+      }
+    }
+  }
+}

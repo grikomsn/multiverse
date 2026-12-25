@@ -1,0 +1,68 @@
+---
+/**
+ * What the reader gets, on /consulting: a row for each offer, with a picture for each step. The
+ * steps are the stops of one route, with a number each and a line from one to the next. The last
+ * stop of a row is the next thing to buy: it has a dashed frame and a dashed line until the reader
+ * adds it. The stamp of a row is the one that the reader puts on the card.
+ * `scripts/reply-card.ts` keeps the choice in step with the card, and `scripts/draw-art.ts` draws
+ * the pictures when a row comes into view, and again under the pointer.
+ */
+import "../styles/offer-table.css"
+
+import { ASKS } from "../lib/brief"
+import OfferArt from "./offer-art.astro"
+import Stamp from "./stamp.astro"
+import TickBox from "./tick-box.astro"
+---
+
+<svg width="0" height="0" class="ot-defs" aria-hidden="true">
+  <pattern id="oa-dots" width="4" height="4" patternUnits="userSpaceOnUse">
+    <rect width="1.4" height="1.4"></rect>
+    <rect x="2" y="2" width="1.4" height="1.4"></rect>
+  </pattern>
+</svg>
+{ASKS.map((ask) => (
+  <section class="ot" aria-labelledby={`offer-${ask.id}`} data-offer={ask.id}>
+    <div class="ot-name">
+      <h2 id={`offer-${ask.id}`}>{ask.title}</h2>
+      <p>{ask.note}</p>
+      <button type="button" aria-pressed="false" data-choose data-cue="select">
+        <span class="ot-stamp">
+          <Stamp ask={ask.id} />
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="11" />
+            <path d="M7 12.500l3.400 3.500L17.500 8.500" pathLength="1" />
+          </svg>
+        </span>
+        <span>Ask for {ask.title.replace(/^(A|O)/, (letter) => letter.toLowerCase())}</span>
+      </button>
+    </div>
+    <ol class="ot-steps" style={`--steps: ${ask.steps.length}`}>
+      {ask.steps.map((step, at) => (
+        <li style={`--at: ${at}`} data-step>
+          <i class="ot-stop" aria-hidden="true">
+            {at + 1}
+          </i>
+          <OfferArt name={step.art} />
+          <p>
+            <b>{step.title}</b>
+            {step.text}
+          </p>
+        </li>
+      ))}
+      <li class="ot-more" style={`--at: ${ask.steps.length}`} data-step>
+        <i class="ot-stop" aria-hidden="true" />
+        <label>
+          <OfferArt name={ask.more.art} />
+          <span>
+            <b>
+              <TickBox data-add />
+              {ask.more.title}
+            </b>
+            {ask.more.text}
+          </span>
+        </label>
+      </li>
+    </ol>
+  </section>
+))}

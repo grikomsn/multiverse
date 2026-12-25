@@ -1,0 +1,33 @@
+---
+/**
+ * A stamp of /consulting: Gri on a ground of its own color, with teeth around the paper. There is
+ * one for each offer. The reader puts one on the card, and the table of offers shows the same.
+ * Its word is above the picture, so a stamp that looks over the edge of the card shows it.
+ */
+import "../styles/stamp.css"
+
+import Face from "@multiverse/ui/face.astro"
+import type { Mood } from "@multiverse/ui/face"
+
+import type { ASKS } from "../lib/brief"
+
+interface Props {
+  ask: (typeof ASKS)[number]["id"]
+}
+
+const LOOKS: Record<Props["ask"], { mood: Mood; word: string }> = {
+  build: { mood: "laugh", word: "Build" },
+  review: { mood: "think", word: "Review" },
+  help: { mood: "wink", word: "Help" },
+}
+const { mood, word } = LOOKS[Astro.props.ask]
+---
+
+<span class="stamp" data-look={Astro.props.ask}>
+  <span class="stamp-paper">
+    <b>{word}</b>
+    <span class="stamp-picture">
+      <Face moods={[mood]} marks={false} ground={false} />
+    </span>
+  </span>
+</span>

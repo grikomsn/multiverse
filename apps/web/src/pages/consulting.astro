@@ -1,0 +1,139 @@
+---
+import "../styles/consulting.css"
+import "../styles/ink-button.css"
+
+import OfferArt from "../components/offer-art.astro"
+import OfferTable from "../components/offer-table.astro"
+import ReplyCard from "../components/reply-card.astro"
+import Stamp from "../components/stamp.astro"
+import BaseLayout from "../layouts/base.astro"
+import { ASKS } from "../lib/brief"
+import { BOOK, consultingJsonLd, getConsulting } from "../lib/consulting"
+
+const page = await getConsulting()
+/** Sanity makes each size of a cover. The widest is twice its place on the page. */
+const WIDTHS = [280, 420, 560]
+const sizeOf = (url: string, width = 560) =>
+  `${url}?w=${width}&h=${Math.round((width * 294) / 560)}&fit=crop&auto=format`
+const origin = Astro.site?.origin ?? "https://nibras.co"
+---
+
+<BaseLayout
+  title="Consulting"
+  description={page.description}
+  structuredData={consultingJsonLd(page, origin)}
+  markdown="/consulting.md"
+  width="72rem"
+>
+  <div class="cs">
+    <ReplyCard intro={page.intro} name={page.name} book={BOOK} email={page.email} />
+
+    <div class="cs-offers" id="offers">
+      <p class="cs-lead">{page.lead}</p>
+      <OfferTable />
+    </div>
+
+    <section class="ot cs-kinds" aria-labelledby="platforms" data-draws>
+      <div class="ot-name">
+        <h2 id="platforms">{page.platforms.title}</h2>
+        <p>{page.platforms.note}</p>
+      </div>
+      <ul class="ot-kinds">
+        {page.platforms.kinds.map(({ art, title, text }) => (
+          <li data-step>
+            <OfferArt name={art} />
+            <p>
+              <b>{title}</b>
+              {text}
+            </p>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section class="cs-part" aria-labelledby="work">
+      <h2 id="work">Recent work</h2>
+      <ul class="cs-work">
+        {page.work.map(({ label, href, note, cover }) => (
+          <li>
+            <a href={href}>
+              {cover?.url && (
+                <img
+                  src={sizeOf(cover.url)}
+                  srcset={WIDTHS.map((width) => `${sizeOf(cover.url!, width)} ${width}w`).join(
+                    ", ",
+                  )}
+                  sizes="(min-width: 60rem) 13.5rem, (min-width: 48rem) 22vw, 45vw"
+                  alt=""
+                  width="560"
+                  height="294"
+                  loading="lazy"
+                  decoding="async"
+                />
+              )}
+              <b>{label}</b>
+            </a>
+            {note && <span>{note}</span>}
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section class="cs-part" aria-labelledby="terms">
+      <h2 id="terms">Good to know</h2>
+      <ul class="cs-terms">
+        {page.terms.map(({ title, text }) => (
+          <li>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="M4.5 13.5c2 1.6 3.4 3.400 4.6 5.600C11.600 13 15 8.500 20 4.500"
+                pathLength="1"
+              />
+            </svg>
+            <p>
+              <b>{title}</b>
+              {text}
+            </p>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <div class="cs-end">
+      <p class="cs-close">{page.close}</p>
+      {/* The owner signs the page, when the reader gets here (`scripts/reply-card.ts`). */}
+      <svg class="cs-sign rc-js" aria-hidden="true" data-end-sign />
+      <p class="cs-or">
+        Rather talk first?{" "}
+        <a class="l-link" href={BOOK}>
+          Book a call
+        </a>
+        .
+      </p>
+    </div>
+
+    {/*
+      The card of the reader, small. It stays at the lower edge of the window while the card
+      itself is out of view, and brings the reader back to it (`scripts/reply-card.ts`).
+    */}
+    <a class="cs-dock rc-js" href="#start" data-dock data-ask={ASKS[0]!.id} data-cue="none">
+      <span class="cs-dock-stamp" aria-hidden="true">
+        {ASKS.map(({ id }) => (
+          <Stamp ask={id} />
+        ))}
+      </span>
+      <span class="cs-dock-words">
+        <span class="cs-dock-line">
+          <b data-dock-line>{ASKS[0]!.line}</b>
+          <span data-dock-need />
+        </span>
+        <small data-dock-left>Back to your card</small>
+      </span>
+      <span class="cs-dock-up ink-button" data-dock-up>
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 19V5.500M6 11l6-6 6 6" />
+        </svg>
+      </span>
+    </a>
+  </div>
+</BaseLayout>

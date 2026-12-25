@@ -197,7 +197,7 @@ Decided on 2026-12-10, after trials of several looks on real pages: the owner ch
 - The header and the content of the home page fill at least 80% of the window (`l-fill`), so only the top of the footer shows before a scroll.
 - Projects on the home page is one row of app icons, as wide as the column (`list/project-row.astro`). It shows every project that has a slug, in Studio's order. One line under the row names the chosen project, with its tagline and its numbers.
 - The pointer or the focus chooses an icon. On a touch screen the first tap chooses, and the second opens the page. The row scrolls sideways where the icons do not fit, and the arrows in the heading move it. It never moves by itself. The owner asked for this row, so the rule against horizontal scroll does not cover it.
-- The intro of the home page ends with the next steps in one sentence, worded as on About: "View my resume, book a call, or email me at …" (`/schedule` and `profile.email`). It replaces the two buttons of the earlier home page.
+- The intro of the home page ends with the next steps, worded as on About: "View my resume, book a call, or email me at …" (`/schedule` and `profile.email`). Since 2026-12-25 a sentence about `/consulting` comes before them. It replaces the two buttons of the earlier home page. Since 2026-12-26 that sentence also names what the owner builds (websites, apps and AI agents), and the paragraph about developer tools and small apps is gone: the intro has two paragraphs (owner's choice), and the row of projects under it shows the tools and the apps.
 - The line under the title of a post or a page gives its age in words ("3 years ago"), in whole units, so a post never reads older than it is (`components/list/ago.astro`). The pointer on the line shows the date; with no pointer, as on a phone, the date follows the words. The page is built once, so the browser writes the words; without JavaScript the date shows. `/blog` keeps the dates, because its posts are in groups by year.
 - The home page shows each project as an app icon: a file in `apps/web/public/icons/projects/`, by slug (`appIconOf()` in `apps/web/src/lib/projects.ts`). A project with its own icon has a copy of it there. `scripts/make-app-icons.ts` draws the others: the project's line icon on a ground of colors. The page cuts the round corners. The icons in the row are grey and a little faded, and the chosen project (the pointer or the focus chooses it too) shows its colors. The line about the chosen project sits in one cell with the lines of the others, so the cell is as tall as the longest one and the page below does not move. The owner chose the grey icons on 2026-12-17 over line icons on grey squares, line icons alone, and an amber square for the chosen one. The owner did not want the dot icons in this look. `project.icon` in Sanity still holds them, and nibras.co does not draw them.
 - On Work, the roles at one company sit under its name, on a thin line down from its icon. An amber line fills it while the page scrolls (see [Motion and dither](#motion-and-dither)).
@@ -232,6 +232,59 @@ Decided on 2026-12-17, from five working options: a chat, a list of free times, 
 - While Gri writes, three dots move in a bubble, and the bubble grows into the message. A chosen answer moves from its button to its place. With reduced motion, nothing moves.
 - When Cal.com does not answer, the chat offers to try again. A link to the calendar is always under the chat, also for a reader with no JavaScript.
 
+### Consulting
+
+Decided on 2026-12-25. `/consulting` offers work for other people. The owner chose its form, a reply card, after six options for the page and five for the form. The way the card opens is one of four. The boards and the other openings are in `tmp/consulting-lab/`. The page keeps the type, the colors, the header and the footer of the site, and leaves the narrow column.
+
+- **The width.** `width="72rem"` on `layouts/base.astro` sets `--page`, which the header, `<main>` and the footer follow. Below the card each part has its heading in the first column (`--first` in `styles/consulting.css`) and its content in the rest.
+- **The card is the form** (`components/reply-card.astro`, `scripts/reply-card.ts`). It is printed: "I want to build", two blank lines, "To" and "From". What the reader adds is handwriting in blue ink. So the page says what it wants before anybody reads it. A longer text gets a smaller hand (`data-long`), so the card keeps its size.
+- **Three steps** above the card name what to do, get a tick by hand when they are done, and go to their place with a press. With all three done, the button turns amber.
+- **The stamps** (`components/stamp.astro`, `scripts/stamps.ts`) are the choice of the offer: Gri in three moods. One is on the card. The two others stand behind the card and look over its upper edge (the owner's choice from four openings). The word of a stamp is above its picture, so those two show their names. A line next to them says what they are for. The reader presses one, or takes it with the pointer and drops it on the card. The start of the line follows the stamp ("I want a review of", "I want help with"). The line is in the voice of the reader, because the reader posts the card (owner's choice; it was "I can build" for a few hours). **A box to tick** (`components/tick-box.astro`) is the next step to buy. The reader ticks it by hand, in the ink of the handwriting. The offers have the same box.
+- **The offers** (`components/offer-table.astro`) are three rows of steps, each with its stamp. The steps of a row are the stops of one route: a number in a circle, and a line to the next stop. The next step to buy is the last stop of every row, in one column, with a plus and a dashed line. The rows and the card show one choice: the stamp of that row has a tick. The words are in `lib/brief.ts`, for the page, the email and `/consulting.md`.
+- **One line** above the offers and one at the end of the page are in the print of the card (`lead` and `close` in `lib/consulting.ts`). The page has no other large text.
+- **On any platform** is a row under the offers, with five pictures in the columns of the steps: website, phone app, desktop app, AI agent and team tool (`platforms` in `lib/consulting.ts`). The page names kinds of results, and no framework (owner's choice: the result can be anything).
+- **Recent work** shows the covers as prints with a white edge, each at a small angle. **Good to know** is three points with a tick by hand: a short name, and one sentence.
+- **The end** has the edge of the card as a line, the last sentence, the owner's signature, and the way to a call. The signature draws when the reader gets there.
+- **The example** that the pencil writes is one of `such` and `hints` in `lib/brief.ts`, a new one with every visit (owner's choice).
+- **The small card** (`cs-dock` in `pages/consulting.astro`) is the card of the reader at the lower edge of the window: the stamp, the line, and how many steps are left. It shows only while the card is above the window, and a press goes back to the step that is left. It is a sticky block at the end of the page, so at the end it lies next to the last line.
+- **The pictures** (`components/offer-art.astro`) are drawings of 160 × 112: ink lines of one width, amber for the part that matters, and the site's dots as the only shade. Gri is on the call. A new step needs a drawing there.
+- The button (`styles/ink-button.css`) has the manner of the pictures: a line of ink around it, dots under it as its shade, and amber when all three steps are done. The owner found a filled button and a dashed sticker out of style on the card. The page has one such button, because it asks for one thing. What happens with a card is in [apps/web.md](apps/web.md#consulting-form).
+- For search engines the page has a `Service` with its three offers as JSON-LD (`consultingJsonLd` in `lib/consulting.ts`), from the person of the home page. Its description names the three offers, and is longer than the first line of the page.
+- The page has no prices. "Book a call" goes to `/schedule?topic=…`, which opens the chat with the first question answered. The reader can press that bubble to change it.
+- The page does not name the owner's job, the hours of the work, or what the owner cannot take on (owner's choice).
+- The page says what the reader gets, in plain and sure words. It has no doubts and no excuses (owner's choice).
+- Rejected the same day: a small product that the reader pulls from loose dots to a working app, and a headline as a form with rows of controls under it. Three openings: a question by hand above the card, a sheet of stamps to tear from, and an envelope.
+
+#### Motion of the card
+
+The owner asked for more motion here than on other pages. The rules of [Motion and dither](#rules) still hold: what plays by itself plays once, and the rest answers the reader.
+
+| When                                      | What moves                                                                                                                                                                                                                           |
+| ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| The page opens                            | Three large stamps land. The card comes up in front of them, one stamp goes to its place, and two stay behind the card. A pencil falls in, writes one example on the blank lines, and lies down                                      |
+| The pointer is on a stamp behind the card | All of the stamp comes up, and Gri plays his mood. The line on the card shows the start of that offer in grey, until the pointer goes away                                                                                           |
+| The reader writes                         | Ink fills each letter in 70 to 170 ms, and the pencil follows. The text is in the page at once: only its color waits. The two stamps behind the card come up a little                                                                |
+| A stamp                                   | It comes up from behind the card, flies to its place and is pressed on. The stamp that was there goes up over the edge and down behind the card. The start of the line changes letter by letter, and the pencil writes a new example |
+| A stamp in the hand                       | It follows the pointer and hangs back from the way it goes. The stamp on the card makes room, and the place says "Place stamp here". Dropped beside the card, it goes back                                                           |
+| The pencil                                | It lifts under the pointer. A press takes it to the line                                                                                                                                                                             |
+| The card is posted                        | The two stamps get down behind the card, a postmark comes down, and the card turns over under the pencil. The other side has Gri, an answer by hand and the owner's signature (`data/signature.json`)                                |
+| Something is missing                      | The line shakes once, and says what is wrong                                                                                                                                                                                         |
+| An offer comes up                         | Its pictures draw themselves, step by step (`scripts/draw-art.ts`), and one draws again under the pointer. Amber fills the line from stop to stop while the row goes up the window (a CSS scroll timeline)                           |
+| The card leaves the window                | The small card comes up at the lower edge                                                                                                                                                                                            |
+| The button                                | It comes up a little under the pointer, and a press puts it down on its shade                                                                                                                                                        |
+| A box is ticked                           | The tick draws in ink, as the ticks of the steps do                                                                                                                                                                                  |
+| The reader comes to the end               | The owner signs: the signature draws once, in 1.5 s                                                                                                                                                                                  |
+
+- **The pen** (`scripts/pen.ts`) moves a brush through the middle of a letter, and the letter of the font is the mask. A custom highlight hides a letter while it is wet, so the text stays text: the reader can select it, and a browser without that feature shows it at once. The idea is from [penflow](https://penflow.cretu.dev), which needs React and draws whole lines on a canvas.
+- **The pencil** (`scripts/pencil.ts`) is one object in 3D, on a small canvas that moves with its tip. A WebGL 2 shader finds it from its shape alone, so there is no model and no 3D library. It has the look of the drawings: an ink line, flat colors, and dots for the shade on the paper. Springs move it, so the tail comes after the tip. The browser makes the shader next to the page (`KHR_parallel_shader_compile`): made at once, it held a phone for a quarter of a second. A browser without WebGL 2 shows a flat drawing. The idea is from the landing page of [Grim](https://github.com/anomalyco/grim), which has no license, so none of its code is here.
+- **The hand** is "Covered By Your Grace" (SIL OFL), 15 KB. `uv run scripts/make-hand.py` writes the font and the way of the pen through each letter into `apps/web/src/data/hand/`. This font can be in git, because its license allows it.
+- **Printed words that change** use [torph](https://torph.lochie.me), 21 KB (gzip). It loads after the card has landed.
+- **Three curves** (`scripts/ease.ts`): to a place (`--ease-snap`), away or down on something (`--ease-away`), and through the air (ease-in-out). Colors and small shakes use ease-out. A tick by hand takes 320 ms in every place.
+- The values follow the [skills of interfaces.dev](https://interfaces.dev/skills): a swap moves 4 px, an exit is shorter than an entrance, and a change that the reader can reverse is a transition.
+- A flight of a stamp is one animation from where the stamp was to its place in CSS (`data-slot`). So a flight that stops leaves the stamp in the right place, and the script knows no positions.
+- The opening hides the card until the script brings it, and for 4 s at most. An inline script asks for that only on a page that can move.
+- With reduced motion the example is there from the start, a stamp changes place at once, and the card shows its other side without a turn.
+
 ## Sound
 
 Added on 2026-12-21, when the owner asked for sound effects in the whole site. nibras.co and the archive index have them. The older versions keep their original behavior and have none.
@@ -244,15 +297,15 @@ Added on 2026-12-21, when the owner asked for sound effects in the whole site. n
 - A mouse plays a link when the button goes down, so the sound is heard before the next page opens.
 - `sound-engine.ts` holds ruido: 7 KB (Brotli), loaded when the reader first moves the pointer, touches the page or presses a key. It gives a cue a head start of 50 ms after a silence, because the audio clock jumps when it wakes and cuts the start of a sound.
 
-| Cue             | Where                                                                                       |
-| --------------- | ------------------------------------------------------------------------------------------- |
-| tap             | Links (softer) and buttons                                                                  |
-| type            | Letters in the command bar and the chat; the reels of the face mixer                        |
-| select          | Rows of the command bar, projects, portraits, layers. Each mood of a face has a note        |
-| toggle          | Theme, sound, and a face that springs back after a pull                                     |
-| open, close     | The command bar, the portrait viewer, folded text                                           |
-| success, error  | A copy, the end of the chat, a calendar that does not answer                                |
-| notify, warning | A message from Gri, or the first letters of a visitor's line; an answer that Gri cannot use |
+| Cue             | Where                                                                                        |
+| --------------- | -------------------------------------------------------------------------------------------- |
+| tap             | Links (softer) and buttons                                                                   |
+| type            | Letters in the command bar and the chat; the reels of the face mixer                         |
+| select          | Rows of the command bar, projects, portraits, layers, stamps. Each mood of a face has a note |
+| toggle          | Theme, sound, and a face that springs back after a pull                                      |
+| open, close     | The command bar, the portrait viewer, folded text                                            |
+| success, error  | A copy, the end of the chat, a calendar that does not answer                                 |
+| notify, warning | A message from Gri, or the first letters of a visitor's line; an answer that Gri cannot use  |
 
 ## Command bar
 

@@ -40,6 +40,8 @@ interface Props {
   markdown?: string
   /** A short page fills most of the window, so only the top of the footer shows (`l-fill`). */
   fill?: boolean
+  /** The width of the page with its header and footer, for a page that is not one column. */
+  width?: string
 }
 
 const {
@@ -56,6 +58,7 @@ const {
   structuredData,
   markdown,
   fill,
+  width,
 } = Astro.props
 const shell = await sanity.fetch(SITE_SHELL_QUERY)
 const siteTitle = titleOf(shell.profile)
@@ -138,7 +141,10 @@ const profiles = (shell.profile?.socialLinks ?? [])
     </script>
     <slot name="head" />
   </head>
-  <body class="list relative isolate flex min-h-dvh flex-col bg-bg text-fg">
+  <body
+    class="list relative isolate flex min-h-dvh flex-col bg-bg text-fg"
+    style={width && `--page: ${width}`}
+  >
     <a
       href="#main"
       class="sr-only z-50 rounded-md bg-fg px-3 py-2 text-bg focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
@@ -148,7 +154,7 @@ const profiles = (shell.profile?.socialLinks ?? [])
     <SiteHeader name={siteTitle} mascot={shell.avatar?._id === MASCOT_ID} />
     {/* A grid of pictures can be wider than the column. This box clips it, so the page never scrolls sideways. */}
     <div class:list={["flex-1 overflow-x-clip", fill && "l-fill"]}>
-      <main id="main" class="mx-auto w-full max-w-[36rem] px-6">
+      <main id="main" class="mx-auto w-full max-w-(--page,36rem) px-6">
         <slot />
       </main>
     </div>

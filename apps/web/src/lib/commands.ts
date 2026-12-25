@@ -19,6 +19,7 @@ const FIRST: CommandItem[] = [
   { kind: "page", title: "Work", path: "/work", keywords: "experience projects talks" },
 ]
 const LAST: CommandItem[] = [
+  { kind: "page", title: "Consulting", path: "/consulting", keywords: "hire freelance project" },
   { kind: "page", title: "Schedule", path: "/schedule", keywords: "book call meeting calendar" },
   { kind: "page", title: "Resume", path: "/resume", keywords: "cv" },
   { kind: "page", title: "Media", path: "/media", keywords: "photos avatars pictures" },

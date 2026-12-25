@@ -1,0 +1,231 @@
+---
+/**
+ * The pictures of the steps and of the platforms on /consulting: still drawings with ink lines, amber for the part that
+ * matters, and the dots of the site as the only shade. All are 160 × 112 and share one line
+ * width, so they read as one set. Decorative: each stands next to its words.
+ */
+import type { Art } from "../lib/brief"
+
+interface Props {
+  name: Art
+}
+
+const { name } = Astro.props
+---
+
+<svg class="oa" viewBox="0 0 160 112" aria-hidden="true">
+  {name === "call" && (
+    <>
+      <rect class="paper" x="20" y="18" width="120" height="76" rx="7" />
+      <rect class="amber" x="27" y="25" width="51" height="48" rx="4" />
+      <image href="/favicon.svg" x="30.5" y="27" width="44" height="44" />
+      <rect class="dots" x="82" y="25" width="51" height="48" rx="4" />
+      <path class="paper" d="M93 73c0-10 6-15 14.5-15S122 63 122 73Z" />
+      <circle class="paper" cx="107.5" cy="47" r="8.5" />
+      <path class="line" d="M62 84h10M88 84h10" />
+      <circle class="ink" cx="80" cy="84" r="3.5" />
+    </>
+  )}
+  {name === "sketch" && (
+    <>
+      <g transform="rotate(-4 76 56)">
+        <rect class="paper" x="32" y="16" width="86" height="80" rx="2" />
+        <path
+          class="line"
+          d="M41 27c8-1.5 17 1 25-.4M41 37.5c18-1.2 45 1 68-.6l.5 25c-22 1-46-.8-68 .6ZM42 38l66 23.5M108.5 37.5 42 62"
+        />
+        <path
+          class="line"
+          d="M41 73c10-1.6 18 1.4 28 0M41 81.5c7-1.2 13 1 20-.2M80 71.5c10-1 20 .6 29-.3l-.2 13c-9 .8-19-.4-28.6.3Z"
+        />
+      </g>
+      <path class="amber edge" d="m106 82 25-39 8.5 5.5-25 39-10 4.5Z" />
+      <path class="line" d="m106 82 8.5 5.5M127 49.2l8.5 5.5" />
+    </>
+  )}
+  {name === "prototype" && (
+    <>
+      <rect class="paper" x="20" y="16" width="120" height="80" rx="6" />
+      <path class="line" d="M20 30h120" />
+      <path class="line" d="M28 23h.01M34 23h.01M40 23h.01" />
+      <rect class="grey" x="30" y="39" width="42" height="46" rx="3" />
+      <path class="line faint" d="m30 39 42 46M72 39 30 85" />
+      <path class="grey-line" d="M83 44h44M83 53h34" />
+      <rect class="amber edge" x="83" y="66" width="40" height="17" rx="4" />
+      <path class="ink halo" d="m112 73 4.6 20 4.3-7.6 8.5-2.2Z" />
+    </>
+  )}
+  {name === "launch" && (
+    <>
+      <rect class="paper" x="20" y="16" width="120" height="80" rx="6" />
+      <path class="amber" d="M20.8 30.5h118.4V56H20.8Z" />
+      <path class="line" d="M20 30h120" />
+      <rect class="line" x="54" y="20.5" width="52" height="5.5" rx="2.7" />
+      <circle class="live" cx="28" cy="23.2" r="2.6" />
+      <path class="ink-line on" d="M30 40h36M30 47.5h22" />
+      <rect class="dots edge" x="30" y="64" width="29" height="22" rx="3" />
+      <rect class="dots edge" x="65.5" y="64" width="29" height="22" rx="3" />
+      <rect class="dots edge" x="101" y="64" width="29" height="22" rx="3" />
+      <circle class="ink halo" cx="136" cy="90" r="11" />
+      <path class="tick" d="m131 90.3 3.5 3.5 6.5-7" />
+    </>
+  )}
+  {name === "grow" && (
+    <>
+      <path class="line" d="M22 94h116" />
+      <rect class="dots edge" x="30" y="72" width="19" height="22" rx="2" />
+      <rect class="dots edge" x="57" y="59" width="19" height="35" rx="2" />
+      <rect class="dots edge" x="84" y="44" width="19" height="50" rx="2" />
+      <rect class="amber edge" x="111" y="25" width="19" height="69" rx="2" />
+      <path class="line" d="M34 52c18-4 36-15 52-32M75.5 19.5 86.5 19l.5 11" />
+    </>
+  )}
+  {name === "look" && (
+    <>
+      <rect class="paper" x="24" y="16" width="96" height="80" rx="6" />
+      <path class="grey-line" d="M34 29h34M42 39h50M42 59h30M34 69h44M34 79h24" />
+      <path class="ink-line" d="M42 49h16" />
+      <circle class="paper" cx="98" cy="56" r="23" />
+      <circle class="dots" cx="98" cy="56" r="23" />
+      <circle class="line" cx="98" cy="56" r="23" />
+      <path class="ink-line thick" d="M84 52h28" />
+      <path class="amber-line" d="M84 62c3.5-3 3.5 3 7 0s3.5 3 7 0 3.5 3 7 0 3.5 3 7 0" />
+      <path class="handle" d="m115 73 17 17" />
+    </>
+  )}
+  {name === "list" && (
+    <>
+      <rect class="paper" x="28" y="14" width="104" height="84" rx="4" />
+      <rect class="amber" x="28.8" y="14.8" width="102.4" height="33" rx="3.5" />
+      <path class="line" d="M28 48h104M28 73h104" />
+      <text x="40" y="38" class="first on">
+        1
+      </text>
+      <text x="41" y="65.5">
+        2
+      </text>
+      <text x="41" y="90.5">
+        3
+      </text>
+      <path class="ink-line thick on" d="M60 27h54" />
+      <path class="ink-line on" d="M60 36h38" />
+      <path class="grey-line" d="M60 61h48M60 86h34" />
+    </>
+  )}
+  {name === "fixes" && (
+    <>
+      <rect class="paper" x="28" y="14" width="104" height="84" rx="4" />
+      <path class="line" d="M28 42h104M28 70h104" />
+      <rect class="amber edge" x="37" y="21" width="14" height="14" rx="3" />
+      <rect class="amber edge" x="37" y="49" width="14" height="14" rx="3" />
+      <rect class="line" x="37" y="77" width="14" height="14" rx="3" />
+      <path class="line on" d="m40.5 28 2.7 2.7 4.8-5.2M40.5 56l2.7 2.7 4.8-5.2" />
+      <path class="grey-line" d="M61 28h52M61 56h40" />
+      <path class="ink-line" d="M61 84h46" />
+    </>
+  )}
+  {name === "board" && (
+    <>
+      <rect class="paper" x="18" y="16" width="124" height="80" rx="6" />
+      <path class="line" d="M59.3 16v80M100.7 16v80" />
+      <path class="ink-line" d="M26 25h14M67 25h18M108 25h12" />
+      <rect class="dots edge" x="26" y="34" width="25.5" height="15" rx="3" />
+      <rect class="dots edge" x="26" y="54" width="25.5" height="15" rx="3" />
+      <rect class="dots edge" x="26" y="74" width="25.5" height="15" rx="3" />
+      <rect class="amber edge" x="67" y="34" width="25.5" height="24" rx="3" />
+      <path class="line on" d="M72 42h15M72 49h9" />
+      <rect class="line dashed" x="108.5" y="34" width="25.5" height="15" rx="3" />
+    </>
+  )}
+  {name === "calendar" && (
+    <>
+      <rect class="paper" x="28" y="20" width="104" height="78" rx="6" />
+      <path class="line" d="M28 37h104M50 14v11M110 14v11" />
+      {[0, 1, 2].flatMap((row) =>
+        [0, 1, 2, 3, 4, 5, 6].map((day) => (
+          <circle
+            class={day === 1 || day === 3 ? "amber edge" : "grey"}
+            cx={39.5 + day * 13.5}
+            cy={49 + row * 18}
+            r={day === 1 || day === 3 ? 5.2 : 3}
+          />
+        )),
+      )}
+    </>
+  )}
+  {name === "changes" && (
+    <>
+      <rect class="dots edge" x="20" y="16" width="86" height="58" rx="5" />
+      <rect class="paper" x="50" y="34" width="90" height="62" rx="5" />
+      <path class="line" d="M50 46h90" />
+      <path class="grey-line" d="M60 56h42M60 86h50" />
+      <rect class="amber" x="50.8" y="62.5" width="88.4" height="17" />
+      <path class="ink-line on" d="M74 71h48M60 71h7M63.5 67.5v7" />
+    </>
+  )}
+  {name === "web" && (
+    <>
+      <rect class="paper" x="18" y="16" width="124" height="80" rx="6" />
+      <path class="line" d="M18 31h124" />
+      <path class="line" d="M26 23.500h.01M32 23.500h.01M38 23.500h.01" />
+      <rect class="line" x="50" y="20" width="62" height="7" rx="3.500" />
+      <rect class="amber edge" x="27" y="39" width="62" height="30" rx="3" />
+      <path class="ink-line on" d="M35 49h30M35 58h18" />
+      <rect class="dots edge" x="96" y="39" width="37" height="30" rx="3" />
+      <path class="grey-line" d="M28 80h50M28 88h34" />
+      <rect class="line" x="96" y="77" width="37" height="12" rx="6" />
+    </>
+  )}
+  {name === "phone" && (
+    <>
+      <rect class="dots edge" x="82" y="22" width="46" height="78" rx="8" />
+      <path class="line" d="M99 29h12" />
+      <rect class="paper" x="36" y="10" width="50" height="90" rx="9" />
+      <rect class="amber" x="36.800" y="24.800" width="48.400" height="23" />
+      <path class="line" d="M36 24h50M36 48h50M55 17h12M53 93h16" />
+      <path class="ink-line on" d="M44 36h24" />
+      <path class="grey-line" d="M44 59h34M44 68h24M44 77h30" />
+    </>
+  )}
+  {name === "desktop" && (
+    <>
+      <path class="line" d="M70 80v13M90 80v13M54 96h52" />
+      <rect class="paper" x="20" y="12" width="120" height="70" rx="6" />
+      <path class="line" d="M20 24h120" />
+      <path class="ink-line" d="M28 18h9" />
+      <path class="grey-line" d="M44 18h9M60 18h9" />
+      <rect class="dots edge" x="94" y="32" width="36" height="42" rx="4" />
+      <rect class="amber edge" x="30" y="32" width="58" height="42" rx="4" />
+      <path class="line on" d="M30 42h58M36 37h.01M41 37h.01" />
+      <path class="ink-line on" d="M38 53h32M38 62h20" />
+    </>
+  )}
+  {name === "agent" && (
+    <>
+      <rect class="paper" x="18" y="16" width="84" height="32" rx="10" />
+      <path class="grey-line" d="M31 27h56M31 37h34" />
+      <rect class="amber edge" x="50" y="58" width="92" height="38" rx="10" />
+      <path
+        class="ink on"
+        d="M70 65.500c1.300 7.200 3.800 9.700 11 11-7.200 1.300-9.700 3.800-11 11-1.300-7.200-3.800-9.700-11-11 7.200-1.300 9.700-3.800 11-11Z"
+      />
+      <path class="ink-line on" d="M90 71h40M90 82h24" />
+      <path class="line" d="M120 20v10M115 25h10M133 36v7M129.500 39.500h7" />
+    </>
+  )}
+  {name === "tool" && (
+    <>
+      <rect class="paper" x="16" y="16" width="104" height="72" rx="6" />
+      <path class="line" d="M16 30h104" />
+      <path class="line" d="M24 23h.01M30 23h.01M36 23h.01" />
+      <path class="ink-line" d="m28 42 9 7-9 7" />
+      <path class="amber-line" d="M44 56h16" />
+      <path class="grey-line" d="M28 69h40M28 78h26" />
+      <rect class="amber edge" x="98" y="54" width="46" height="42" rx="7" />
+      <path
+        class="line on thick"
+        d="m112 68-6.500 7 6.500 7M130 68l6.500 7-6.500 7M124.500 64l-7 22"
+      />
+    </>
+  )}
+</svg>

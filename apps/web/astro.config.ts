@@ -40,7 +40,11 @@ export default defineConfig({
     // The live visitors need the Worker, and `astro dev` does not run it. Start it next to the
     // dev server with `bun run --filter web dev:worker` (docs/apps/web.md#live-visitors).
     server: {
-      proxy: { "/live": { target: `http://localhost:${process.env.LIVE_PORT ?? 8787}`, ws: true } },
+      proxy: {
+        "/live": { target: `http://localhost:${process.env.LIVE_PORT ?? 8787}`, ws: true },
+        // The form on /consulting. In dev the Worker writes the email to its log, and sends nothing.
+        "/consulting/send": { target: `http://localhost:${process.env.LIVE_PORT ?? 8787}` },
+      },
     },
     define: {
       // The greeting in the browser console (`layouts/base.astro`): the mascot's wink as a data

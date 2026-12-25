@@ -1,0 +1,1138 @@
+/*
+ * The reply card of /consulting (`components/reply-card.astro`). Print is the font of the site, in
+ * the color of the text. Handwriting is blue ink (`--ink`), in a font of its own (`data/hand`).
+ *
+ * The parts arrive once: three stamps, then the card in front of them, then a pencil writes a hint.
+ * After that, things move only to answer the reader. With reduced motion they change place at
+ * once.
+ */
+@font-face {
+  font-family: "Reply Card Hand";
+  src: url("../data/hand/hand.woff2") format("woff2");
+  font-display: swap;
+}
+
+:root {
+  /* Away, or down on something: it starts slow and ends fast (`scripts/ease.ts`). */
+  --ease-away: cubic-bezier(0.5, 0, 0.9, 0.5);
+  --ink: light-dark(#2747b8, #a9c1fb);
+  /* The border of a field, and of a place where something can go: 3:1 on the card. */
+  --field: light-dark(#8f8d87, #6b6e79);
+}
+
+/* A letter that the pen still writes: `scripts/pen.ts` draws it on a canvas. */
+::highlight(wet) {
+  color: transparent;
+}
+
+/* ---- Above the card: what this is, and what to do ---- */
+
+.l-head.rc-head {
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  gap: 0.75rem;
+  padding-top: clamp(1.75rem, 5vh, 3.25rem);
+
+  & > p {
+    max-width: 27rem;
+    margin: 0;
+  }
+}
+
+.rc-how {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.5rem;
+
+  & button {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 1.75rem;
+    font-weight: 500;
+    cursor: pointer;
+  }
+
+  & i {
+    display: grid;
+    place-items: center;
+    width: 1.375rem;
+    height: 1.375rem;
+    border-radius: 50%;
+    background: var(--color-line);
+    font-size: 0.75rem;
+    font-style: normal;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+
+    & > * {
+      grid-area: 1 / 1;
+    }
+  }
+
+  & svg {
+    width: 1.5rem;
+    height: 1.5rem;
+    translate: 0.1rem -0.1rem;
+  }
+
+  & [data-done] i {
+    background: transparent;
+  }
+
+  & [data-done] i span {
+    opacity: 0;
+  }
+}
+
+/* A tick by hand: in the list above the card, and after the email. */
+.rc-how svg,
+.rc-tick {
+  overflow: visible;
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 3.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+
+  & path {
+    /* A round end would show as a dot, so the line is clear until it draws. */
+    stroke-dasharray: 1 2;
+    stroke-dashoffset: 1.02;
+    opacity: 0;
+  }
+}
+
+:is(.rc-how [data-done] svg, .rc-lines [data-valid] .rc-tick) path {
+  stroke-dashoffset: 0;
+  opacity: 1;
+}
+
+/* ---- The card ---- */
+
+.rc {
+  --edge: 0.625rem;
+  /* From the place of the stamps up to the edge of the card. The script measures it. */
+  --top: 2.4rem;
+
+  position: relative;
+  /* The stamps behind the card are in view too. */
+  scroll-margin-top: 7.5rem;
+}
+
+.rc-card {
+  position: relative;
+  /* A stamp can be behind the paper, and nothing of the page comes between them. */
+  isolation: isolate;
+  margin-top: 1.5rem;
+}
+
+.rc-paper {
+  position: relative;
+  display: grid;
+  gap: 1.75rem;
+  padding: 1.25rem;
+  border: var(--edge) solid transparent;
+}
+
+/*
+ * The paper. Its edge is the edge of air mail, in amber and the light blue of the ink. It is a
+ * border, so the corners of the paper inside follow the corners of the card.
+ */
+.rc-sheet {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border: var(--edge) solid transparent;
+  border-radius: 1rem;
+  background:
+    linear-gradient(var(--color-card) 0 0) padding-box,
+    repeating-linear-gradient(
+        -45deg,
+        var(--color-accent) 0 1.1rem,
+        var(--color-card) 1.1rem 1.65rem,
+        #8fb0dc 1.65rem 2.75rem,
+        var(--color-card) 2.75rem 3.3rem
+      )
+      border-box;
+  box-shadow: var(--lift);
+}
+
+.rc-card {
+  --lift:
+    0 0 0 1px oklch(0 0 0 / 0.06), 0 1px 2px -1px oklch(0 0 0 / 0.08),
+    0 2px 6px 0 oklch(0 0 0 / 0.05), 0 22px 44px -22px oklch(0 0 0 / 0.28);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .rc-card {
+    --lift: 0 0 0 1px oklch(1 0 0 / 0.08), 0 22px 44px -18px oklch(0 0 0 / 0.6);
+  }
+}
+
+:root[data-theme="dark"] .rc-card {
+  --lift: 0 0 0 1px oklch(1 0 0 / 0.08), 0 22px 44px -18px oklch(0 0 0 / 0.6);
+}
+
+/* ---- The line that the reader finishes ---- */
+
+.rc-left {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 1.5rem;
+  min-width: 0;
+}
+
+.rc h1 {
+  /* The longest line ("I want a review of") is 7.4 em, and stays on one line at every width. */
+  --print: clamp(1.7rem, min(1.05rem + 4.9vw, (100vw - 6.75rem) / 7.45), 4.9rem);
+
+  font-size: var(--print);
+  font-weight: 600;
+  line-height: 1.08;
+  letter-spacing: -0.04em;
+}
+
+.rc-print {
+  display: block;
+  cursor: default;
+}
+
+.rc-write {
+  position: relative;
+  display: grid;
+  /* Two lines of the hint: the card does not grow when the pen starts. */
+  min-height: calc(var(--print) * 1.95);
+  margin-top: 0.06em;
+  cursor: text;
+
+  & > * {
+    grid-area: 1 / 1;
+  }
+}
+
+.rc-need,
+.rc-hint {
+  --hand: calc(var(--print) * 1.2);
+  /* From the top of a line of text to the blank line under it. */
+  --rule: calc(1lh - 0.1em);
+
+  min-width: 0;
+  color: var(--ink);
+  font-family: "Reply Card Hand", var(--font-sans);
+  font-size: var(--hand);
+  font-weight: 400;
+  /* The pen writes one letter at a time, so no two letters join into one shape. */
+  font-variant-ligatures: none;
+  line-height: 1.06;
+  letter-spacing: 0;
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+  /* The blank lines of a form. The first two are there before the words. */
+  min-height: 2lh;
+  background: linear-gradient(
+      transparent var(--rule),
+      var(--line, var(--color-accent)) 0 calc(var(--rule) + 2px),
+      transparent 0
+    )
+    0 0 / 100% 1lh;
+
+  /* More words, smaller hand. */
+  &[data-long="1"] {
+    font-size: calc(var(--print) * 0.94);
+  }
+
+  &[data-long="2"] {
+    font-size: calc(var(--print) * 0.7);
+  }
+
+  &[data-long="3"] {
+    font-size: max(1.5rem, var(--print) * 0.5);
+    line-height: 1.2;
+  }
+
+  &[data-long="4"] {
+    font-size: max(1.35rem, var(--print) * 0.36);
+    line-height: 1.25;
+  }
+}
+
+.rc-need {
+  outline: none;
+  caret-color: var(--color-accent);
+
+  &[contenteditable] {
+    white-space: pre-wrap;
+  }
+
+  /* The lines of the hint are enough. */
+  &:empty {
+    background: none;
+  }
+
+  &[aria-invalid="true"],
+  &[aria-invalid="true"] + .rc-hint {
+    --line: var(--color-accent-ink);
+  }
+}
+
+#main .rc-need:focus-visible {
+  outline: none;
+}
+
+/* An example, in thinner ink. It gives way to the first letter of the reader. */
+.rc-hint {
+  color: color-mix(in oklab, var(--ink) 62%, var(--color-card));
+  pointer-events: none;
+
+  .rc-need:not(:empty) + & {
+    visibility: hidden;
+  }
+
+  /* Before the pen comes it is print: "something." */
+  &[data-print] {
+    color: color-mix(in oklab, var(--color-fg) 52%, var(--color-card));
+    font: inherit;
+    letter-spacing: inherit;
+  }
+}
+
+.pen-ink {
+  position: absolute;
+  inset: -0.5em;
+  width: calc(100% + 1em);
+  height: calc(100% + 1em);
+  pointer-events: none;
+}
+
+.rc-such {
+  max-width: 31rem;
+  /* As tall as the longest one, so a new stamp does not move the card. */
+  min-height: 3.4rem;
+  color: var(--color-soft);
+  text-wrap: pretty;
+
+  & button {
+    display: inline;
+    padding-block: 0.15rem;
+    color: var(--color-fg);
+    text-align: left;
+    text-decoration: underline 1px color-mix(in oklab, currentColor 25%, transparent);
+    text-underline-offset: 0.25em;
+    cursor: pointer;
+  }
+
+  @media (hover: hover) {
+    & button:hover {
+      text-decoration-color: var(--ink);
+    }
+  }
+}
+
+/* A phone has room for two of them. */
+.rc-such .narrow {
+  display: none;
+}
+
+.rc-problem {
+  margin-top: 0.5rem;
+  color: var(--color-accent-ink);
+
+  &:empty {
+    display: none;
+  }
+}
+
+/* ---- The pencil: `scripts/pencil.ts` moves it, and its tip is the origin ---- */
+
+.pencil {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 5;
+  max-width: none;
+  pointer-events: none;
+
+  &:is(svg) {
+    overflow: visible;
+    transform-origin: 0 50%;
+    stroke: #18181b;
+    stroke-width: 1.5;
+    stroke-linejoin: round;
+
+    &:not([style]) {
+      visibility: hidden;
+    }
+  }
+}
+
+/* Where the pencil lies when nobody writes. */
+.rc-rest {
+  position: absolute;
+  right: 10.75rem;
+  bottom: 5rem;
+
+  /* The pencil is a picture above the page. This is the part of the card under it. */
+  & button {
+    position: absolute;
+    bottom: -0.9rem;
+    left: -0.5rem;
+    width: clamp(7.5rem, 24vw, 12rem);
+    height: 4.4rem;
+    cursor: pointer;
+    outline: none !important;
+  }
+}
+
+.rc:not([data-pencil-in]) .rc-rest button,
+.rc[data-writing] .rc-rest button {
+  display: none;
+}
+
+/* ---- The stamps ---- */
+
+.rc-right {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 1.75rem;
+  min-width: 0;
+}
+
+.rc-stamps {
+  --size: 6.75rem;
+  --high: calc(var(--size) / 9 * 11);
+
+  position: relative;
+  height: 8.4rem;
+}
+
+/* The place of a stamp, printed on the card. */
+.rc-place {
+  position: absolute;
+  /* A little smaller than a stamp, so a stamp covers it. */
+  top: 5px;
+  right: 5px;
+  width: calc(var(--size) - 10px);
+  height: calc(var(--high) - 10px);
+  border: 1.5px dashed var(--field);
+  border-radius: 0.25rem;
+
+  /* As on a real card. A stamp covers it. */
+  &::after {
+    content: "Place stamp here";
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    padding: 0.5rem;
+    color: var(--color-soft);
+    font-size: 0.625rem;
+    font-weight: 600;
+    line-height: 1.3;
+    letter-spacing: 0.06em;
+    text-align: center;
+    text-transform: uppercase;
+  }
+}
+
+.rc-stamp {
+  position: absolute;
+  top: 0;
+  right: 0;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+
+  /* On the card. */
+  &[data-slot="0"] {
+    z-index: 2;
+    rotate: 1.6deg;
+  }
+
+  /*
+   * Behind the card: `--rise` is the part of the stamp above the edge. Its word is at the top, so
+   * the reader can read it there.
+   */
+  &:not([data-slot="0"]) {
+    --rise: 0.68;
+
+    z-index: -2;
+    translate: var(--x) calc(-1 * var(--top) - var(--high) * var(--rise));
+  }
+
+  &[data-slot="1"] {
+    --x: calc(-1 * var(--size) - 1.1rem);
+
+    rotate: -5deg;
+  }
+
+  &[data-slot="2"] {
+    --x: calc(-2 * var(--size) - 2rem);
+
+    rotate: 4deg;
+  }
+
+  /* All of it comes up for a look. */
+  &:not([data-slot="0"]):has(:focus-visible),
+  &:not([data-slot="0"])[data-up] {
+    --rise: 0.96;
+
+    rotate: 0deg;
+  }
+
+  &:has(:focus-visible) .stamp {
+    outline: 2px solid var(--color-accent-ink);
+    outline-offset: 2px;
+    border-radius: 0.25rem;
+  }
+
+  /* In the air: the script moves it (`scripts/stamps.ts`). */
+  &[data-flying],
+  &[data-drag] {
+    rotate: 0deg;
+    transition: none;
+  }
+
+  &[data-drag] {
+    z-index: 6;
+    cursor: grabbing;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .rc-stamp:not([data-slot="0"]) {
+    cursor: grab;
+  }
+}
+
+/* A place on a small screen is known only after the script has measured it. */
+.rc:not([data-measured]) .rc-stamp:not([data-slot="0"]) {
+  visibility: hidden;
+}
+
+/* The reader writes: the two behind the card come up a little, to see. */
+.rc[data-writing] .rc-stamp:not([data-slot="0"], [data-up]) {
+  --rise: 0.78;
+}
+
+/* No stamp to pick while the card goes out, and after it. */
+.rc:is([data-posting], [data-posted]) .rc-say {
+  opacity: 0;
+}
+
+/* The card goes out: they get down behind it. */
+.rc[data-posting] .rc-stamp:not([data-slot="0"]) {
+  --rise: -0.08;
+}
+
+/* A stamp is in the reader's hand: the one on the card makes room, and the place shows. */
+.rc[data-dragging] {
+  & .rc-stamp[data-slot="0"] {
+    translate: -1.5rem 0.9rem;
+    rotate: -9deg;
+  }
+
+  & .rc-place {
+    border-color: var(--color-accent-ink);
+    background: color-mix(in oklab, var(--color-accent) 22%, transparent);
+  }
+}
+
+.rc-stamp .stamp {
+  transition: filter 200ms ease-out;
+}
+
+.rc-stamp[data-drag] .stamp {
+  filter: drop-shadow(0 2px 2px rgb(0 0 0 / 0.2)) drop-shadow(0 16px 16px rgb(0 0 0 / 0.22));
+}
+
+/*
+ * What the stamps behind the card are for, next to them. It names the one under the pointer.
+ */
+.rc-say {
+  position: absolute;
+  right: calc(var(--edge) + 1.75rem + 3 * 6.75rem + 2.9rem);
+  /* On the line of the steps. */
+  bottom: calc(100% + 1.7rem);
+  width: 15rem;
+  color: var(--color-soft);
+  font-size: 0.875rem;
+  line-height: 1.4;
+  text-align: right;
+  text-wrap: balance;
+  pointer-events: none;
+
+  & b {
+    color: var(--color-fg);
+    font-weight: 500;
+  }
+}
+
+/* The postmark: it comes down when the card is posted. */
+.rc-mark {
+  position: absolute;
+  top: 1.4rem;
+  right: 1.2rem;
+  z-index: 3;
+  width: 14.5rem;
+  color: var(--color-fg);
+  opacity: 0;
+  rotate: -9deg;
+  pointer-events: none;
+
+  & text {
+    fill: currentColor;
+    font-size: 11.5px;
+    font-weight: 600;
+  }
+
+  & .rc-date {
+    font-size: 16px;
+    text-anchor: middle;
+  }
+
+  .rc[data-posted] & {
+    opacity: 0.86;
+  }
+}
+
+/* ---- From and to ---- */
+
+.rc-lines {
+  & > :is(p:not(.rc-problem), label),
+  & > noscript > p {
+    position: relative;
+    display: flex;
+    align-items: baseline;
+    gap: 0.75rem;
+    border-bottom: 1.5px solid var(--field);
+    font-size: 1.25rem;
+    line-height: 3rem;
+
+    & > span:first-child {
+      flex: none;
+      width: 2.6rem;
+      color: var(--color-soft);
+      font-size: 0.875rem;
+    }
+
+    & b {
+      font-weight: 500;
+      letter-spacing: -0.01em;
+    }
+  }
+
+  & label {
+    cursor: text;
+
+    /* The line of the reader's address: amber comes from the left while they write. */
+    &::after {
+      content: "";
+      position: absolute;
+      inset: auto 0 -2px;
+      height: 2.5px;
+      background: var(--color-accent);
+      scale: 0 1;
+      transform-origin: left;
+    }
+
+    &:focus-within::after {
+      scale: 1;
+    }
+
+    &:has([aria-invalid="true"]) {
+      border-color: var(--color-accent-ink);
+    }
+  }
+
+  & input {
+    flex: 1;
+    min-width: 0;
+    height: 3rem;
+    outline: none !important;
+    color: var(--ink);
+    font-family: "Reply Card Hand", var(--font-sans);
+    font-size: 1.75rem;
+    letter-spacing: 0.01em;
+
+    &::placeholder {
+      color: color-mix(in oklab, var(--ink) 62%, var(--color-card));
+      opacity: 1;
+    }
+  }
+
+  & .rc-ways {
+    font-size: 0.875rem;
+  }
+}
+
+.rc-tick {
+  flex: none;
+  align-self: center;
+  width: 1.75rem;
+  height: 1.75rem;
+}
+
+/* ---- The box to tick and the button ---- */
+
+.rc-end {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1rem;
+  /* Room for the shade of the button. */
+  padding: 0 5px 6px 0;
+
+  /* The one button of the page (`styles/ink-button.css`): the page has one thing to ask. */
+  & button {
+    min-width: 7rem;
+    height: 3rem;
+    padding-inline: 1.5rem;
+    font-size: 1rem;
+  }
+}
+
+/* The next step to buy: a box on the card, and the reader ticks it by hand. */
+.rc-also {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 2.75rem;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.rc-foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  margin-top: 1.1rem;
+  color: var(--color-soft);
+
+  & a {
+    color: var(--color-fg);
+  }
+
+  & [data-failed] {
+    color: var(--color-accent-ink);
+  }
+
+  & [data-failed]:empty {
+    display: none;
+  }
+}
+
+.rc-trap {
+  position: absolute;
+  left: -100vw;
+}
+
+/* ---- The other side: a picture, and the answer ---- */
+
+.rc-back {
+  position: absolute;
+  inset: 0;
+  padding: var(--edge);
+  border-radius: 1rem;
+  background: var(--color-card);
+  box-shadow: var(--lift);
+}
+
+.rc-photo {
+  --dot: rgb(24 24 27 / 0.13);
+
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  align-items: center;
+  height: 100%;
+  overflow: clip;
+  border-radius: 0.375rem;
+  background:
+    conic-gradient(var(--dot) 25%, transparent 0 50%, var(--dot) 0 75%, transparent 0) 0 0 / 6px 6px,
+    linear-gradient(90deg, #eab308, #f3c63a);
+  color: #18181b;
+}
+
+/* The dots thin out behind the words. */
+.rc-photo::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent 12%, #f0be2a 52%);
+}
+
+.rc-gri {
+  position: relative;
+  align-self: end;
+  aspect-ratio: 1;
+  width: 122%;
+  max-width: none;
+  margin: 0 0 -9% -12%;
+}
+
+.rc-thanks {
+  position: relative;
+  display: grid;
+  justify-items: start;
+  padding: 1.5rem 2rem 1.5rem 0;
+}
+
+.rc-posted {
+  font-size: clamp(2.5rem, 1.4rem + 4.4vw, 5.1rem);
+  font-weight: 600;
+  line-height: 1.05;
+  letter-spacing: -0.04em;
+}
+
+.rc-answer {
+  max-width: 24rem;
+  margin-top: 0.4rem;
+  color: #1f3a9c;
+  font-family: "Reply Card Hand", var(--font-sans);
+  font-size: clamp(1.5rem, 1.1rem + 1.5vw, 2.25rem);
+  line-height: 1.12;
+  overflow-wrap: anywhere;
+  outline: none !important;
+}
+
+.rc-sign {
+  width: 9rem;
+  height: 2.8rem;
+  margin-top: 0.75rem;
+  overflow: visible;
+  color: #1f3a9c;
+}
+
+/*
+ * The way of the hand opens the shape of a signature (`sign()` in `scripts/reply-card.ts`): on the
+ * card, and at the end of the page. A line of 30 covers the widest part of the shape.
+ */
+:is(.rc-sign, .cs-sign) mask path {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 30;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.rc-thanks button {
+  min-height: 1.75rem;
+  margin-top: 1.25rem;
+  font-weight: 500;
+  text-decoration: underline 1px rgb(24 24 27 / 0.4);
+  text-underline-offset: 0.25em;
+  cursor: pointer;
+
+  @media (hover: hover) {
+    &:hover {
+      text-decoration-color: currentColor;
+    }
+  }
+}
+
+/* ---- The two sizes ---- */
+
+@media (min-width: 60rem) {
+  .rc-paper {
+    grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+    gap: 2rem;
+    min-height: 31rem;
+    padding: 1.75rem;
+  }
+
+  .rc-right {
+    padding-left: 2rem;
+    border-left: 1px solid var(--color-line);
+  }
+}
+
+/* Not wide enough for the steps and the words on one line: the words get a line of their own. */
+@media (min-width: 60rem) and (max-width: 70rem) {
+  .rc-card {
+    margin-top: 3.1rem;
+  }
+
+  .rc-say {
+    right: auto;
+    bottom: calc(100% + 0.55rem);
+    left: 0.25rem;
+    width: auto;
+    max-width: calc(100% - 3 * 6.75rem - 5.5rem);
+    text-align: left;
+  }
+}
+
+@media (max-width: 60rem) {
+  /* The stamps stand over the right end of the edge, and their words are on the left. */
+  .rc-card {
+    margin-top: 5.6rem;
+  }
+
+  .rc-stamp[data-slot="1"] {
+    --x: 0rem;
+  }
+
+  .rc-stamp[data-slot="2"] {
+    --x: calc(-1 * var(--size) - 0.8rem);
+  }
+
+  .rc-stamp:not([data-slot="0"]):has(:focus-visible),
+  .rc-stamp:not([data-slot="0"])[data-up] {
+    --rise: 0.84;
+  }
+
+  .rc-say {
+    right: auto;
+    bottom: calc(100% + 0.55rem);
+    left: 0.25rem;
+    width: auto;
+    max-width: calc(100% - 2 * 6.75rem - 3.6rem);
+    text-align: left;
+  }
+
+  .rc-paper {
+    gap: 1.25rem;
+  }
+
+  .rc-left,
+  .rc-right {
+    gap: 1.1rem;
+  }
+
+  /* It lies between the lines and the examples, and takes no height of its own. */
+  .rc-rest {
+    position: relative;
+    right: auto;
+    bottom: auto;
+    align-self: flex-end;
+    height: 0;
+    margin-right: 6.5rem;
+    margin-bottom: -0.4rem;
+
+    & button {
+      width: 6.2rem;
+    }
+  }
+
+  .rc-photo {
+    grid-template-columns: none;
+    grid-template-rows: minmax(0, 1fr) auto;
+  }
+
+  .rc-photo::before {
+    background: linear-gradient(transparent 12%, #f0be2a 56%);
+  }
+
+  .rc-gri {
+    justify-self: center;
+    width: auto;
+    height: 100%;
+    margin: 0;
+  }
+
+  .rc-thanks {
+    padding: 0 1.5rem 1.5rem;
+  }
+}
+
+@media (max-width: 40rem) {
+  .rc-how {
+    gap: 0.25rem 0.5rem;
+    font-size: 0.8125rem;
+
+    & button {
+      gap: 0.3rem;
+    }
+
+    & i {
+      width: 1.2rem;
+      height: 1.2rem;
+      font-size: 0.6875rem;
+    }
+
+    & svg {
+      width: 1.2rem;
+      height: 1.2rem;
+      translate: 0 -0.05rem;
+    }
+  }
+
+  .rc-such {
+    min-height: 0;
+
+    & .wide {
+      display: none;
+    }
+
+    & .narrow {
+      display: inline;
+    }
+  }
+
+  .rc-stamps {
+    --size: 5.75rem;
+
+    height: 7.2rem;
+
+    & .stamp {
+      --stamp: var(--size);
+    }
+  }
+
+  .rc-say {
+    max-width: calc(100% - 2 * 5.75rem - 3.4rem);
+    font-size: 0.8125rem;
+  }
+
+  .rc-lines > :is(p:not(.rc-problem), label) {
+    line-height: 2.625rem;
+
+    & input {
+      height: 2.625rem;
+    }
+  }
+
+  .rc-end {
+    flex-wrap: nowrap;
+    gap: 0.5rem;
+
+    & button {
+      min-width: 6rem;
+      padding-inline: 1.1rem;
+    }
+  }
+}
+
+@media (max-width: 23rem) {
+  .rc-end {
+    flex-wrap: wrap;
+  }
+
+  /* No room for the words next to the stamps: their names are on them. */
+  .rc-say {
+    display: none;
+  }
+}
+
+/* ---- Motion ---- */
+
+@media (prefers-reduced-motion: no-preference) {
+  .rc-how i,
+  .rc-how i span {
+    transition:
+      background-color 200ms ease-out,
+      opacity 150ms ease-out;
+  }
+
+  :is(.rc-how svg, .rc-tick) path {
+    transition:
+      stroke-dashoffset 320ms var(--ease-snap) 60ms,
+      opacity 10ms 60ms;
+  }
+
+  .rc-need,
+  .rc-hint {
+    transition: font-size 220ms var(--ease-out-quart);
+  }
+
+  .rc-need {
+    transition-property: font-size;
+  }
+
+  .rc-stamp {
+    transition:
+      translate 420ms var(--ease-snap),
+      rotate 420ms var(--ease-snap),
+      scale 420ms var(--ease-snap);
+  }
+
+  /* Up is fast, and down takes its time. */
+  .rc-stamp[data-up] {
+    transition-duration: 240ms;
+  }
+
+  .rc[data-posting] .rc-stamp:not([data-slot="0"]) {
+    transition-duration: 260ms;
+    transition-timing-function: var(--ease-away);
+  }
+
+  /* A stamp that still moves in cannot be measured. */
+  .rc:not([data-settled]) .rc-stamp {
+    transition: none;
+  }
+
+  .rc-place {
+    transition:
+      border-color 150ms ease-out,
+      background-color 150ms ease-out;
+  }
+
+  .rc-say {
+    transition:
+      opacity 150ms ease-out,
+      translate 200ms var(--ease-out-quart);
+
+    &[data-out] {
+      opacity: 0;
+      translate: 0 0.25rem;
+      transition-duration: 100ms;
+    }
+  }
+
+  /* A start of the line that is only a look: the reader did not choose it yet. */
+  .rc-print {
+    transition: opacity 180ms ease-out;
+  }
+
+  .rc[data-look] .rc-print {
+    opacity: 0.45;
+  }
+
+  .rc-lines label::after {
+    transition: scale 320ms var(--ease-snap);
+  }
+
+  /*
+   * What the reader sees first: three stamps, and then the card comes up in front of them
+   * (`scripts/stamps.ts`). The card waits out of view for the script, and no longer than 4 s.
+   */
+  .rc[data-opening]:not([data-here]) .rc-card > :not(.rc-paper),
+  .rc[data-opening]:not([data-here]) .rc-paper > *,
+  .rc[data-opening]:not([data-here]) .rc-foot {
+    animation: rc-wait 4s step-end;
+  }
+
+  :root:not([data-still]) .rc {
+    animation: none;
+  }
+}
+
+/* The stamps are there, and the card is not: only the script sets this. */
+.rc[data-bare] {
+  & .rc-sheet,
+  & .rc-say,
+  & .rc-left,
+  & .rc-lines,
+  & .rc-end,
+  & .rc-place {
+    visibility: hidden;
+  }
+
+  & .rc-right {
+    border-color: transparent;
+  }
+}
+
+@keyframes rc-wait {
+  from {
+    visibility: hidden;
+  }
+}

@@ -1,0 +1,539 @@
+/*
+ * The offers on /consulting (`components/offer-table.astro`) and their pictures
+ * (`components/offer-art.astro`). A row has the name of the offer in the first column of the page
+ * and its steps in the others, so the steps of all offers stand in the same columns.
+ */
+.ot-defs {
+  position: absolute;
+  fill: color-mix(in oklab, var(--color-fg) 38%, transparent);
+}
+
+.ot {
+  display: grid;
+  gap: 1.5rem;
+  padding-block: 2.25rem;
+  border-top: 1px solid var(--color-line);
+
+  @media (min-width: 60rem) {
+    grid-template-columns: var(--first) minmax(0, 1fr);
+    gap: 0;
+  }
+}
+
+.ot-name {
+  & h2 {
+    width: fit-content;
+    font-size: 1.375rem;
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    text-decoration: underline transparent 2px;
+    text-underline-offset: 0.25em;
+  }
+
+  & p {
+    max-width: 22rem;
+    margin-block: 0.6rem 0.8rem;
+    padding-right: 1.5rem;
+    color: var(--color-soft);
+    text-wrap: pretty;
+  }
+
+  & button {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-weight: 500;
+    text-align: left;
+    cursor: pointer;
+
+    & > span:last-child {
+      text-decoration: underline 1px var(--color-line);
+      text-underline-offset: 0.25em;
+    }
+
+    @media (hover: hover) {
+      &:hover > span:last-child {
+        text-decoration-color: var(--color-line-on);
+      }
+    }
+  }
+
+  & .stamp {
+    --stamp: 3.1rem;
+
+    rotate: -4deg;
+
+    & b {
+      display: none;
+    }
+  }
+}
+
+/* The stamp of a row, and a tick on it while it is the one on the card. */
+.ot-stamp {
+  position: relative;
+  flex: none;
+
+  & > svg {
+    position: absolute;
+    top: -0.45rem;
+    right: -0.5rem;
+    width: 1.3rem;
+    height: 1.3rem;
+    overflow: visible;
+    scale: 0;
+    fill: var(--color-fg);
+    stroke: var(--color-bg);
+    stroke-width: 2;
+  }
+
+  & > svg path {
+    fill: none;
+    stroke-width: 2.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: 1 2;
+    stroke-dashoffset: 1.02;
+  }
+}
+
+.ot[data-on] {
+  & h2 {
+    text-decoration-color: var(--color-line-on);
+  }
+
+  & .ot-name .stamp {
+    rotate: 2deg;
+  }
+
+  & .ot-stamp > svg {
+    scale: 1;
+  }
+
+  & .ot-stamp > svg path {
+    stroke-dashoffset: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ot-name .stamp {
+    transition:
+      rotate 220ms var(--ease-snap),
+      translate 220ms var(--ease-snap);
+  }
+
+  .ot-stamp > svg {
+    transition: scale 220ms var(--ease-snap);
+  }
+
+  .ot-stamp > svg path {
+    transition: stroke-dashoffset 320ms var(--ease-snap) 120ms;
+  }
+
+  @media (hover: hover) {
+    .ot-name button:hover .stamp {
+      rotate: 3deg;
+      translate: 0 -3px;
+    }
+  }
+}
+
+/*
+ * The steps are the stops of a route. A stop has its number in a circle, and a line goes from each
+ * circle to the next: down the side on a phone, and along the top from 40rem.
+ */
+.ot-steps {
+  --stop: 1.375rem;
+  --gap: 1rem;
+
+  display: grid;
+  gap: var(--gap);
+
+  & p,
+  & label > span {
+    color: var(--color-soft);
+    text-wrap: pretty;
+  }
+
+  & b {
+    display: block;
+    font-weight: 500;
+    color: var(--color-fg);
+  }
+
+  /* On a phone a step is a row: its number, the picture, then its words. */
+  & li,
+  & label {
+    display: grid;
+    grid-template-columns: 6.25rem minmax(0, 1fr);
+    align-items: center;
+    gap: 0.9rem;
+  }
+
+  & li {
+    position: relative;
+    grid-template-columns: var(--stop) minmax(0, 1fr);
+    gap: 0.75rem;
+  }
+
+  & li:not(.ot-more) {
+    grid-template-columns: var(--stop) 6.25rem minmax(0, 1fr);
+    column-gap: 0.75rem;
+  }
+
+  & li:not(.ot-more) p {
+    margin-left: 0.15rem;
+  }
+}
+
+/* What a build can be: five pictures in the columns of the steps, with no route between them. */
+.ot-kinds {
+  display: grid;
+  gap: 1rem;
+
+  & li {
+    display: grid;
+    grid-template-columns: 6.25rem minmax(0, 1fr);
+    align-items: center;
+    gap: 0.9rem;
+  }
+
+  & p {
+    color: var(--color-soft);
+    text-wrap: pretty;
+  }
+
+  & b {
+    display: block;
+    font-weight: 500;
+    color: var(--color-fg);
+  }
+
+  @media (min-width: 40rem) {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+
+    & li {
+      grid-template-columns: none;
+      align-content: start;
+      gap: 0.7rem;
+    }
+  }
+}
+
+.ot-stop {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: var(--stop);
+  height: var(--stop);
+  border-radius: 50%;
+  background: var(--color-line);
+  /* A ring of the page, so the line stops before the circle. */
+  box-shadow: 0 0 0 0.25rem var(--color-bg);
+  color: var(--color-fg);
+  font-size: 0.75rem;
+  font-style: normal;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+/* The last stop is a choice: a plus, in a dashed circle. */
+.ot-more .ot-stop {
+  background: var(--color-bg);
+  outline: 1.5px dashed var(--field);
+  outline-offset: -1.5px;
+
+  &::before,
+  &::after {
+    content: "";
+    position: absolute;
+    width: 0.6rem;
+    height: 1.5px;
+    border-radius: 1px;
+    background: currentColor;
+  }
+
+  &::after {
+    rotate: 90deg;
+  }
+}
+
+.ot-more:has(:checked) .ot-stop {
+  background: var(--color-accent);
+  outline-color: transparent;
+  color: #18181b;
+
+  &::after {
+    rotate: 0deg;
+  }
+}
+
+/* The line to the next stop: grey, and amber over it as far as the reader is. */
+.ot-steps li:not(.ot-more)::before,
+.ot-steps li:not(.ot-more)::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: calc(var(--stop) / 2 - 1px);
+  width: 2px;
+  height: calc(100% + var(--gap));
+  background: var(--color-line);
+}
+
+.ot-steps li:not(.ot-more)::after {
+  display: none;
+  background: var(--color-accent);
+  transform-origin: 0 0;
+}
+
+/* The way to the choice is dashed, until the reader takes it. */
+.ot-steps li:nth-last-child(2)::before {
+  background: repeating-linear-gradient(var(--field) 0 4px, transparent 4px 8px);
+}
+
+.ot-steps li:nth-last-child(2)::after {
+  content: none;
+}
+
+.ot-steps:has(.ot-more :checked) li:nth-last-child(2)::before {
+  background: var(--color-accent);
+}
+
+@media (min-width: 40rem) {
+  .ot-steps {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+
+    & li,
+    & li:not(.ot-more),
+    & label {
+      grid-template-columns: none;
+      align-content: start;
+      gap: 0.7rem;
+    }
+
+    & li:not(.ot-more) p {
+      margin-left: 0;
+    }
+
+    /* The choices of all rows stand in one column, at the end. */
+    & .ot-more {
+      grid-column: 5;
+    }
+  }
+
+  .ot-steps li:not(.ot-more)::before,
+  .ot-steps li:not(.ot-more)::after {
+    top: calc(var(--stop) / 2 - 1px);
+    left: calc(var(--stop) / 2);
+    width: calc(100% + var(--gap));
+    height: 2px;
+  }
+
+  /* A row of three steps has an empty column before its choice. */
+  .ot-steps li:nth-last-child(2)::before {
+    width: calc((5 - var(--steps)) * (100% + var(--gap)));
+    background: repeating-linear-gradient(90deg, var(--field) 0 4px, transparent 4px 8px);
+  }
+}
+
+/*
+ * The amber follows the scroll: down to the middle of the window on a phone, and from stop to stop
+ * while the row goes up the window from 40rem. Without scroll timelines the line stays grey.
+ */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .ot-steps li:not(.ot-more)::after {
+      display: block;
+      animation: ot-down linear both;
+      animation-timeline: view(block 50% 50%);
+      animation-range: cover 0% cover 100%;
+    }
+
+    .ot-steps li:not(.ot-more) .ot-stop {
+      animation: ot-stop linear both;
+      animation-timeline: view(block 50% 50%);
+      animation-range: cover 0% cover 100%;
+    }
+
+    @media (min-width: 40rem) {
+      .ot-steps {
+        view-timeline: --route block;
+      }
+
+      .ot-steps li:not(.ot-more)::after {
+        animation-name: ot-along;
+        animation-timeline: --route;
+        animation-range: cover calc(14% + var(--at) * 9%) cover calc(21% + var(--at) * 9%);
+      }
+
+      .ot-steps li:not(.ot-more) .ot-stop {
+        animation-timeline: --route;
+        animation-range: cover calc(12% + var(--at) * 9%) cover calc(14% + var(--at) * 9%);
+      }
+    }
+  }
+}
+
+@keyframes ot-down {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+@keyframes ot-along {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes ot-stop {
+  to {
+    background: var(--color-accent);
+    color: #18181b;
+  }
+}
+
+.oa {
+  width: 100%;
+  border-radius: 0.6rem;
+  background: var(--color-sunk);
+  color: var(--color-fg);
+}
+
+.ot-more {
+  & label {
+    cursor: pointer;
+  }
+
+  & .oa {
+    outline: 1.5px dashed var(--field);
+    outline-offset: -1.5px;
+    background: none;
+  }
+
+  & label:is(:hover, :has(:checked)) .oa {
+    background: var(--color-sunk);
+  }
+
+  & label:has(:checked) .oa {
+    outline: 2px solid var(--color-accent);
+  }
+
+  & label:has(:focus-visible) .oa {
+    outline: 2px solid var(--color-accent-ink);
+    outline-offset: 2px;
+  }
+
+  & b {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+  }
+}
+
+/* ---- The pictures ---- */
+
+/* Below the first screen a picture has no lines until the row comes into view (`draw-art.ts`). */
+@media screen {
+  .ot[data-undrawn] .oa > * {
+    opacity: 0;
+  }
+}
+
+.oa {
+  fill: none;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+
+  & .paper {
+    fill: var(--color-card);
+    stroke: currentColor;
+  }
+
+  & .line,
+  & .edge {
+    stroke: currentColor;
+  }
+
+  & .faint {
+    opacity: 0.35;
+  }
+
+  & .dashed {
+    stroke-dasharray: 3 3.5;
+  }
+
+  & .amber {
+    fill: var(--color-accent);
+  }
+
+  & .amber-line {
+    stroke: var(--color-accent);
+    stroke-width: 2.5;
+  }
+
+  & .grey {
+    fill: var(--color-line);
+  }
+
+  & .grey-line {
+    stroke: color-mix(in oklab, var(--color-fg) 24%, var(--color-card));
+    stroke-width: 4;
+  }
+
+  & .ink {
+    fill: currentColor;
+  }
+
+  & .ink-line {
+    stroke: currentColor;
+    stroke-width: 3;
+  }
+
+  & .thick {
+    stroke-width: 4;
+  }
+
+  & .handle {
+    stroke: currentColor;
+    stroke-width: 6;
+  }
+
+  & .dots {
+    fill: url("#oa-dots");
+  }
+
+  & .live {
+    fill: var(--color-mark-green-ink);
+  }
+
+  /* A line of the ground around a part, so it stands out from what is behind it. */
+  & .halo {
+    stroke: var(--color-card);
+    stroke-width: 2;
+  }
+
+  & .tick {
+    stroke: var(--color-bg);
+    stroke-width: 2.5;
+  }
+
+  & text {
+    fill: currentColor;
+    font-size: 15px;
+    font-weight: 600;
+  }
+
+  & .first {
+    font-size: 20px;
+  }
+}
+
+/* The accent is light in both themes, so the ink on it stays dark. */
+.oa .on {
+  color: #18181b;
+}

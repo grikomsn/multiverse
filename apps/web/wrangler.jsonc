@@ -19,6 +19,7 @@
       "/mcp",
       "/mcp/*",
       "/live",
+      "/consulting/send",
       "/resume.pdf",
       "/og/*",
       "/resume.png",
@@ -26,6 +27,18 @@
   },
   "browser": { "binding": "BROWSER", "remote": true },
   "r2_buckets": [{ "binding": "BLOB", "bucket_name": "blob1", "remote": true }],
+  // The form on /consulting (`src/worker/brief.ts`). The binding can write to this inbox only.
+  "send_email": [
+    {
+      "name": "EMAIL",
+      "destination_address": "griko@nibras.co",
+      "allowed_sender_addresses": ["consulting@nibras.co"],
+    },
+  ],
+  // Forms that one address can send in a minute.
+  "ratelimits": [
+    { "name": "BRIEF_LIMIT", "namespace_id": "2611", "simple": { "limit": 3, "period": 60 } },
+  ],
   "version_metadata": { "binding": "CF_VERSION_METADATA" },
   // The live visitors: one Durable Object with a WebSocket for each (`src/worker/live.ts`).
   "durable_objects": { "bindings": [{ "name": "LIVE", "class_name": "Live" }] },

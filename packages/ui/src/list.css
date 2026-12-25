@@ -647,7 +647,7 @@ body.list .prose .l-rows li {
 .l-header,
 .l-footer {
   width: 100%;
-  max-width: 36rem;
+  max-width: var(--page, 36rem);
   margin-inline: auto;
   padding-inline: 1.5rem;
   font-size: 0.875rem;

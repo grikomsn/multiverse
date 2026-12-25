@@ -12,3 +12,4 @@ tmp/
 **/schema.json
 **/worker-configuration.d.ts
 github-readme/
+apps/web/src/data/hand/

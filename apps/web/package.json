@@ -31,6 +31,7 @@
     "lucide-static": "catalog:",
     "pdf-lib": "catalog:",
     "shiki-twoslash-renderer": "catalog:",
+    "torph": "catalog:",
     "zod": "catalog:"
   },
   "devDependencies": {

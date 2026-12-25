@@ -1,0 +1,273 @@
+---
+/**
+ * The form of /consulting, as a reply card. The card is printed, and what the reader adds is
+ * handwriting: they finish the line, pick a stamp, add an email and post it. The stamp is the
+ * choice of the offer, and the box to tick is the next step after it. The Worker emails the card to
+ * the owner (`worker/brief.ts`). `scripts/reply-card.ts` moves it all.
+ *
+ * The stamps that the reader did not pick stand behind the card and look over its upper edge. So
+ * the paper is a layer of its own (`rc-sheet`), and a stamp can be behind it or in front of it.
+ *
+ * Without JavaScript the card reads "I want to build something.", with the other ways to reach the owner.
+ */
+import "../styles/ink-button.css"
+import "../styles/reply-card.css"
+
+import Face from "@multiverse/ui/face.astro"
+
+import hand from "../data/hand/hand.woff2?url"
+import { ASKS, BRIEF_PATH, EMAIL_MAX, NEED_MAX } from "../lib/brief"
+import Stamp from "./stamp.astro"
+import TickBox from "./tick-box.astro"
+
+interface Props {
+  intro: string
+  name: string
+  /** The chat on /schedule, for a reader who would rather talk. */
+  book: string
+  email?: string | null
+}
+
+const { intro, name, book, email } = Astro.props
+const first = ASKS[0]!
+const HOW = [
+  { step: "need", label: "Finish the line" },
+  { step: "ask", label: "Pick a stamp" },
+  { step: "email", label: "Add your email" },
+]
+---
+
+<link rel="preload" href={hand} as="font" type="font/woff2" crossorigin />
+<header class="l-head rc-head">
+  <p>{intro}</p>
+  <ol class="rc-how rc-js" aria-label="How it works">
+    {HOW.map(({ step, label }, at) => (
+      <li data-step={step}>
+        <button type="button" data-go={step}>
+          <i aria-hidden="true">
+            <span>{at + 1}</span>
+            <svg viewBox="0 0 24 24">
+              <path
+                d="M4.5 13.5c2 1.6 3.4 3.400 4.6 5.600C11.600 13 15 8.500 20 4.500"
+                pathLength="1"
+              />
+            </svg>
+          </i>
+          {label}
+          <span class="sr-only" data-step-done />
+        </button>
+      </li>
+    ))}
+  </ol>
+</header>
+
+<form
+  class="rc"
+  id="start"
+  action={BRIEF_PATH}
+  method="post"
+  novalidate
+  data-brief
+  data-ask={first.id}
+>
+  <div class="rc-card" data-card>
+    <div class="rc-sheet" data-sheet></div>
+    {/* What the stamps behind the card are for. It names the one under the pointer. */}
+    <p class="rc-say rc-js" aria-hidden="true" data-say></p>
+    <div class="rc-paper" data-front>
+      <div class="rc-left">
+        <div>
+          <h1>
+            <span class="rc-print">
+              <span data-line>{first.line}</span>
+            </span>{" "}
+            <span class="rc-write" data-write>
+              <span class="rc-need" data-need data-most={NEED_MAX}>
+                something.
+              </span>
+              <span class="rc-hint" data-hint data-print aria-hidden="true" />
+            </span>
+          </h1>
+          <p class="rc-problem" id="rc-need-error" data-problem="need"></p>
+        </div>
+        <span class="rc-rest" data-rest aria-hidden="true">
+          {/* The pencil lies here. A press picks it up: the same as a press on the line. */}
+          <button class="rc-js" type="button" tabindex="-1" data-pick data-cue="none"></button>
+        </span>
+        <div class="rc-such rc-js">
+          {ASKS.map(({ id, such }) => (
+            <p data-such={id} hidden={id !== first.id}>
+              Such as{" "}
+              {such.map((text, at) => (
+                <span class={at > 1 ? "wide" : undefined}>
+                  <button type="button" data-example={text}>
+                    {text}
+                  </button>
+                  <span class:list={[at < 2 && "wide"]}>
+                    {at < such.length - 2 ? ", " : at === such.length - 2 ? " or " : "."}
+                  </span>
+                  {at < 2 && <span class="narrow">{at ? "." : " or "}</span>}
+                </span>
+              ))}
+            </p>
+          ))}
+        </div>
+      </div>
+
+      <div class="rc-right">
+        <div class="rc-stamps rc-js" role="radiogroup" aria-label="What do you want?" data-stamps>
+          <span class="rc-place" aria-hidden="true"></span>
+          {ASKS.map((ask, at) => (
+            <label class="rc-stamp" data-stamp={ask.id} data-slot={at}>
+              <input
+                class="sr-only"
+                type="radio"
+                name="ask"
+                value={ask.id}
+                aria-label={ask.title}
+                checked={at === 0}
+              />
+              <Stamp ask={ask.id} />
+            </label>
+          ))}
+          <svg class="rc-mark" viewBox="0 0 230 110" aria-hidden="true">
+            <g fill="none" stroke="currentColor" stroke-width="2.5">
+              <circle cx="56" cy="55" r="48"></circle>
+              <circle cx="56" cy="55" r="30"></circle>
+              <path d="M110 25q14-9 28 0t28 0 28 0 28 0M112 45q14-9 28 0t28 0 28 0 28 0M112 65q14-9 28 0t28 0 28 0 28 0M110 85q14-9 28 0t28 0 28 0 28 0"></path>
+            </g>
+            <path id="rc-arc" d="M21 55a35 35 0 1 1 70 0a35 35 0 1 1-70 0" fill="none"></path>
+            <text>
+              <textPath href="#rc-arc" textLength="214">
+                NIBRAS.CO · CONSULTING ·
+              </textPath>
+            </text>
+            <text class="rc-date" x="56" y="61" data-date></text>
+          </svg>
+        </div>
+
+        <div class="rc-lines">
+          <p>
+            <span>To</span>
+            <b>{name}</b>
+          </p>
+          <label class="rc-js">
+            <span>From</span>
+            <input
+              name="email"
+              type="email"
+              maxlength={EMAIL_MAX}
+              required
+              autocomplete="email"
+              spellcheck="false"
+              aria-label="Your email"
+              placeholder="your email"
+              aria-describedby="rc-email-error"
+            />
+            <svg class="rc-tick" viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="M4.5 13.5c2 1.6 3.4 3.400 4.6 5.600C11.600 13 15 8.500 20 4.500"
+                pathLength="1"
+              ></path>
+            </svg>
+          </label>
+          <p class="rc-problem" id="rc-email-error" data-problem="email"></p>
+          <noscript>
+            <p>
+              <span>By</span>
+              <span class="rc-ways">
+                <a class="l-link" href={book}>
+                  a call
+                </a>
+                {email && (
+                  <>
+                    {" "}
+                    or{" "}
+                    <a class="l-link" href={`mailto:${email}`}>
+                      {email}
+                    </a>
+                  </>
+                )}
+              </span>
+            </p>
+          </noscript>
+        </div>
+
+        <div class="rc-end rc-js">
+          <label class="rc-also">
+            <TickBox name="more" />
+            <span data-more-text>{first.more.title}</span>
+          </label>
+          <button class="ink-button" type="submit" data-cue="none" data-submit>
+            Post it
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="rc-back" data-back hidden>
+      <div class="rc-photo">
+        <div class="rc-gri" data-gri>
+          <Face moods={["wink", "laugh"]} marks={false} ground={false} />
+        </div>
+        <div class="rc-thanks">
+          <p class="rc-posted">Posted.</p>
+          <p class="rc-answer" role="status" tabindex="-1" data-answer></p>
+          <svg class="rc-sign" aria-hidden="true" data-sign></svg>
+          <button type="button" data-again data-cue="none">
+            Write another card
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  {/* The pencil of a browser without WebGL 2. The others get one in 3D (`scripts/pencil.ts`). */}
+  <svg class="pencil rc-js" viewBox="0 0 192 16" aria-hidden="true" data-pencil>
+    <path fill="#edcc99" d="M1 8 30 1v14Z"></path>
+    <path fill="#2747b8" d="m1 8 11-2.700v5.400Z"></path>
+    <path fill="#eab308" d="M30 1h128v14H30l4-3.500-4-3.500 4-3.500Z"></path>
+    <path fill="#ccd0d6" d="M158 1h17v14h-17Z"></path>
+    <path fill="#f2a187" d="M175 1.500h11q5 0 5 6.500t-5 6.500h-11Z"></path>
+  </svg>
+
+  <input type="hidden" name="need" />
+  {/* For bots: people do not see it, and a browser does not fill it. */}
+  <div class="rc-trap" aria-hidden="true">
+    <label>
+      Website <input name="website" tabindex="-1" autocomplete="off" />
+    </label>
+  </div>
+  <p class="rc-foot rc-js">
+    <span role="alert" data-failed data-email={email}></span>
+    <span>
+      Rather talk first?{" "}
+      <a class="l-link" href={book}>
+        Book a call
+      </a>
+      .
+    </span>
+  </p>
+</form>
+<noscript>
+  <style is:inline>
+    .rc-js {
+      display: none !important;
+    }
+    .rc .rc-card {
+      margin-top: 1.25rem;
+    }
+  </style>
+</noscript>
+{/* The opening hides the card for a moment. Only a page that can move does that. */}
+<script is:inline>
+  if (
+    !matchMedia("(prefers-reduced-motion: reduce)").matches &&
+    !("still" in document.documentElement.dataset)
+  )
+    document.querySelector("[data-brief]").dataset.opening = ""
+</script>
+
+<script>
+  import "../scripts/reply-card"
+</script>

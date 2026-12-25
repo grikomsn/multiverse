@@ -28,6 +28,7 @@ bun install
 ./scripts/subset-fonts.sh         # once: licensed fonts → assets/fonts/web (gitignored)
 ./scripts/r2-fonts.sh put         # after subset-fonts.sh: copy the fonts to R2 for deploys
 ./scripts/make-icons.sh           # after packages/ui/src/gri.ts changes: mascot.svg, favicons for every app, the CLI's pixels
+uv run scripts/make-hand.py       # the handwriting of /consulting: an OFL font, and the way of the pen through each letter
 bun scripts/make-app-icons.ts     # the drawn app icons of projects, into apps/web/public/icons/projects/
 bun run dev                      # all apps via Turbo
 bun run --filter web dev         # http://localhost:4321

@@ -4,6 +4,7 @@ import { FALLBACK_NAME, KEY_PAGES } from "@multiverse/sanity/constants"
 import type { MEDIA_PAGE_QUERY_RESULT } from "@multiverse/sanity/types"
 
 import { roleAnchor, slug } from "./anchors"
+import { consultingMarkdown, getConsulting } from "./consulting"
 import { bullets, paragraphs, toMarkdown } from "./markdown"
 import { getMetrics, type Metrics } from "./metrics"
 import { kindTitle, statusTitle } from "./projects"
@@ -165,12 +166,13 @@ export function getSiteIndex(): Promise<SiteIndex> {
 }
 
 async function buildIndex(): Promise<SiteIndex> {
-  const [shell, routes, work, resume, media] = await Promise.all([
+  const [shell, routes, work, resume, media, consulting] = await Promise.all([
     sanity.fetch(SITE_SHELL_QUERY),
     sanity.fetch(ROUTES_QUERY),
     loadWork(),
     getResume(),
     sanity.fetch(MEDIA_PAGE_QUERY),
+    getConsulting(),
   ])
   const origin = resume.site.origin
   const name = shell.profile?.name ?? resume.profile.name
@@ -194,6 +196,16 @@ async function buildIndex(): Promise<SiteIndex> {
     markdownUrl: `${origin}/work.md`,
     summary: "Experience, projects with usage numbers, community work and talks.",
     markdown: workMarkdown(work, resume),
+  })
+
+  documents.push({
+    id: "consulting",
+    kind: "page",
+    title: "Consulting",
+    url: `${origin}/consulting`,
+    markdownUrl: `${origin}/consulting.md`,
+    summary: "What I build for other people, and how we work together.",
+    markdown: consultingMarkdown(consulting, origin),
   })
 
   const posts = routes
@@ -339,7 +351,8 @@ export async function llmsText(): Promise<string> {
   const current = resume.experience.filter((entry) => entry.current)
   const posts = docs.filter((doc) => doc.kind === "post")
   const pages = docs.filter(
-    (doc) => doc.kind === "page" && !["work", "blog"].includes(doc.id) && doc.markdownUrl,
+    (doc) =>
+      doc.kind === "page" && !["work", "blog", "consulting"].includes(doc.id) && doc.markdownUrl,
   )
   const main = KEY_PAGE_IDS.flatMap((id) => pages.filter((doc) => doc.id === id))
   const other = pages.filter((doc) => !main.includes(doc))
@@ -367,6 +380,7 @@ export async function llmsText(): Promise<string> {
       `[Resume PDF](${site.origin}/resume.pdf): A4, for print and applicant tracking systems.`,
       `[Resume in Word](${site.origin}/resume.docx): the same text, for job sites that ask for a Word file.`,
       byId("work") && link(byId("work")!),
+      byId("consulting") && link(byId("consulting")!),
       ...main.map((doc) => link(doc)),
       byId("media") && link(byId("media")!),
     ]),

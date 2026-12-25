@@ -1,0 +1,405 @@
+/*
+ * /consulting has a layout of its own, wider than the column of the other pages. Below the first
+ * screen every part has a heading in the first column (`--first`) and its content in the rest.
+ */
+.cs {
+  --first: 14rem;
+}
+
+.cs-offers {
+  margin-top: clamp(4rem, 11vh, 7rem);
+}
+
+/* One line between the card and the offers, in the print of the card. */
+.cs-lead {
+  max-width: 34rem;
+  margin-bottom: 2.25rem;
+  font-size: clamp(1.5rem, 1.1rem + 1.6vw, 2.25rem);
+  font-weight: 600;
+  line-height: 1.12;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+.cs-part {
+  display: grid;
+  gap: 1.25rem;
+  padding-block: 2.25rem;
+  border-top: 1px solid var(--color-line);
+
+  & h2 {
+    font-size: 1.375rem;
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+  }
+
+  @media (min-width: 60rem) {
+    grid-template-columns: var(--first) minmax(0, 1fr);
+    gap: 0;
+  }
+}
+
+/* ---- Recent work: prints on a table ---- */
+
+.cs-work {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.5rem 1.1rem;
+
+  & a {
+    display: block;
+  }
+
+  /* A print has a white edge, and no two lie the same way. */
+  & img {
+    width: 100%;
+    height: auto;
+    border: 0.3rem solid var(--color-card);
+    border-radius: 0.3rem;
+    box-shadow:
+      0 0 0 1px oklch(0 0 0 / 0.07),
+      0 1px 2px oklch(0 0 0 / 0.1),
+      0 8px 16px -8px oklch(0 0 0 / 0.25);
+    rotate: var(--lies, -1.2deg);
+  }
+
+  & li:nth-child(4n + 2) {
+    --lies: 1deg;
+  }
+
+  & li:nth-child(4n + 3) {
+    --lies: -0.6deg;
+  }
+
+  & li:nth-child(4n) {
+    --lies: 1.5deg;
+  }
+
+  & b {
+    display: block;
+    width: fit-content;
+    margin-top: 0.8rem;
+    font-weight: 500;
+    text-decoration: underline var(--color-line) 1px;
+    text-underline-offset: 0.25em;
+  }
+
+  & a:hover b {
+    text-decoration-color: var(--color-line-on);
+  }
+
+  & span {
+    color: var(--color-soft);
+  }
+
+  @media (min-width: 48rem) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    & img {
+      transition:
+        rotate 260ms var(--ease-snap),
+        translate 260ms var(--ease-snap),
+        box-shadow 260ms ease-out;
+    }
+
+    /* The reader picks it up. */
+    @media (hover: hover) {
+      & a:hover img {
+        rotate: 0deg;
+        translate: 0 -0.25rem;
+        box-shadow:
+          0 0 0 1px oklch(0 0 0 / 0.07),
+          0 2px 3px oklch(0 0 0 / 0.1),
+          0 18px 26px -12px oklch(0 0 0 / 0.35);
+      }
+    }
+
+    & a:active img {
+      translate: 0 -1px;
+      transition-duration: 100ms;
+    }
+  }
+}
+
+/* ---- Good to know: three points, each with a tick by hand ---- */
+
+.cs-terms {
+  display: grid;
+  gap: 1.1rem 1.5rem;
+
+  & li {
+    display: grid;
+    grid-template-columns: 1.5rem minmax(0, 1fr);
+    gap: 0.7rem;
+    max-width: 26rem;
+  }
+
+  & p {
+    color: var(--color-soft);
+    text-wrap: pretty;
+  }
+
+  & b {
+    display: block;
+    color: var(--color-fg);
+    font-weight: 500;
+  }
+
+  & svg {
+    width: 1.5rem;
+    height: 1.5rem;
+    overflow: visible;
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 3.2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  & path {
+    stroke-dasharray: 1 2;
+  }
+
+  @media (min-width: 48rem) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* The ticks wait with their block (`@multiverse/ui/reveal`), and draw when it comes into view. */
+@media (prefers-reduced-motion: no-preference) {
+  .cs-terms path {
+    transition: stroke-dashoffset 320ms var(--ease-snap);
+  }
+
+  .cs-terms li:nth-child(1) path {
+    transition-delay: 300ms;
+  }
+
+  .cs-terms li:nth-child(2) path {
+    transition-delay: 480ms;
+  }
+
+  .cs-terms li:nth-child(3) path {
+    transition-delay: 660ms;
+  }
+
+  [data-reveal="wait"] .cs-terms path {
+    stroke-dashoffset: 1.02;
+    transition: none;
+  }
+}
+
+/* ---- The end of the page: the last line, the owner's name by hand, and the way back ---- */
+
+.cs-end {
+  position: relative;
+  display: grid;
+  justify-items: start;
+  gap: 0.9rem;
+  padding-top: 2.6rem;
+
+  /* The edge of the card once more: here the letter ends. */
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    height: 0.3rem;
+    border-radius: 0.15rem;
+    background: repeating-linear-gradient(
+      -45deg,
+      var(--color-accent) 0 0.7rem,
+      transparent 0.7rem 1.05rem,
+      #8fb0dc 1.05rem 1.75rem,
+      transparent 1.75rem 2.1rem
+    );
+  }
+}
+
+.cs-close {
+  max-width: 27rem;
+  font-size: clamp(1.5rem, 1.1rem + 1.6vw, 2.25rem);
+  font-weight: 600;
+  line-height: 1.12;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+.cs-sign {
+  width: 11rem;
+  height: 3.36rem;
+  margin-top: 0.35rem;
+  overflow: visible;
+  color: var(--ink);
+}
+
+.cs-or {
+  color: var(--color-soft);
+
+  & a {
+    color: var(--color-fg);
+  }
+}
+
+/* ---- The card of the reader, small, at the lower edge of the window ---- */
+
+.cs-dock {
+  position: sticky;
+  bottom: 1rem;
+  /* Above the blur at the lower edge of the window. */
+  z-index: 31;
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  width: fit-content;
+  max-width: min(100%, 25rem);
+  margin: 1.5rem 0 0 auto;
+  padding: 0.6rem 0.75rem 0.6rem 0.7rem;
+  border-top: 0.3rem solid transparent;
+  border-radius: 0.75rem;
+  background:
+    linear-gradient(var(--color-card) 0 0) padding-box,
+    repeating-linear-gradient(
+        -45deg,
+        var(--color-accent) 0 0.7rem,
+        var(--color-card) 0.7rem 1.05rem,
+        #8fb0dc 1.05rem 1.75rem,
+        var(--color-card) 1.75rem 2.1rem
+      )
+      border-box;
+  box-shadow:
+    0 0 0 1px color-mix(in oklab, var(--color-fg) 10%, transparent),
+    0 2px 4px oklch(0 0 0 / 0.08),
+    0 14px 28px -10px oklch(0 0 0 / 0.3);
+
+  /* Out of the way while the card itself is in view. */
+  &:not([data-on]) {
+    visibility: hidden;
+    opacity: 0;
+    translate: 0 1.25rem;
+  }
+}
+
+.cs-dock-stamp {
+  display: grid;
+  flex: none;
+
+  & .stamp {
+    --stamp: 2.5rem;
+
+    grid-area: 1 / 1;
+    rotate: -4deg;
+
+    & b {
+      display: none;
+    }
+  }
+}
+
+.cs-dock:not([data-ask="build"]) [data-look="build"],
+.cs-dock:not([data-ask="review"]) [data-look="review"],
+.cs-dock:not([data-ask="help"]) [data-look="help"] {
+  display: none;
+}
+
+.cs-dock-words {
+  display: grid;
+  min-width: 0;
+
+  & small {
+    color: var(--color-soft);
+    font-size: 0.8125rem;
+    line-height: 1.3;
+  }
+}
+
+.cs-dock-line {
+  display: flex;
+  align-items: baseline;
+  gap: 0.4rem;
+  min-width: 0;
+  white-space: nowrap;
+
+  & b {
+    flex: none;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+
+  /* What the reader wrote, as on the card. An empty line shows that there is more to do. */
+  & span {
+    min-width: 2.5rem;
+    overflow: hidden;
+    border-bottom: 1.5px solid var(--color-accent);
+    color: var(--ink);
+    font-family: "Reply Card Hand", var(--font-sans);
+    font-size: 1.3rem;
+    line-height: 1.1;
+    text-overflow: ellipsis;
+  }
+
+  & span:empty {
+    height: 1.25rem;
+  }
+}
+
+/* The way up, as the button of the card (`styles/ink-button.css`). */
+.cs-dock-up {
+  --round: 50%;
+  --up: 3px;
+
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  margin: 0 4px 4px 0;
+
+  & svg {
+    width: 1.1rem;
+    height: 1.1rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .cs-dock {
+    transition:
+      opacity 200ms ease-out,
+      translate 320ms var(--ease-snap),
+      visibility 0s;
+
+    &:not([data-on]) {
+      transition:
+        opacity 140ms ease-out,
+        translate 140ms var(--ease-away),
+        visibility 0s 140ms;
+    }
+  }
+}
+
+/* At the end of the page it lies next to the last line. */
+@media (min-width: 60rem) {
+  .cs-dock {
+    /* Up to the last line, and as far down again, so the page keeps its length. */
+    margin-top: -11.4rem;
+    margin-bottom: 7rem;
+  }
+}
+
+@media (max-width: 40rem) {
+  .cs-dock {
+    width: 100%;
+    max-width: none;
+  }
+
+  .cs-dock-words {
+    flex: 1;
+  }
+}

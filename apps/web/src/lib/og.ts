@@ -24,6 +24,7 @@ import { homeTagline, siteTitle } from "./site"
 const FACES: Record<string, { who?: Who; mood: Mood }> = {
   "/blog": { mood: "think" },
   "/work": { mood: "cool" },
+  "/consulting": { mood: "laugh" },
   "/schedule": { mood: "wink" },
   "/media": { mood: "starstruck" },
   "/ai": { mood: "wow" },

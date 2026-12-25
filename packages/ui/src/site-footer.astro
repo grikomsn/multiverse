@@ -31,6 +31,7 @@ const sorted = (links: Link[]) => links.sort((a, b) => a.label.localeCompare(b.l
 // Both lists go from A to Z.
 const elsewhere = sorted([...profiles, { label: "RSS", url: `${origin}/feed.xml` }])
 const pages = sorted([
+  { label: "Consulting", url: `${origin}/consulting` },
   { label: "Resume", url: `${origin}/resume` },
   { label: "Media", url: `${origin}/media` },
   { label: "Ask an AI", url: `${origin}/ai` },

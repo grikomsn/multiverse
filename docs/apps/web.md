@@ -6,38 +6,51 @@ The resume and the gallery were separate sites (resume.nibras.co, media.nibras.c
 
 ## Routes
 
-| Route                                              | Served by      | Notes                                                                                                                                                   |
-| -------------------------------------------------- | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `/`                                                | Worker → asset | Browsers get the page. `Accept: text/markdown` and curl get `/llms.txt`                                                                                 |
-| `/<slug>`                                          | asset          | Posts and pages, at their Bear Blog URLs                                                                                                                |
-| `/work`, `/blog`                                   | asset          | Usage numbers on Work come from GitHub, npm and the Marketplace at build (`lib/metrics`)                                                                |
-| `/work/<slug>`                                     | asset          | One page for each project with a slug: its cover, facts, numbers and links. The home page links them from a row of app icons (`public/icons/projects/`) |
-| `/resume`                                          | Worker → asset | Same negotiation as `/`, with `/resume.md`                                                                                                              |
-| `/resume/ats`                                      | asset          | The resume alone, light, `noindex`. The source of `/resume.pdf`                                                                                         |
-| `/resume/cover-letters/<slug>`                     | asset          | `coverLetter` documents. `noindex`, not in the sitemap, disallowed in robots.txt                                                                        |
-| `/resume/og`                                       | asset          | Source of `public/resume.png` (the Open Graph card). Screenshot command in the file                                                                     |
-| `/og/<page>.png`                                   | asset          | The social card of each page, drawn in the build: `.jpg` with a cover. See [social-cards.md](../social-cards.md)                                        |
-| `/resume.pdf`                                      | Worker         | Browser Run renders `/resume/ats` once per Worker version, kept in R2 (`blob1`) and cache                                                               |
-| `/resume.docx`                                     | asset          | The resume as a Word file, made in the build (`lib/resume/docx.ts`). The same text as the PDF                                                           |
-| `/schedule`                                        | asset          | Books a call in a chat. Free times come from Cal.com in the browser, and Cal.com takes the booking. See [redesign.md](../redesign.md#schedule)          |
-| `/media`                                           | asset          | Portrait gallery with a lightbox and download links. Pictures develop from dots (`src/scripts/develop.ts`)                                              |
-| `/gri`                                             | asset          | The mascot's page: moods, layers, a face mixer and the drawing in dots. `/mascot` goes to it. See [redesign.md](../redesign.md#the-mascots-page)        |
-| `/nia`, `/ash`                                     | asset          | The same page for the two faces next to Gri. `/nia` also changes the color of the cloth. See [redesign.md](../redesign.md#the-family)                   |
-| `/ai`                                              | asset          | How to use the site with AI tools: MCP setup and Markdown files                                                                                         |
-| `/llms.txt`, `/llms-full.txt`                      | asset          | An index of every Markdown page, and all of them in one file                                                                                            |
-| `/<page>.md`                                       | asset          | Markdown copy of each post, page, `/resume`, `/work`, `/blog` and `/media`                                                                              |
-| `/llms.json`                                       | asset          | Every document as JSON. The MCP server reads it                                                                                                         |
-| `/card.json`                                       | asset          | The facts that `npx grikomsn` shows (`getCard()` in `@multiverse/content/card`). See [cli.md](cli.md)                                                   |
-| `/commands.json`                                   | asset          | Titles and addresses for the command bar (`src/lib/commands.ts`). The archive reads it too, so `public/_headers` allows it                              |
-| `/feed.xml`, `/rss.xml`, `/atom.xml`, `/feed.json` | asset          | Listed posts as RSS 2.0, Atom and JSON Feed (`src/lib/feed.ts`). Version 9 served `/rss.xml`, `/atom.xml` and `/feed.json`                              |
-| `/mcp`                                             | Worker         | Stateless Streamable HTTP (`agents/mcp/server`, MCP SDK v2). No sign-in                                                                                 |
-| `/live`                                            | Worker         | A WebSocket to the Durable Object of the live visitors. See [Live visitors](#live-visitors)                                                             |
+| Route                                              | Served by      | Notes                                                                                                                                                                                 |
+| -------------------------------------------------- | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/`                                                | Worker → asset | Browsers get the page. `Accept: text/markdown` and curl get `/llms.txt`                                                                                                               |
+| `/<slug>`                                          | asset          | Posts and pages, at their Bear Blog URLs                                                                                                                                              |
+| `/work`, `/blog`                                   | asset          | Usage numbers on Work come from GitHub, npm and the Marketplace at build (`lib/metrics`)                                                                                              |
+| `/work/<slug>`                                     | asset          | One page for each project with a slug: its cover, facts, numbers and links. The home page links them from a row of app icons (`public/icons/projects/`)                               |
+| `/resume`                                          | Worker → asset | Same negotiation as `/`, with `/resume.md`                                                                                                                                            |
+| `/resume/ats`                                      | asset          | The resume alone, light, `noindex`. The source of `/resume.pdf`                                                                                                                       |
+| `/resume/cover-letters/<slug>`                     | asset          | `coverLetter` documents. `noindex`, not in the sitemap, disallowed in robots.txt                                                                                                      |
+| `/resume/og`                                       | asset          | Source of `public/resume.png` (the Open Graph card). Screenshot command in the file                                                                                                   |
+| `/og/<page>.png`                                   | asset          | The social card of each page, drawn in the build: `.jpg` with a cover. See [social-cards.md](../social-cards.md)                                                                      |
+| `/resume.pdf`                                      | Worker         | Browser Run renders `/resume/ats` once per Worker version, kept in R2 (`blob1`) and cache                                                                                             |
+| `/resume.docx`                                     | asset          | The resume as a Word file, made in the build (`lib/resume/docx.ts`). The same text as the PDF                                                                                         |
+| `/consulting`                                      | asset          | What the owner builds for other people. The form is a reply card. See [redesign.md](../redesign.md#consulting)                                                                        |
+| `/consulting/send`                                 | Worker         | Takes the form on `/consulting` and emails it to the owner. See [Consulting form](#consulting-form)                                                                                   |
+| `/schedule`                                        | asset          | Books a call in a chat. Free times come from Cal.com in the browser, and Cal.com takes the booking. `?topic=…` answers the first question. See [redesign.md](../redesign.md#schedule) |
+| `/media`                                           | asset          | Portrait gallery with a lightbox and download links. Pictures develop from dots (`src/scripts/develop.ts`)                                                                            |
+| `/gri`                                             | asset          | The mascot's page: moods, layers, a face mixer and the drawing in dots. `/mascot` goes to it. See [redesign.md](../redesign.md#the-mascots-page)                                      |
+| `/nia`, `/ash`                                     | asset          | The same page for the two faces next to Gri. `/nia` also changes the color of the cloth. See [redesign.md](../redesign.md#the-family)                                                 |
+| `/ai`                                              | asset          | How to use the site with AI tools: MCP setup and Markdown files                                                                                                                       |
+| `/llms.txt`, `/llms-full.txt`                      | asset          | An index of every Markdown page, and all of them in one file                                                                                                                          |
+| `/<page>.md`                                       | asset          | Markdown copy of each post, page, `/resume`, `/work`, `/consulting`, `/blog` and `/media`                                                                                             |
+| `/llms.json`                                       | asset          | Every document as JSON. The MCP server reads it                                                                                                                                       |
+| `/card.json`                                       | asset          | The facts that `npx grikomsn` shows (`getCard()` in `@multiverse/content/card`). See [cli.md](cli.md)                                                                                 |
+| `/commands.json`                                   | asset          | Titles and addresses for the command bar (`src/lib/commands.ts`). The archive reads it too, so `public/_headers` allows it                                                            |
+| `/feed.xml`, `/rss.xml`, `/atom.xml`, `/feed.json` | asset          | Listed posts as RSS 2.0, Atom and JSON Feed (`src/lib/feed.ts`). Version 9 served `/rss.xml`, `/atom.xml` and `/feed.json`                                                            |
+| `/mcp`                                             | Worker         | Stateless Streamable HTTP (`agents/mcp/server`, MCP SDK v2). No sign-in                                                                                                               |
+| `/live`                                            | Worker         | A WebSocket to the Durable Object of the live visitors. See [Live visitors](#live-visitors)                                                                                           |
 
 ## Markdown and MCP
 
 `src/lib/llms.ts` builds one index of the site at build time: top-level documents (resume, Work, blog, media, each page and post) and one entry per role, project, talk, community role and school. Posts and pages go through `src/lib/markdown.ts` (Portable Text to Markdown). The resume text comes from `src/lib/resume/markdown.ts`, the same text as the page and the PDF.
 
 The MCP server (`src/worker/mcp.ts`) reads `/llms.json` from the deployed assets, so its answers match the pages. Tools: `search`, `get_document`, `list_documents`, `get_resume`. Prompt: `assess_fit`. Resources: `nibras://llms.txt`, `nibras://resume.md`. Search lives in `packages/content/src/site-index.ts`, which has no Astro or Sanity imports. The Worker uses it, and so does the command bar in the browser (see [redesign.md](../redesign.md#command-bar)), so both give the same results.
+
+## Consulting form
+
+Added on 2026-12-25. A reader of `/consulting` posts a card with what they need, and the Worker emails it to the owner with [Cloudflare Email Sending](https://developers.cloudflare.com/email-service/).
+
+- **Parts.** `src/lib/brief.ts` has the choices, the checks and the text of the email. The page, the browser, the Worker and the tests read it. `src/worker/brief.ts` is the route.
+- **Nothing is stored or logged.** The inbox is the only copy. Do not write the forms to Sanity: the dataset is public, so everybody could read the names and the emails.
+- **The address.** The `EMAIL` binding (`wrangler.jsonc`) can write to `griko@nibras.co` only, from `consulting@nibras.co` only. The inbox must be a verified destination address of the Cloudflare account. The reader's address is in `Reply-To`.
+- **No email to the reader.** Then nobody can use the form to write to other people.
+- **Against spam.** The Worker takes a form only from a page of the same host, refuses more than 16 KB, and takes 3 forms in a minute from one address (`BRIEF_LIMIT`). A field that people do not see catches simple bots. Add Turnstile if spam still comes.
+- **In dev**, start the Worker with `bun run --filter web dev:worker`. It writes the email to its log and sends nothing.
 
 ## Live visitors
 

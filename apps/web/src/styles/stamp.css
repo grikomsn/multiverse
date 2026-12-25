@@ -1,0 +1,63 @@
+/* A stamp of /consulting (`components/stamp.astro`). `--stamp` is its width: a tenth of it is one tooth. */
+.stamp {
+  --stamp: 6.75rem;
+  --tooth: calc(var(--stamp) / 9);
+  --ground: var(--color-accent);
+
+  display: block;
+  width: var(--stamp);
+  height: calc(var(--tooth) * 11);
+  /* The paper is cut by a mask, so its shadow is on the box around it. */
+  filter: drop-shadow(0 1px 1px rgb(0 0 0 / 0.22)) drop-shadow(0 2px 5px rgb(0 0 0 / 0.14));
+
+  &[data-look="review"] {
+    --ground: #cfe0f5;
+  }
+
+  &[data-look="help"] {
+    --ground: #f6c9b4;
+  }
+
+  & b {
+    font-size: calc(var(--stamp) * 0.13);
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: -0.01em;
+  }
+}
+
+/* The teeth: half circles cut from the edge. */
+.stamp-paper {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: calc(var(--stamp) * 0.055);
+  justify-items: center;
+  width: 100%;
+  height: 100%;
+  padding: calc(var(--tooth) * 0.92) calc(var(--tooth) * 0.8) calc(var(--tooth) * 0.8);
+  background: #fffdf6;
+  color: #18181b;
+  mask:
+    linear-gradient(#000 0 0) center / calc(100% - var(--tooth)) calc(100% - var(--tooth)) no-repeat,
+    radial-gradient(
+        circle at center,
+        transparent calc(var(--tooth) * 0.3),
+        #000 calc(var(--tooth) * 0.34)
+      )
+      calc(var(--tooth) / -2) calc(var(--tooth) / -2) / var(--tooth) var(--tooth);
+}
+
+.stamp-picture {
+  display: grid;
+  place-items: end center;
+  width: 100%;
+  min-height: 0;
+  overflow: clip;
+  background: var(--ground);
+
+  & svg {
+    width: 104%;
+    height: auto;
+    aspect-ratio: 1;
+  }
+}
