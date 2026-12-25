@@ -25,13 +25,6 @@ const earlier = stops
   .map((stop) => stop.organization!)
   .filter((org, index, all) => all.findIndex((other) => other.name === org.name) === index)
 const givenName = profile?.givenName ?? FALLBACK_GIVEN_NAME
-// Where the intro's links go: the GitHub profile (every repository) and the npm profile (the
-// packages for coding agents). Without that profile link, the words stay plain.
-const profileUrl = (platform: string) =>
-  profile?.socialLinks?.find((link) => link.platform === platform)?.url
-const toolsUrl = profileUrl("github")
-const agentsUrl = profileUrl("npm")
-
 // The same Person `@id` as /resume and /media, so search engines join them.
 const origin = Astro.site?.origin ?? "https://nibras.co"
 const structuredData = profile?.name && {
@@ -89,12 +82,9 @@ const structuredData = profile?.name && {
           )}
         </p>
       )}
+      {/* What I build for other people: the same three kinds as the first line of /consulting. */}
       <p>
-        I also make {toolsUrl ? <a href={toolsUrl}>developer tools</a> : "developer tools"} and{" "}
-        <a href="#projects">small apps</a>, for humans and lately for{" "}
-        {agentsUrl ? <a href={agentsUrl}>AI agents</a> : "AI agents"} too.
-      </p>
-      <p>
+        I take on <a href="/consulting">consulting projects</a>: websites, apps and AI agents.{" "}
         {/* The same sentence as About: the resume, a call and an email. */}
         View my <a href="/resume">resume</a>
         {profile?.email ? ", " : ", or "}
