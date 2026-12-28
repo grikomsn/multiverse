@@ -33,6 +33,7 @@ The resume and the gallery were separate sites (resume.nibras.co, media.nibras.c
 | `/commands.json`                                   | asset          | Titles and addresses for the command bar (`src/lib/commands.ts`). The archive reads it too, so `public/_headers` allows it                                                            |
 | `/feed.xml`, `/rss.xml`, `/atom.xml`, `/feed.json` | asset          | Listed posts as RSS 2.0, Atom and JSON Feed (`src/lib/feed.ts`). Version 9 served `/rss.xml`, `/atom.xml` and `/feed.json`                                                            |
 | `/mcp`                                             | Worker         | Stateless Streamable HTTP (`agents/mcp/server`, MCP SDK v2). No sign-in                                                                                                               |
+| `/.well-known/atproto-did`                         | asset          | The DID of the Executor publisher, and nothing else. Executor app names under `@nibras.co/` resolve only while this file is live                                                      |
 | `/live`                                            | Worker         | A WebSocket to the Durable Object of the live visitors. See [Live visitors](#live-visitors)                                                                                           |
 
 ## Markdown and MCP

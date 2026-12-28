@@ -6,6 +6,10 @@
 /*.txt
   Content-Type: text/plain; charset=utf-8
 
+# The file has no extension, so its type is set here. Its body is the publisher's DID and nothing else.
+/.well-known/atproto-did
+  Content-Type: text/plain; charset=utf-8
+
 /*.md
   Content-Type: text/markdown; charset=utf-8
 
