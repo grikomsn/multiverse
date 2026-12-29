@@ -5,8 +5,8 @@
  *
  * It writes `apps/web/public/icons/projects/<slug>.svg`. The square has no round corners: the
  * page cuts them (`list/project-row.astro`). A project with its own icon keeps it: the files
- * of rex-gnome, Heldback, Mascotify, r8ro, Graz, Bundle and ibc.fun are copies from their
- * sites, and this script does not write them.
+ * of rex-gnome, Heldback, Mascotify, r8ro, Graz, Bundle, ibc.fun and Copilot Chat Userland
+ * are copies from their sites, and this script does not write them.
  */
 import { mkdir, writeFile } from "node:fs/promises"
 import { join } from "node:path"
@@ -29,14 +29,6 @@ interface Icon {
 }
 
 const ICONS: Record<string, Icon> = {
-  "copilot-chat-bridges": {
-    base: ["#5b6cff", "#7a5cf5", "#b05cf0"],
-    warm: "#ff6ac1",
-    light: "#ffc2ea",
-    cool: "#2fd6ff",
-    shadow: "#2b1f8f",
-    tint: "#dfe4ff",
-  },
   "use-tailwind-breakpoint": {
     base: ["#06b6d4", "#22b8e8", "#3b82f6"],
     warm: "#34e3b0",

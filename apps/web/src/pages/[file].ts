@@ -23,6 +23,8 @@ const STATIC_RULES = [
   "/works /work 301",
   // The mascot's page has the mascot's name.
   "/mascot /gri 301",
+  // The project has a new name since 2026-12-29. A project has no `aliases` field.
+  "/work/copilot-chat-bridges /work/copilot-chat-userland 301",
   // The CMS of the day: Keystatic, then the Bear Blog dashboard, now Sanity Studio.
   "/keystatic https://nibras.sanity.studio 302",
   `/author/griko ${ARCHIVE}/2022b/author/griko 301`,

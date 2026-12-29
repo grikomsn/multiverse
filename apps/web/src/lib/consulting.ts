@@ -12,7 +12,7 @@ import { siteTitle } from "./site"
 export const BOOK = `/schedule?${new URLSearchParams({ topic: "A consulting project" })}`
 
 /** Work that a reader can open, by slug. */
-const WORK = ["r8ro", "heldback", "mascotify", "copilot-chat-bridges"]
+const WORK = ["r8ro", "heldback", "mascotify", "copilot-chat-userland"]
 
 export async function getConsulting() {
   const [{ profile }, projects] = await Promise.all([

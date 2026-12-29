@@ -41,7 +41,7 @@ export const PROJECT_GLYPHS: Record<string, string> = {
   bundle: Package,
   "chakra-icons": Shapes,
   "coding-agent-providers": Plug,
-  "copilot-chat-bridges": MessagesSquare,
+  "copilot-chat-userland": MessagesSquare,
   "copy-as-markdown": ClipboardCopy,
   graz: Wallet,
   heldback: BellOff,
